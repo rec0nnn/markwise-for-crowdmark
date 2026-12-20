@@ -11,6 +11,7 @@ import { formatDue, formatRelative, localTimeZone } from '../shared/time';
 import type { AssessmentRecord, ParseHealth, Receipt, Settings } from '../shared/types';
 import { Receipts } from './Receipts';
 import { DEFAULT_SETTINGS } from '../shared/types';
+import { reminderSummary } from '../shared/settings';
 
 function useStored<T>(load: () => Promise<T>, keys: Parameters<typeof onItemChanged>[0][]): T | undefined {
   const [value, setValue] = useState<T | undefined>();
@@ -118,13 +119,20 @@ export function App() {
       <footer>
         <label class="toggle">
           <input type="checkbox" checked={settings.remindersEnabled} onChange={toggleReminders} />
-          Reminders 24 h, 3 h and 1 h before
+          {settings.reminderOffsetsMinutes.length > 0
+            ? `Reminders ${reminderSummary(settings.reminderOffsetsMinutes)} before`
+            : 'Reminders (no times chosen)'}
         </label>
         <label class="toggle">
           <input type="checkbox" checked={settings.guardEnabled} onChange={toggleGuard} />
           Check my work before I submit
         </label>
-        <span>Not affiliated with Crowdmark.</span>
+        <span class="footer-line">
+          <button type="button" class="link" onClick={() => void chrome.runtime.openOptionsPage()}>
+            Settings
+          </button>
+          <span>Not affiliated with Crowdmark.</span>
+        </span>
       </footer>
     </main>
   );

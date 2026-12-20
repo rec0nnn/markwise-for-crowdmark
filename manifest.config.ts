@@ -16,11 +16,15 @@ export default defineManifest<string>({
     'Deadlines, submission receipts and pre-submit checks for Crowdmark. Not affiliated with Crowdmark.',
   version: pkg.version,
   icons,
-  permissions: ['storage', 'alarms', 'notifications', 'downloads'],
+  permissions: ['storage', 'alarms', 'notifications'],
   host_permissions: ['https://app.crowdmark.com/*'],
   background: {
     service_worker: 'src/background/index.ts',
     type: 'module',
+  },
+  options_ui: {
+    page: 'src/options/index.html',
+    open_in_tab: true,
   },
   action: {
     default_title: 'Markwise',

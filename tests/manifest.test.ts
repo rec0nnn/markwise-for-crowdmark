@@ -6,7 +6,7 @@ describe('manifest', () => {
   const m = manifest as unknown as chrome.runtime.ManifestV3;
 
   it('requests only the agreed permissions', () => {
-    expect([...(m.permissions ?? [])].sort()).toEqual(['alarms', 'downloads', 'notifications', 'storage']);
+    expect([...(m.permissions ?? [])].sort()).toEqual(['alarms', 'notifications', 'storage']);
   });
 
   it('only has access to app.crowdmark.com', () => {
