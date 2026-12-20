@@ -73,8 +73,10 @@ await chrome.storage.local.set({ assessments });
 2. Open the Markwise popup: **Recent receipts** lists it with its status. Click it to see the
    submitted files and their MD5s (hover an MD5 for the full hash).
 
-There is no real "upload failed" log entry to test against yet. To see the red warning, open the
-Markwise service worker console (see above) and you can at least check the notification with:
+There is no real "upload failed" log entry to test against yet, so the red page warning and the
+notification (both triggered when the content script reads a failed log) can't be tried by hand
+until one happens. Their logic is covered by unit tests. To preview the popup's red
+"Upload failed" chip, paste this into the Markwise service worker console:
 
 ```js
 const { receipts = {} } = await chrome.storage.local.get('receipts');
