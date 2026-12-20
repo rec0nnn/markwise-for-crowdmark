@@ -1,52 +1,136 @@
 # Markwise for Crowdmark
 
-A Chrome extension (Manifest V3) for students that makes Crowdmark safer and faster: a deadline
-hub, submission receipts, and a pre-submit check for empty questions, blank or sideways pages,
-and files Crowdmark will reject.
+A Chrome extension (Manifest V3) that makes Crowdmark safer and faster for students:
+
+- **Deadline Hub**: every deadline you've seen, grouped Overdue / Today / This week / Later, a
+  toolbar badge, and reminders before unsubmitted work is due.
+- **Submission Receipts**: a local record of each submission (times, files, MD5s) and a red
+  warning if the submission log shows a failed upload.
+- **Submission Guard** (beta): before you submit, flags questions with no pages, blank pages and
+  sideways/upside-down PDF pages; before you upload, converts HEIC photos and shrinks oversized
+  files. You can always submit anyway.
 
 **Not affiliated with Crowdmark.** Everything stays on your device: no server, no analytics, no
-network requests of its own.
+network requests of its own. See [PRIVACY.md](PRIVACY.md).
 
-> Status: Phase 3 (Submission Guard) built. Its upload-page selectors are **assumed** until a real
-> open assignment can be captured (see `src/content/crowdmark/upload-page.ts`). Features arrive phase by phase.
+![Markwise popup](docs/screenshots/popup-deadlines.png)
+<!-- Screenshot/GIF placeholder: add images listed in docs/screenshots/README.md -->
 
-## How it reads Crowdmark
-
-A tiny page-world script (`src/content/main-world.iife.ts`) wraps the page's `fetch`/XHR and
-passes a *copy* of a few student API responses (course list, course page, per-course assignment
-list, and the submission log the course page loads when you click "Show submission log") to the
-content script. Markwise makes no requests of its own. It ignores everything on
-individual assessment pages, so timed tests are never read.
+> **Status.** Phases 0 to 4 are built. The Submission Guard's upload-page selectors are **assumed**
+> (no open assignment was available to capture). They're isolated in
+> `src/content/crowdmark/upload-page.ts` and must be checked on a real assignment. Until then the
+> Guard simply does nothing if they don't match.
 
 ## Setup
 
-Requires Node 20+.
+Requires Node 20+ (developed on Node 26).
 
 ```
 npm install
-npm run build      # outputs dist/
-npm test
+npm test           # unit tests (Vitest)
+npm run typecheck  # TypeScript
+npm run build      # dist/ + release/markwise-for-crowdmark-<version>.zip
 ```
 
-### Load it in Chrome (unpacked)
+`npm run build` runs four steps: the main extension (Vite + CRXJS), the lazily loaded Guard
+bundle (`vite.guard.config.ts`), the HEIC sandbox (`vite.sandbox.config.ts`), then
+`scripts/finalize-manifest.mjs` and `scripts/zip.mjs`. The zip in `release/` is what you upload
+to the Chrome Web Store (see [STORE_LISTING.md](STORE_LISTING.md)).
 
-1. Run `npm run build`.
-2. Open `chrome://extensions`.
-3. Turn on **Developer mode** (top right).
-4. Click **Load unpacked** and choose the `dist` folder in this project.
-5. Pin Markwise from the puzzle-piece menu so the icon shows in the toolbar.
+### Load it in Chrome
 
-After a rebuild, click the circular reload arrow on the Markwise card in `chrome://extensions`,
-then reload any open Crowdmark tab.
+1. `npm run build`
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. **Load unpacked** → choose this project's `dist` folder.
+4. Pin Markwise from the puzzle-piece menu.
 
-For live development, `npm run dev` and load `dist` the same way; CRXJS reloads on save.
+After a rebuild, click the reload arrow on the Markwise card, then refresh Crowdmark tabs.
+`npm run dev` gives hot reload for the popup, settings and content scripts, but it doesn't
+build the Guard or HEIC sandbox. Use `npm run build` to test those.
 
-### Testing the Deadline Hub without live deadlines
+Settings: right-click the Markwise icon → **Options**, or **Settings** in the popup footer.
 
-Between terms there is nothing due. To see the popup, badge and reminders working, open
-`chrome://extensions`, click **service worker** on the Markwise card, and paste this into its
-console. It adds three fake assessments (one due in 61 minutes, so the 1-hour reminder fires in
-about a minute):
+## How it reads Crowdmark
+
+Crowdmark is an Ember single-page app that loads its data as JSON:API from `/api/v2/...` (plus a
+couple of `/api/v1` endpoints). Markwise never calls those endpoints itself. Instead:
+
+1. `src/content/main-world.iife.ts` runs in the page's own JavaScript world at `document_start`
+   and wraps `fetch`/XHR. For a short allowlist of responses it posts a **copy** of the body to
+   the content script. Requests and responses are passed through untouched.
+2. `src/content/index.iife.ts` (the isolated content script) re-checks each URL
+   (`classifyApiUrl`), parses it with the parsers in `src/content/crowdmark/`, and writes to
+   `chrome.storage.local`.
+
+| Response | Read on | Used for |
+|----------|---------|----------|
+| `/api/v2/student/courses[/<slug>]` | course list / course pages | course names |
+| `/api/v2/student/assignments?filter[course]=…` | course pages | deadlines and status |
+| `/api/v1/submission_logs/<uuid>` | course page, "Show submission log" | receipts, upload failures |
+| `/api/v2/student/assignments?filter[exam-master-slug]=…` | assessment pages | **only** `is-timed-enabled`, `timed-hours`, `timed-minutes` and type, to decide if the Guard may run |
+
+**Timed assessments:** the Guard loads only after that last response says the assessment is
+`ExamMaster::AtHome` and not timed. If it's timed, unknown or missing, nothing runs and nothing
+else on the page is read. Nothing from assessment pages is ever stored.
+
+## Architecture
+
+```
+src/content/            content scripts on app.crowdmark.com (the only code that touches Crowdmark)
+  main-world.iife.ts      page-world fetch/XHR hook (copies allowlisted JSON; no requests)
+  index.iife.ts           isolated content script: parse, store, start/stop the Guard
+  crowdmark/              EVERY selector and page/JSON parser, nothing else
+    api.ts                  course list, course page, assignment list (fixture-tested)
+    submission-log.ts       submission log -> receipt (fixture-tested)
+    assessment.ts           assessment metadata -> timed? (fixture-tested)
+    upload-page.ts          upload screen: ASSUMED selectors (see below)
+  guard/                  Submission Guard, built as a separate lazy bundle (dist/guard/guard.js)
+    checks.ts               pure checks: blank threshold, text orientation, file limits
+    analyze.ts / pdf.ts     pdf.js + canvas page analysis
+    convert.ts              HEIC->JPG (via sandbox), shrink images, compress PDFs, DataTransfer
+    modal.ts / guard.ts     dialog and event handling
+  ui/banner.ts            small in-page notice (shadow DOM)
+src/sandbox/            HEIC converter page (sandboxed, since heic2any needs eval)
+src/background/         service worker: badge, reminder alarms, notifications (no Crowdmark access)
+src/popup/              toolbar popup (Preact)
+src/options/            settings page (Preact)
+src/shared/             types, storage, settings, dates, deadline logic, merging
+fixtures/               scrubbed real Crowdmark responses/pages that parsers are tested against
+fixtures/assumed/       hand-written stand-in for the upload page (NOT real)
+scripts/                fixture scrubber, icon generator, manifest finaliser, zip, Guard harness
+tests/                  Vitest unit tests
+```
+
+Permissions: `storage`, `alarms`, `notifications`, and host access to
+`https://app.crowdmark.com/*` only. `tests/manifest.test.ts` fails if that changes.
+
+## Refreshing fixtures when Crowdmark changes
+
+Signs that Crowdmark changed: the popup shows "Markwise needs an update", deadlines stop
+appearing, or a test against a new capture fails.
+
+1. Capture fresh pages and JSON as described in [fixtures/README.md](fixtures/README.md) (save raw
+   copies into the git-ignored `fixtures/_raw/`).
+2. Scrub them:
+   `node scripts/scrub-fixture.mjs fixtures/_raw/<file> fixtures/<file> --names "First Last,First,Last,userid" --ids "<student number>"`,
+   then search each output for your name, userid, student number and classmates' names.
+3. Replace the old fixture files (same names), run `npm test`, and fix the parser in
+   `src/content/crowdmark/` that fails. Only that folder should need to change.
+4. Update `fixtures/NOTES.md` and `fixtures/api/INDEX.md`.
+
+**First open assignment (high priority):** capture it as `fixtures/assignment-unsubmitted.html`
+(with one question uploaded and one empty), replace the guesses in `upload-page.ts`, point
+`tests/upload-page.test.ts` and `tests/guard.test.ts` at the real file, and delete
+`fixtures/assumed/`. Also note whether Crowdmark already warns about empty questions; if it does,
+drop that check.
+
+## Testing by hand
+
+### Deadlines without live deadlines
+
+Open `chrome://extensions`, click **service worker** on the Markwise card, and paste into its
+console. This adds three fake assessments; the 1-hour reminder for the first fires in about a
+minute:
 
 ```js
 const t = Date.now(), iso = (ms) => new Date(t + ms).toISOString(), H = 3600e3;
@@ -60,7 +144,7 @@ await chrome.storage.local.set({ assessments: { ...assessments,
   'demo-3': fake('demo-3', 'Demo: already submitted', 5 * H, true) } });
 ```
 
-Remove them afterwards:
+Remove them:
 
 ```js
 const { assessments = {} } = await chrome.storage.local.get('assessments');
@@ -68,50 +152,29 @@ for (const k of Object.keys(assessments)) if (k.startsWith('demo-')) delete asse
 await chrome.storage.local.set({ assessments });
 ```
 
-### Testing receipts
+### Receipts
 
-1. On a Crowdmark course page, click **Show submission log** next to a submitted assignment.
-2. Open the Markwise popup: **Recent receipts** lists it with its status. Click it to see the
-   submitted files and their MD5s (hover an MD5 for the full hash).
-
-There is no real "upload failed" log entry to test against yet, so the red page warning and the
-notification (both triggered when the content script reads a failed log) can't be tried by hand
-until one happens. Their logic is covered by unit tests. To preview the popup's red
-"Upload failed" chip, paste this into the Markwise service worker console:
+On a course page, click **Show submission log** next to a submitted assignment, then open the
+popup → **Recent receipts**. No real "upload failed" entry has been seen yet, so the failure
+warning is covered by unit tests only. To preview the red chip in the popup:
 
 ```js
 const { receipts = {} } = await chrome.storage.local.get('receipts');
 const id = Object.keys(receipts)[0];
 receipts[id] = { ...receipts[id], status: 'failed', failures: [{ at: new Date().toISOString(), note: 'Upload failed' }] };
 await chrome.storage.local.set({ receipts });
-// then reopen that log on the course page to get a fresh, real copy back
+// reopen that log on the course page to restore the real receipt
 ```
 
-### Testing the Submission Guard
+### Submission Guard
 
-Crowdmark has no open assignments between terms, so the Guard can't be tried on the real site
-yet. `scripts/harness/` runs the real Guard code (pdf.js, pixel checks, DataTransfer) in a
-normal Chrome tab against the assumed upload page; see its README.
+On a real open assignment: add a blank page or a HEIC photo, leave a question empty, press
+Submit. If nothing happens, the assumed selectors don't match; capture the page (see above).
+Without an open assignment, `scripts/harness/` runs the real Guard code in a normal Chrome tab
+against the assumed page.
 
-When an assignment is open: open it, add a blank page or a HEIC photo to a question, leave
-another question empty, and press Submit. If the Guard does nothing at all, the assumed selectors
-don't match; capture the page (fixtures/README.md) so they can be fixed.
+## Not in this build
 
-## Architecture
-
-```
-src/content/            content script on app.crowdmark.com (the only code that touches Crowdmark)
-src/content/crowdmark/  every selector and page/JSON parser, nothing else
-src/content/guard/      Submission Guard (lazy bundle): checks, pdf.js, dialog
-src/sandbox/            HEIC -> JPG converter page (sandboxed: heic2any needs eval)
-src/background/         service worker: alarms, notifications, badge (reads storage only)
-src/popup/              toolbar popup, Preact (reads storage only)
-src/shared/             types, storage helpers, date utilities
-fixtures/               scrubbed real Crowdmark pages that parsers are tested against
-scripts/                dev tooling (fixture scrubber)
-tests/                  Vitest unit tests
-```
-
-## Fixtures
-
-See [fixtures/README.md](fixtures/README.md) for how to capture and scrub Crowdmark pages.
+Smart Upload, Grade Tracker, Archive and Study Tools are planned but not started. The parsers
+already expose what they'll need (e.g. `exam-pages` and scores in
+`fixtures/api/student-result-w3.json`; receipts already record file/question mapping).

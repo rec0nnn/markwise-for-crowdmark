@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build -c vite.guard.config.ts && vite build -c vite.sandbox.config.ts && node scripts/finalize-manifest.mjs",
+    "build": "vite build && vite build -c vite.guard.config.ts && vite build -c vite.sandbox.config.ts && node scripts/finalize-manifest.mjs && node scripts/zip.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
