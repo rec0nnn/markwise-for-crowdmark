@@ -32,11 +32,14 @@ export interface Settings {
   remindersEnabled: boolean;
   /** Minutes before the deadline to remind. */
   reminderOffsetsMinutes: number[];
+  /** Submission Guard: pre-submit checks on upload pages. */
+  guardEnabled: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   remindersEnabled: true,
   reminderOffsetsMinutes: [24 * 60, 3 * 60, 60],
+  guardEnabled: true,
 };
 
 export interface ReceiptFile {

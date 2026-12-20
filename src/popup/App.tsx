@@ -66,6 +66,7 @@ export function App() {
   const total = GROUP_ORDER.reduce((n, g) => n + grouped[g].length, 0);
 
   const toggleReminders = () => void setItem('settings', { ...settings, remindersEnabled: !settings.remindersEnabled });
+  const toggleGuard = () => void setItem('settings', { ...settings, guardEnabled: !settings.guardEnabled });
 
   return (
     <main class="popup">
@@ -118,6 +119,10 @@ export function App() {
         <label class="toggle">
           <input type="checkbox" checked={settings.remindersEnabled} onChange={toggleReminders} />
           Reminders 24 h, 3 h and 1 h before
+        </label>
+        <label class="toggle">
+          <input type="checkbox" checked={settings.guardEnabled} onChange={toggleGuard} />
+          Check my work before I submit
         </label>
         <span>Not affiliated with Crowdmark.</span>
       </footer>

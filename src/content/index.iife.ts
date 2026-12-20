@@ -5,7 +5,7 @@
 // The only UI it injects is a red warning on course pages when a submission log shows a failed
 // upload. Nothing is read or shown on assessment pages (see classifyApiUrl and main-world.iife.ts).
 
-import { getItem, setItem } from '../shared/storage';
+import { getItem, getSettings, onItemChanged, setItem } from '../shared/storage';
 import { applyCourseNames, mergeAssessments, type SeenAssessment } from '../shared/merge';
 import type { CourseInfo, Receipt } from '../shared/types';
 import { formatDue, localTimeZone } from '../shared/time';
@@ -18,6 +18,10 @@ import {
 import { onParseFailure } from './crowdmark/index';
 import { parseSubmissionLog } from './crowdmark/submission-log';
 import { showBanner } from './ui/banner';
+import { assessmentInfoSlug, guardEligible, parseAssessmentInfo, type AssessmentInfo } from './crowdmark/assessment';
+import type { GuardHandle } from './guard/guard';
+
+type GuardModule = { startGuard: () => GuardHandle };
 
 const TAG = '__markwise';
 
@@ -90,7 +94,63 @@ async function markSynced(): Promise<void> {
   if (!parseFailed) await setItem('parseHealth', { ok: true, at: now });
 }
 
+// ---- Submission Guard (Phase 3) ----
+// Runs only on /student/assessments/<slug> pages whose metadata says the assessment is an
+// untimed, student-upload one. Until that metadata has been seen, nothing happens.
+
+const assessmentInfo = new Map<string, AssessmentInfo>();
+let guard: { slug: string; handle: Promise<GuardHandle | null> } | null = null;
+
+function currentAssessmentSlug(): string | null {
+  const m = /^\/student\/assessments\/([^/]+)\/?$/.exec(location.pathname);
+  return m ? decodeURIComponent(m[1]!) : null;
+}
+
+async function loadGuard(): Promise<GuardHandle | null> {
+  try {
+    const mod = (await import(/* @vite-ignore */ chrome.runtime.getURL('guard/guard.js'))) as GuardModule;
+    return mod.startGuard();
+  } catch (err) {
+    console.warn('[Markwise] could not load the Submission Guard', err);
+    return null;
+  }
+}
+
+function stopGuard(): void {
+  if (!guard) return;
+  void guard.handle.then((h) => h?.stop());
+  guard = null;
+}
+
+async function updateGuard(): Promise<void> {
+  const slug = currentAssessmentSlug();
+  const info = slug ? assessmentInfo.get(slug) : undefined;
+  const wanted = !!slug && guardEligible(info) && (await getSettings()).guardEnabled;
+  if (!wanted) {
+    stopGuard();
+    return;
+  }
+  if (guard?.slug === slug) return;
+  stopGuard();
+  guard = { slug: slug!, handle: loadGuard() };
+}
+
+function handleAssessmentInfo(url: string, body: string): boolean {
+  const slug = assessmentInfoSlug(url);
+  if (!slug) return false;
+  try {
+    const info = parseAssessmentInfo(JSON.parse(body), slug);
+    if (info) assessmentInfo.set(slug, info);
+    else assessmentInfo.delete(slug);
+  } catch {
+    assessmentInfo.delete(slug);
+  }
+  void updateGuard();
+  return true;
+}
+
 function handleApiResponse(url: string, body: string): void {
+  if (handleAssessmentInfo(url, body)) return;
   const kind = classifyApiUrl(url);
   if (!kind) return;
   let json: unknown;
@@ -130,6 +190,15 @@ function onMessage(event: MessageEvent): void {
 try {
   window.addEventListener('message', onMessage);
   enqueue(() => setItem('lastVisitAt', new Date().toISOString()));
+  // Crowdmark is a single-page app: watch for route changes to start/stop the Guard.
+  let lastPath = location.pathname;
+  setInterval(() => {
+    if (location.pathname !== lastPath) {
+      lastPath = location.pathname;
+      void updateGuard();
+    }
+  }, 500);
+  onItemChanged('settings', () => void updateGuard());
 } catch (err) {
   // Never break the host page.
   console.warn('[Markwise] unexpected error', err);

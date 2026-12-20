@@ -42,3 +42,21 @@ export default defineManifest<string>({
     },
   ],
 });
+
+/**
+ * Added to dist/manifest.json by scripts/finalize-manifest.mjs after all bundles are built
+ * (CRXJS would otherwise try to compile these files itself).
+ *  - guard/guard.js: the Submission Guard (pdf.js, pdf-lib), loaded on demand by the content
+ *    script on untimed upload pages only.
+ *  - sandbox/heic.html: HEIC -> JPG converter. heic2any needs eval, which MV3 allows only in
+ *    sandboxed pages.
+ */
+export const LATE_MANIFEST_FIELDS = {
+  web_accessible_resources: [
+    {
+      matches: ['https://app.crowdmark.com/*'],
+      resources: ['guard/guard.js', 'sandbox/heic.html', 'sandbox/heic.js'],
+    },
+  ],
+  sandbox: { pages: ['sandbox/heic.html'] },
+};

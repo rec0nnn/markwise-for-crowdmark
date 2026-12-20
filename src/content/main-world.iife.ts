@@ -21,10 +21,13 @@
     try {
       const url = new URL(rawUrl, location.href);
       if (url.origin !== location.origin) return null;
-      // Only on course list / course pages. Never on an assessment page (could be a timed test).
+      // On assessment pages (which may be timed tests) only the timed-check metadata is passed on.
+      // Everything else is passed on only from the course list / course pages.
       const page = location.pathname;
-      if (page !== '/' && page !== '/student' && !page.startsWith('/student/courses')) return null;
       const p = url.pathname;
+      // Assessment-page metadata: only used to check whether the assessment is timed (Guard gate).
+      if (p === '/api/v2/student/assignments' && url.searchParams.has('filter[exam-master-slug]')) return url.href;
+      if (page !== '/' && page !== '/student' && !page.startsWith('/student/courses')) return null;
       if (p === '/api/v2/student/courses' || /^\/api\/v2\/student\/courses\/[^/]+$/.test(p)) return url.href;
       if (p === '/api/v2/student/assignments' && url.searchParams.has('filter[course]')) return url.href;
       if (/^\/api\/v1\/submission_logs\/[0-9a-f-]{36}$/i.test(p)) return url.href;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import manifest from '../manifest.config';
+import manifest, { LATE_MANIFEST_FIELDS } from '../manifest.config';
 
 // Guards the product rule: minimal permissions, Crowdmark host only.
 describe('manifest', () => {
@@ -16,8 +16,12 @@ describe('manifest', () => {
     }
   });
 
-  it('exposes no extension files to web pages', () => {
+  it('exposes only the Guard bundle and HEIC sandbox, and only to Crowdmark', () => {
     expect(m.web_accessible_resources ?? []).toEqual([]);
+    const war = LATE_MANIFEST_FIELDS.web_accessible_resources;
+    expect(war.flatMap((w) => w.matches)).toEqual(['https://app.crowdmark.com/*']);
+    expect(war.flatMap((w) => w.resources).sort()).toEqual(['guard/guard.js', 'sandbox/heic.html', 'sandbox/heic.js']);
+    expect(LATE_MANIFEST_FIELDS.sandbox.pages).toEqual(['sandbox/heic.html']);
   });
 
   it('says it is not affiliated with Crowdmark', () => {

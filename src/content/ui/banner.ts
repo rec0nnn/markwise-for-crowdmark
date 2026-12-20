@@ -4,12 +4,12 @@
 const HOST_ID = 'markwise-banner-host';
 
 export interface BannerOptions {
-  tone: 'error';
+  tone: 'error' | 'warn';
   title: string;
   body: string;
 }
 
-export function showBanner({ title, body }: BannerOptions): void {
+export function showBanner({ tone, title, body }: BannerOptions): void {
   document.getElementById(HOST_ID)?.remove();
   const host = document.createElement('div');
   host.id = HOST_ID;
@@ -21,6 +21,7 @@ export function showBanner({ title, body }: BannerOptions): void {
          font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #fff;
          background: #b42318; border-radius: 8px; padding: 12px 36px 12px 14px;
          box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+    .b.warn { background: #b54708; }
     .t { font-weight: 600; margin: 0 0 4px; }
     .m { margin: 0; }
     .s { margin: 6px 0 0; font-size: 11px; opacity: .85; }
@@ -29,8 +30,8 @@ export function showBanner({ title, body }: BannerOptions): void {
     button:focus-visible { outline: 2px solid #fff; }
   `;
   const box = document.createElement('div');
-  box.className = 'b';
-  box.setAttribute('role', 'alert');
+  box.className = `b ${tone}`;
+  box.setAttribute('role', tone === 'error' ? 'alert' : 'status');
   const t = document.createElement('p');
   t.className = 't';
   t.textContent = title;
