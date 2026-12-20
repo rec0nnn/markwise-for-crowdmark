@@ -48,3 +48,17 @@ Captured 2026-12-20. Term was over, so every assessment is graded.
 
 ## Timezone
 Course page shows the zone name in text. JSON is UTC. Store the ISO from JSON as-is.
+
+## Phase 3 assumptions (to verify on a real open assignment)
+All in `src/content/crowdmark/upload-page.ts`, tested against `assumed/assignment-upload.html`:
+- question blocks are labelled `h3.question-label` (real on the graded page) and each holds an
+  `<input type="file">`;
+- uploaded pages show as `<img>` from `/exam_pages/` (real on the graded page) or `blob:`/`data:`;
+- the submit control is a button reading "Submit" / "Submit assignment";
+- files upload as soon as they are chosen (the log shows `uploading_files_complete` before
+  `submit_clicked`), so HEIC/size fixes happen at selection time, not at Submit.
+Verified in real Chrome (scripts/harness): pdf.js blank/rotation detection, image blank check,
+DataTransfer into a hidden file input, submit hold / Submit anyway, PDF compression.
+Not verified at all: HEIC conversion in the sandbox page (needs the installed extension and a
+HEIC file), and anything about Crowdmark's real upload page.
+

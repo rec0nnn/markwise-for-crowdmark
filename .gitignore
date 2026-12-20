@@ -8,3 +8,4 @@ coverage/
 Thumbs.db
 # Raw, un-scrubbed captures. Only scrubbed files belong in fixtures/.
 fixtures/_raw/
+.harness/

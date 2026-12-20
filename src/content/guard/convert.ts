@@ -127,7 +127,9 @@ export async function fixFiles(files: File[]): Promise<File[]> {
     } else if (problems.includes('image-too-large') && fileKind(f) === 'image') {
       out.push(await shrinkImage(f));
     } else if (problems.includes('pdf-too-large')) {
-      out.push(await compressPdf(f));
+      // Re-rendering can make text-only PDFs bigger; never hand back a larger file.
+      const small = await compressPdf(f);
+      out.push(small.size < f.size ? small : f);
     } else {
       out.push(f);
     }

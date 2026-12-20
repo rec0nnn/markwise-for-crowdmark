@@ -7,7 +7,8 @@ and files Crowdmark will reject.
 **Not affiliated with Crowdmark.** Everything stays on your device: no server, no analytics, no
 network requests of its own.
 
-> Status: Phase 2 (Submission Receipt) done. Features arrive phase by phase.
+> Status: Phase 3 (Submission Guard) built. Its upload-page selectors are **assumed** until a real
+> open assignment can be captured (see `src/content/crowdmark/upload-page.ts`). Features arrive phase by phase.
 
 ## How it reads Crowdmark
 
@@ -86,11 +87,23 @@ await chrome.storage.local.set({ receipts });
 // then reopen that log on the course page to get a fresh, real copy back
 ```
 
+### Testing the Submission Guard
+
+Crowdmark has no open assignments between terms, so the Guard can't be tried on the real site
+yet. `scripts/harness/` runs the real Guard code (pdf.js, pixel checks, DataTransfer) in a
+normal Chrome tab against the assumed upload page; see its README.
+
+When an assignment is open: open it, add a blank page or a HEIC photo to a question, leave
+another question empty, and press Submit. If the Guard does nothing at all, the assumed selectors
+don't match; capture the page (fixtures/README.md) so they can be fixed.
+
 ## Architecture
 
 ```
 src/content/            content script on app.crowdmark.com (the only code that touches Crowdmark)
 src/content/crowdmark/  every selector and page/JSON parser, nothing else
+src/content/guard/      Submission Guard (lazy bundle): checks, pdf.js, dialog
+src/sandbox/            HEIC -> JPG converter page (sandboxed: heic2any needs eval)
 src/background/         service worker: alarms, notifications, badge (reads storage only)
 src/popup/              toolbar popup, Preact (reads storage only)
 src/shared/             types, storage helpers, date utilities
