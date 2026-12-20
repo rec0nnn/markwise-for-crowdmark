@@ -1,0 +1,10 @@
+node_modules/
+dist/
+release/
+*.zip
+.vite/
+coverage/
+.DS_Store
+Thumbs.db
+# Raw, un-scrubbed captures. Only scrubbed files belong in fixtures/.
+fixtures/_raw/

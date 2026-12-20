@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest';
+import manifest from '../manifest.config';
+
+// Guards the product rule: minimal permissions, Crowdmark host only.
+describe('manifest', () => {
+  const m = manifest as unknown as chrome.runtime.ManifestV3;
+
+  it('requests only the agreed permissions', () => {
+    expect([...(m.permissions ?? [])].sort()).toEqual(['alarms', 'downloads', 'notifications', 'storage']);
+  });
+
+  it('only has access to app.crowdmark.com', () => {
+    expect(m.host_permissions).toEqual(['https://app.crowdmark.com/*']);
+    for (const cs of m.content_scripts ?? []) {
+      expect(cs.matches).toEqual(['https://app.crowdmark.com/*']);
+    }
+  });
+
+  it('says it is not affiliated with Crowdmark', () => {
+    expect(m.description).toMatch(/not affiliated with crowdmark/i);
+  });
+});
