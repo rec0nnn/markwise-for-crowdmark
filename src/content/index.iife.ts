@@ -1,12 +1,14 @@
 // Content script for app.crowdmark.com (isolated world). The only code that touches Crowdmark pages.
 //
-// Phase 1: receives copies of course-list / course-page API responses from main-world.iife.ts,
-// parses them, and records assessments in storage. It injects no UI on the page.
-// Nothing is read on assessment pages (see classifyApiUrl and main-world.iife.ts).
+// Receives copies of course-list / course-page API responses from main-world.iife.ts, parses
+// them, and records assessments (Phase 1) and submission receipts (Phase 2) in storage.
+// The only UI it injects is a red warning on course pages when a submission log shows a failed
+// upload. Nothing is read or shown on assessment pages (see classifyApiUrl and main-world.iife.ts).
 
 import { getItem, setItem } from '../shared/storage';
 import { applyCourseNames, mergeAssessments, type SeenAssessment } from '../shared/merge';
-import type { CourseInfo } from '../shared/types';
+import type { CourseInfo, Receipt } from '../shared/types';
+import { formatDue, localTimeZone } from '../shared/time';
 import {
   classifyApiUrl,
   parseCourseAssignments,
@@ -14,6 +16,8 @@ import {
   parseCourseList,
 } from './crowdmark/api';
 import { onParseFailure } from './crowdmark/index';
+import { parseSubmissionLog } from './crowdmark/submission-log';
+import { showBanner } from './ui/banner';
 
 const TAG = '__markwise';
 
@@ -45,6 +49,41 @@ async function saveAssessments(seen: SeenAssessment[]): Promise<void> {
   await setItem('assessments', mergeAssessments(records, seen, now));
 }
 
+async function saveReceipt(assignmentId: string, body: unknown): Promise<void> {
+  const parsed = parseSubmissionLog(body, assignmentId);
+  if (!parsed) return;
+  const record = (await getItem('assessments'))?.[assignmentId];
+  const receipts = { ...(await getItem('receipts')) };
+  const prev = receipts[assignmentId];
+  const receipt: Receipt = {
+    ...parsed,
+    title: record?.title ?? prev?.title,
+    courseName: record?.courseName ?? prev?.courseName,
+    url: record?.url ?? prev?.url,
+    savedAt: new Date().toISOString(),
+  };
+  receipts[assignmentId] = receipt;
+  await setItem('receipts', receipts);
+
+  const newestFailure = receipt.failures.at(-1)?.at;
+  const knownFailure = prev?.failures.at(-1)?.at;
+  if (newestFailure && newestFailure !== knownFailure) warnUploadFailed(receipt);
+}
+
+function warnUploadFailed(r: Receipt): void {
+  const name = r.title ?? 'this assessment';
+  const when = formatDue(new Date(r.failures.at(-1)!.at), localTimeZone());
+  // Course pages only; never on an assessment page.
+  if (location.pathname.startsWith('/student/courses')) {
+    showBanner({
+      tone: 'error',
+      title: `Upload failed: ${name}`,
+      body: `Crowdmark's submission log shows a failed upload (${when}) with no successful processing after it. Open the assessment and check every question has your pages, then submit again.`,
+    });
+  }
+  void chrome.runtime.sendMessage({ type: 'markwise:upload-failed', assignmentId: r.assignmentId }).catch(() => {});
+}
+
 async function markSynced(): Promise<void> {
   const now = new Date().toISOString();
   await setItem('lastSyncedAt', now);
@@ -71,6 +110,8 @@ function handleApiResponse(url: string, body: string): void {
       const courseName = (await getItem('courses'))?.[kind.courseSlug]?.name;
       const seen = parseCourseAssignments(json, kind.courseSlug, courseName);
       if (seen) await saveAssessments(seen);
+    } else if (kind.kind === 'submission-log' && kind.assignmentId) {
+      await saveReceipt(kind.assignmentId, json);
     }
     await markSynced();
   });

@@ -8,7 +8,8 @@ import {
   urgencyFor,
 } from '../shared/deadlines';
 import { formatDue, formatRelative, localTimeZone } from '../shared/time';
-import type { AssessmentRecord, ParseHealth, Settings } from '../shared/types';
+import type { AssessmentRecord, ParseHealth, Receipt, Settings } from '../shared/types';
+import { Receipts } from './Receipts';
 import { DEFAULT_SETTINGS } from '../shared/types';
 
 function useStored<T>(load: () => Promise<T>, keys: Parameters<typeof onItemChanged>[0][]): T | undefined {
@@ -54,7 +55,9 @@ function Row({ r, now, tz }: { r: AssessmentRecord; now: Date; tz: string }) {
 export function App() {
   const now = useNow();
   const tz = useMemo(localTimeZone, []);
-  const assessments = useStored(async () => Object.values((await getItem('assessments')) ?? {}), ['assessments']);
+  const assessmentMap = useStored(async () => (await getItem('assessments')) ?? {}, ['assessments']);
+  const assessments = useMemo(() => (assessmentMap ? Object.values(assessmentMap) : undefined), [assessmentMap]);
+  const receipts = useStored<Receipt[]>(async () => Object.values((await getItem('receipts')) ?? {}), ['receipts']);
   const lastSyncedAt = useStored(() => getItem('lastSyncedAt'), ['lastSyncedAt']);
   const health = useStored<ParseHealth | undefined>(() => getItem('parseHealth'), ['parseHealth']);
   const settings = useStored<Settings>(getSettings, ['settings']) ?? DEFAULT_SETTINGS;
@@ -98,6 +101,10 @@ export function App() {
             </section>
           ))
         )}
+        <section class="group">
+          <h2>Recent receipts</h2>
+          {receipts && <Receipts receipts={receipts} assessments={assessmentMap ?? {}} tz={tz} />}
+        </section>
         <p class="refresh muted">
           Open{' '}
           <a href="https://app.crowdmark.com/student/courses" target="_blank" rel="noreferrer">

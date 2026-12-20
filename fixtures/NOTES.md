@@ -34,7 +34,11 @@ Captured 2026-12-20. Term was over, so every assessment is graded.
   Event types seen: `loaded_assignment`, `answer_updated`, `uploading_files_complete`, `page_removed`,
   `submit_clicked`, `submission_time_logged`, `submission_processing_complete`, `changed_groups`.
   Upload notes look like `Uploaded 1 page to Q1(a): q1parta.png::MD5::<md5>`.
-  No `Upload failed` event seen yet; its exact type is unknown.
+  No `Upload failed` event seen yet; its exact type is unknown. Markwise currently treats any event
+  whose type contains "fail" or whose note says "upload failed" as a failure
+  (`isFailureEvent` in `src/content/crowdmark/submission-log.ts`). Replace with the real type once seen.
+  The log is loaded on the course page by the "Show submission log" button. What the assessment page
+  loads right after Submit is unknown until we capture an open assignment.
 - **Pages**: result JSON `exam-pages` have `number, uploaded, width, height, type (ExamPage::Image), url`.
 
 ## Things Crowdmark already does (don't duplicate)

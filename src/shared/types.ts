@@ -39,6 +39,31 @@ export const DEFAULT_SETTINGS: Settings = {
   reminderOffsetsMinutes: [24 * 60, 3 * 60, 60],
 };
 
+export interface ReceiptFile {
+  /** Question label as Crowdmark writes it, e.g. "Q1(a)". */
+  question: string;
+  name: string;
+  /** MD5 from the submission log, if it was shown. */
+  md5: string | null;
+  pages: number;
+  uploadedAt: string;
+}
+
+/** A local record of one submission, built from Crowdmark's submission log. */
+export interface Receipt {
+  assignmentId: string;
+  title?: string;
+  courseName?: string;
+  url?: string;
+  submittedAt: string | null;
+  processedAt: string | null;
+  status: 'processed' | 'processing' | 'failed' | 'not-submitted';
+  files: ReceiptFile[];
+  /** Upload failures not followed by a successful processing. */
+  failures: { at: string; note: string }[];
+  savedAt: string;
+}
+
 export interface ParseHealth {
   ok: boolean;
   /** Which parser last failed, if any. */

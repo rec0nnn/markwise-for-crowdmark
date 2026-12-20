@@ -96,7 +96,36 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   else if (isReminderAlarm(alarm.name)) void notify(alarm.name);
 });
 
+// Content script reports a newly seen upload failure; the receipt itself is already in storage.
+const FAIL_PREFIX = 'failed|';
+chrome.runtime.onMessage.addListener((msg: unknown, sender) => {
+  if (sender.id !== chrome.runtime.id || !sender.url?.startsWith('https://app.crowdmark.com/')) return;
+  const m = msg as { type?: unknown; assignmentId?: unknown };
+  if (m?.type !== 'markwise:upload-failed' || typeof m.assignmentId !== 'string') return;
+  const id = m.assignmentId;
+  void getItem('receipts').then((all) => {
+    const r = all?.[id];
+    if (!r || r.status !== 'failed') return;
+    void chrome.notifications.create(`${FAIL_PREFIX}${id}`, {
+      type: 'basic',
+      iconUrl: chrome.runtime.getURL('icons/icon-128.png'),
+      title: `Upload failed: ${r.title ?? 'a Crowdmark submission'}`,
+      message: `Crowdmark's submission log shows a failed upload${r.courseName ? ` in ${r.courseName}` : ''}. Check your pages and submit again.`,
+      priority: 2,
+      requireInteraction: true,
+    });
+  });
+});
+
 chrome.notifications.onClicked.addListener((id) => {
+  if (id.startsWith(FAIL_PREFIX)) {
+    void getItem('receipts').then((all) => {
+      const r = all?.[id.slice(FAIL_PREFIX.length)];
+      void chrome.tabs.create({ url: r?.url ?? 'https://app.crowdmark.com/student/courses' });
+      void chrome.notifications.clear(id);
+    });
+    return;
+  }
   const parsed = parseReminderAlarmName(id);
   if (!parsed) return;
   void getItem('assessments').then((all) => {

@@ -7,13 +7,14 @@ and files Crowdmark will reject.
 **Not affiliated with Crowdmark.** Everything stays on your device: no server, no analytics, no
 network requests of its own.
 
-> Status: Phase 1 (Deadline Hub) done. Features arrive phase by phase.
+> Status: Phase 2 (Submission Receipt) done. Features arrive phase by phase.
 
 ## How it reads Crowdmark
 
 A tiny page-world script (`src/content/main-world.iife.ts`) wraps the page's `fetch`/XHR and
 passes a *copy* of a few student API responses (course list, course page, per-course assignment
-list) to the content script. Markwise makes no requests of its own. It ignores everything on
+list, and the submission log the course page loads when you click "Show submission log") to the
+content script. Markwise makes no requests of its own. It ignores everything on
 individual assessment pages, so timed tests are never read.
 
 ## Setup
@@ -64,6 +65,23 @@ Remove them afterwards:
 const { assessments = {} } = await chrome.storage.local.get('assessments');
 for (const k of Object.keys(assessments)) if (k.startsWith('demo-')) delete assessments[k];
 await chrome.storage.local.set({ assessments });
+```
+
+### Testing receipts
+
+1. On a Crowdmark course page, click **Show submission log** next to a submitted assignment.
+2. Open the Markwise popup: **Recent receipts** lists it with its status. Click it to see the
+   submitted files and their MD5s (hover an MD5 for the full hash).
+
+There is no real "upload failed" log entry to test against yet. To see the red warning, open the
+Markwise service worker console (see above) and you can at least check the notification with:
+
+```js
+const { receipts = {} } = await chrome.storage.local.get('receipts');
+const id = Object.keys(receipts)[0];
+receipts[id] = { ...receipts[id], status: 'failed', failures: [{ at: new Date().toISOString(), note: 'Upload failed' }] };
+await chrome.storage.local.set({ receipts });
+// then reopen that log on the course page to get a fresh, real copy back
 ```
 
 ## Architecture

@@ -1,6 +1,6 @@
 // Typed wrapper around chrome.storage.local. All Markwise data lives here and nowhere else.
 
-import type { AssessmentRecord, CourseInfo, ParseHealth, Settings } from './types';
+import type { AssessmentRecord, CourseInfo, ParseHealth, Receipt, Settings } from './types';
 import { DEFAULT_SETTINGS } from './types';
 
 export interface StorageSchema {
@@ -12,6 +12,8 @@ export interface StorageSchema {
   assessments?: Record<string, AssessmentRecord>;
   /** Keyed by course slug. */
   courses?: Record<string, CourseInfo>;
+  /** Keyed by assignment id. */
+  receipts?: Record<string, Receipt>;
   settings?: Settings;
   parseHealth?: ParseHealth;
 }

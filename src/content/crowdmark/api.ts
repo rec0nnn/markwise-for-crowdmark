@@ -9,12 +9,15 @@ import { reportParseFailure } from './index';
 
 export const CROWDMARK_ORIGIN = 'https://app.crowdmark.com';
 
-export type ApiKind = 'courses' | 'course' | 'course-assignments';
+export type ApiKind = 'courses' | 'course' | 'course-assignments' | 'submission-log';
 
 export interface ClassifiedUrl {
   kind: ApiKind;
   courseSlug?: string;
+  assignmentId?: string;
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/i;
 
@@ -47,6 +50,11 @@ export function classifyApiUrl(rawUrl: string): ClassifiedUrl | null {
       return { kind: 'course-assignments', courseSlug };
     }
   }
+
+  // Loaded by the course page's "Show submission log" button.
+  const log = /^\/api\/v1\/submission_logs\/([^/]+)$/.exec(path);
+  if (log && UUID.test(log[1]!)) return { kind: 'submission-log', assignmentId: log[1]!.toLowerCase() };
+
   return null;
 }
 

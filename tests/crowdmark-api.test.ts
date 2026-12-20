@@ -54,7 +54,6 @@ describe('classifyApiUrl', () => {
     for (const u of [
       '/api/v2/account',
       '/api/v2/session',
-      '/api/v1/submission_logs/60014236-9f8f-4286-8b48-e379bdbdf542',
       '/api/v1/student/results/dfc3cb97',
       '/api/v2/student/assignments',
       'https://evil.example.com/api/v2/student/courses',

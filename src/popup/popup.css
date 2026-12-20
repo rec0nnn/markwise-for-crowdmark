@@ -105,3 +105,30 @@ footer {
   font-size: 11px;
 }
 .toggle { display: flex; align-items: center; gap: 6px; color: var(--fg); font-size: 12px; cursor: pointer; }
+
+/* Receipts */
+.receipts-empty { margin: 4px 14px; font-size: 12px; }
+.receipt details { padding: 0; }
+.receipt summary {
+  display: flex; align-items: center; gap: 10px; padding: 7px 14px; cursor: pointer; list-style: none;
+}
+.receipt summary::-webkit-details-marker { display: none; }
+.receipt summary:hover, .receipt summary:focus-visible { background: var(--row-hover); outline: none; }
+.chip {
+  flex: none; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--row-hover); color: var(--muted);
+}
+.status-processed .chip { color: #067647; background: #dcfae6; }
+.status-failed .chip { color: #fff; background: var(--overdue); }
+.status-processing .chip { color: var(--soon); }
+@media (prefers-color-scheme: dark) {
+  .status-processed .chip { color: #75e0a7; background: #053321; }
+}
+.fail-note { margin: 0 14px 6px; color: var(--overdue); font-size: 12px; }
+.meta { margin: 0 14px 6px; color: var(--muted); font-size: 11px; }
+.files { margin: 0 14px 6px; width: calc(100% - 28px); border-collapse: collapse; font-size: 11px; table-layout: fixed; }
+.files td { padding: 2px 4px 2px 0; vertical-align: top; }
+.files .q { width: 52px; color: var(--muted); }
+.files .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.files .md5 { width: 96px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; text-align: right; }
+.open { display: inline-block; margin: 0 14px 8px; font-size: 12px; color: var(--normal); }

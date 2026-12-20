@@ -27,6 +27,7 @@
       const p = url.pathname;
       if (p === '/api/v2/student/courses' || /^\/api\/v2\/student\/courses\/[^/]+$/.test(p)) return url.href;
       if (p === '/api/v2/student/assignments' && url.searchParams.has('filter[course]')) return url.href;
+      if (/^\/api\/v1\/submission_logs\/[0-9a-f-]{36}$/i.test(p)) return url.href;
       return null;
     } catch {
       return null;
