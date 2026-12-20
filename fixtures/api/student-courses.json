@@ -1,0 +1,74 @@
+{
+  "data": [
+    {
+      "id": "cs-135-fall-2026",
+      "type": "courses",
+      "attributes": {
+        "name": "CS 135 (Fall 2026)",
+        "exam-master-count": 2
+      },
+      "relationships": {
+        "course-archivation": {
+          "data": null
+        },
+        "institution": {
+          "data": {
+            "type": "institutions",
+            "id": "waterloo"
+          }
+        }
+      }
+    },
+    {
+      "id": "math-137-fall-2026",
+      "type": "courses",
+      "attributes": {
+        "name": "MATH 137 - Fall 2026",
+        "exam-master-count": 11
+      },
+      "relationships": {
+        "course-archivation": {
+          "data": null
+        },
+        "institution": {
+          "data": {
+            "type": "institutions",
+            "id": "waterloo"
+          }
+        }
+      }
+    },
+    {
+      "id": "math-135-fall-2026",
+      "type": "courses",
+      "attributes": {
+        "name": "MATH 135 - Fall 2026",
+        "exam-master-count": 12
+      },
+      "relationships": {
+        "course-archivation": {
+          "data": null
+        },
+        "institution": {
+          "data": {
+            "type": "institutions",
+            "id": "waterloo"
+          }
+        }
+      }
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "total-records": 3,
+      "total-pages": 1,
+      "page-size": 25,
+      "current-page": 1,
+      "prev-page": null,
+      "next-page": null
+    }
+  },
+  "jsonapi": {
+    "version": "1.0"
+  }
+}

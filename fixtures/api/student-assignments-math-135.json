@@ -1,0 +1,610 @@
+{
+  "data": [
+    {
+      "id": "b5b97ed0-01e0-42b8-a76e-5c7f46a7b54c",
+      "type": "assignments",
+      "attributes": {
+        "submitted-at": "2026-09-30T07:32:21.778Z",
+        "retrieved-at": "2026-12-20T06:06:01.277+00:00",
+        "penalty-period": "minute",
+        "penalty-value": 1,
+        "due": "2026-09-30T20:05:59.000Z",
+        "marks-sent-at": "2026-10-07T00:50:52.555Z",
+        "is-locked": false,
+        "normalized-points": "0.9833",
+        "group-id": 90000001,
+        "is-part-of-group": true,
+        "populate-exam-questions-id": null,
+        "score-uuid": "dfc3cb97-b621-4883-be88-b9a5112673f9",
+        "additional-instructions": null,
+        "is-facilitator": false,
+        "penalty-override": null
+      },
+      "relationships": {
+        "exam-master": {
+          "data": {
+            "type": "exam-masters",
+            "id": "w3-13afe"
+          }
+        },
+        "course": {
+          "meta": {
+            "included": false
+          }
+        },
+        "questions": {
+          "meta": {
+            "included": false
+          }
+        }
+      },
+      "links": {
+        "self": "https://app.crowdmark.com/api/v2/student/assignments/b5b97ed0-01e0-42b8-a76e-5c7f46a7b54c"
+      }
+    },
+    {
+      "id": "698fb694-d991-48e7-b5cb-cd0ea6165908",
+      "type": "assignments",
+      "attributes": {
+        "submitted-at": "2026-09-23T17:15:07.753Z",
+        "retrieved-at": "2026-12-20T06:06:01.292+00:00",
+        "penalty-period": "minute",
+        "penalty-value": 1,
+        "due": "2026-09-23T20:05:59.000Z",
+        "marks-sent-at": "2026-09-30T14:46:14.732Z",
+        "is-locked": false,
+        "normalized-points": "1.0",
+        "group-id": 90000002,
+        "is-part-of-group": true,
+        "populate-exam-questions-id": null,
+        "score-uuid": "a34aa7dd-54a6-4640-bdf8-60e2a382eae4",
+        "additional-instructions": null,
+        "is-facilitator": false,
+        "penalty-override": null
+      },
+      "relationships": {
+        "exam-master": {
+          "data": {
+            "type": "exam-masters",
+            "id": "w2-42c4b"
+          }
+        },
+        "course": {
+          "meta": {
+            "included": false
+          }
+        },
+        "questions": {
+          "meta": {
+            "included": false
+          }
+        }
+      },
+      "links": {
+        "self": "https://app.crowdmark.com/api/v2/student/assignments/698fb694-d991-48e7-b5cb-cd0ea6165908"
+      }
+    },
+    {
+      "id": "4d51c9c5-e42d-43d2-aa56-5bc77fb3e0ac",
+      "type": "assignments",
+      "attributes": {
+        "submitted-at": "2026-09-14T22:25:19.127Z",
+        "retrieved-at": "2026-12-20T06:06:01.300+00:00",
+        "penalty-period": "minute",
+        "penalty-value": 1,
+        "due": "2026-09-16T20:05:59.000Z",
+        "marks-sent-at": "2026-09-23T01:04:55.143Z",
+        "is-locked": false,
+        "normalized-points": "1.0",
+        "group-id": 90000003,
+        "is-part-of-group": true,
+        "populate-exam-questions-id": null,
+        "score-uuid": "048d7cb1-21fa-4b9b-a155-bf22ecfe22ea",
+        "additional-instructions": null,
+        "is-facilitator": false,
+        "penalty-override": null
+      },
+      "relationships": {
+        "exam-master": {
+          "data": {
+            "type": "exam-masters",
+            "id": "w1-bd793"
+          }
+        },
+        "course": {
+          "meta": {
+            "included": false
+          }
+        },
+        "questions": {
+          "meta": {
+            "included": false
+          }
+        }
+      },
+      "links": {
+        "self": "https://app.crowdmark.com/api/v2/student/assignments/4d51c9c5-e42d-43d2-aa56-5bc77fb3e0ac"
+      }
+    },
+    {
+      "id": "90000004-9f8f-4286-8b48-e379bdbdf542",
+      "type": "assignments",
+      "attributes": {
+        "submitted-at": "2026-09-10T14:57:23.566Z",
+        "retrieved-at": "2026-12-20T06:06:01.308+00:00",
+        "penalty-period": "minute",
+        "penalty-value": 1,
+        "due": "2026-09-11T20:05:59.000Z",
+        "marks-sent-at": "2026-09-15T20:50:17.884Z",
+        "is-locked": false,
+        "normalized-points": "1.0",
+        "group-id": 90000005,
+        "is-part-of-group": false,
+        "populate-exam-questions-id": null,
+        "score-uuid": "f5298753-e194-4199-bc22-55fbee3c57f9",
+        "additional-instructions": null,
+        "is-facilitator": false,
+        "penalty-override": null
+      },
+      "relationships": {
+        "exam-master": {
+          "data": {
+            "type": "exam-masters",
+            "id": "w0-852f8"
+          }
+        },
+        "course": {
+          "meta": {
+            "included": false
+          }
+        },
+        "questions": {
+          "meta": {
+            "included": false
+          }
+        }
+      },
+      "links": {
+        "self": "https://app.crowdmark.com/api/v2/student/assignments/90000004-9f8f-4286-8b48-e379bdbdf542"
+      }
+    },
+    {
+      "id": "d9bed512-807b-41a5-b4ba-322f1f0b1370",
+      "type": "assignments",
+      "attributes": {
+        "submitted-at": null,
+        "retrieved-at": "2026-12-20T06:06:01.317+00:00",
+        "penalty-period": "day",
+        "penalty-value": 0,
+        "due": null,
+        "marks-sent-at": "2026-12-08T21:53:08.974Z",
+        "is-locked": false,
+        "normalized-points": "0.875",
+        "group-id": 90000006,
+        "is-part-of-group": false,
+        "populate-exam-questions-id": null,
+        "score-uuid": "bcbbd1c4-d495-45db-90d2-c0feeb869d58",
+        "additional-instructions": null,
+        "is-facilitator": false,
+        "penalty-override": null
+      },
+      "relationships": {
+        "exam-master": {
+          "data": {
+            "type": "exam-masters",
+            "id": "fall-2026-math-135-quiz-7"
+          }
+        },
+        "course": {
+          "meta": {
+            "included": false
+          }
+        },
+        "questions": {
+          "meta": {
+            "included": false
+          }
+        }
+      },
+      "links": {
+        "self": "https://app.crowdmark.com/api/v2/student/assignments/d9bed512-807b-41a5-b4ba-322f1f0b1370"
+      }
+    },
+    {
+      "id": "dbba05df-b9f3-434e-9b35-c9864369a504",
+      "type": "assignments",
+      "attributes": {
+        "submitted-at": null,
+        "retrieved-at": "2026-12-20T06:06:01.325+00:00",
+        "penalty-period": "day",
+        "penalty-value": 0,
+        "due": null,
+        "marks-sent-at": "2026-12-02T12:06:24.191Z",
+        "is-locked": false,
+        "normalized-points": "0.75",
+        "group-id": 90000007,
+        "is-part-of-group": false,
+        "populate-exam-questions-id": null,
+        "score-uuid": "3f10da70-0b4e-4698-a18c-d348cd2f6f3b",
+        "additional-instructions": null,
+        "is-facilitator": false,
+        "penalty-override": null
+      },
+      "relationships": {
+        "exam-master": {
+          "data": {
+            "type": "exam-masters",
+            "id": "fall-2026-math-135-quiz-6"
+          }
+        },
+        "course": {
+          "meta": {
+            "included": false
+          }
+        },
+        "questions": {
+          "meta": {
+            "included": false
+          }
+        }
+      },
+      "links": {
+        "self": "https://app.crowdmark.com/api/v2/student/assignments/dbba05df-b9f3-434e-9b35-c9864369a504"
+      }
+    },
+    {
+      "id": "07e957db-6b7c-45ae-9abf-792b7881421a",
+      "type": "assignments",
+      "attributes": {
+        "submitted-at": null,
+        "retrieved-at": "2026-12-20T06:06:01.334+00:00",
+        "penalty-period": "day",
+        "penalty-value": 0,
+        "due": null,
+        "marks-sent-at": "2026-11-24T19:51:16.228Z",
+        "is-locked": false,
+        "normalized-points": "0.9",
+        "group-id": 90000008,
+        "is-part-of-group": false,
+        "populate-exam-questions-id": null,
+        "score-uuid": "90000009-05f0-4de1-a09e-97d1a10fecde",
+        "additional-instructions": null,
+        "is-facilitator": false,
+        "penalty-override": null
+      },
+      "relationships": {
+        "exam-master": {
+          "data": {
+            "type": "exam-masters",
+            "id": "fall-2026-math-135-quiz-5"
+          }
+        },
+        "course": {
+          "meta": {
+            "included": false
+          }
+        },
+        "questions": {
+          "meta": {
+            "included": false
+          }
+        }
+      },
+      "links": {
+        "self": "https://app.crowdmark.com/api/v2/student/assignments/07e957db-6b7c-45ae-9abf-792b7881421a"
+      }
+    },
+    {
+      "id": "1ec2a6c4-f221-4867-aeb1-7e72b297d545",
+      "type": "assignments",
+      "attributes": {
+        "submitted-at": null,
+        "retrieved-at": "2026-12-20T06:06:01.344+00:00",
+        "penalty-period": "day",
+        "penalty-value": 0,
+        "due": null,
+        "marks-sent-at": "2026-11-17T22:18:51.028Z",
+        "is-locked": false,
+        "normalized-points": "1.0",
+        "group-id": 90000010,
+        "is-part-of-group": false,
+        "populate-exam-questions-id": null,
+        "score-uuid": "be3fa05b-c295-4966-a191-2c059904ca75",
+        "additional-instructions": null,
+        "is-facilitator": false,
+        "penalty-override": null
+      },
+      "relationships": {
+        "exam-master": {
+          "data": {
+            "type": "exam-masters",
+            "id": "fall-2026-math-135-quiz-4"
+          }
+        },
+        "course": {
+          "meta": {
+            "included": false
+          }
+        },
+        "questions": {
+          "meta": {
+            "included": false
+          }
+        }
+      },
+      "links": {
+        "self": "https://app.crowdmark.com/api/v2/student/assignments/1ec2a6c4-f221-4867-aeb1-7e72b297d545"
+      }
+    },
+    {
+      "id": "c15d6401-894a-488b-9057-1e5ad551471a",
+      "type": "assignments",
+      "attributes": {
+        "submitted-at": null,
+        "retrieved-at": "2026-12-20T06:06:01.353+00:00",
+        "penalty-period": "day",
+        "penalty-value": 0,
+        "due": null,
+        "marks-sent-at": "2026-11-11T16:29:14.093Z",
+        "is-locked": false,
+        "normalized-points": "0.0",
+        "group-id": 90000011,
+        "is-part-of-group": false,
+        "populate-exam-questions-id": null,
+        "score-uuid": "9e7ec4b6-90c3-4808-ba4a-ecb796a2577b",
+        "additional-instructions": null,
+        "is-facilitator": false,
+        "penalty-override": null
+      },
+      "relationships": {
+        "exam-master": {
+          "data": {
+            "type": "exam-masters",
+            "id": "fall-2026-math-135-quiz-3"
+          }
+        },
+        "course": {
+          "meta": {
+            "included": false
+          }
+        },
+        "questions": {
+          "meta": {
+            "included": false
+          }
+        }
+      },
+      "links": {
+        "self": "https://app.crowdmark.com/api/v2/student/assignments/c15d6401-894a-488b-9057-1e5ad551471a"
+      }
+    },
+    {
+      "id": "c971fe44-a740-4b6a-a4a1-cee9701b102f",
+      "type": "assignments",
+      "attributes": {
+        "submitted-at": null,
+        "retrieved-at": "2026-12-20T06:06:01.362+00:00",
+        "penalty-period": "day",
+        "penalty-value": 0,
+        "due": null,
+        "marks-sent-at": "2026-11-04T15:50:46.857Z",
+        "is-locked": false,
+        "normalized-points": "1.0",
+        "group-id": 90000012,
+        "is-part-of-group": false,
+        "populate-exam-questions-id": null,
+        "score-uuid": "52d4f7aa-7957-46c9-ad8d-6dba99d2b3e6",
+        "additional-instructions": null,
+        "is-facilitator": false,
+        "penalty-override": null
+      },
+      "relationships": {
+        "exam-master": {
+          "data": {
+            "type": "exam-masters",
+            "id": "fall-2026-math-135-quiz-2"
+          }
+        },
+        "course": {
+          "meta": {
+            "included": false
+          }
+        },
+        "questions": {
+          "meta": {
+            "included": false
+          }
+        }
+      },
+      "links": {
+        "self": "https://app.crowdmark.com/api/v2/student/assignments/c971fe44-a740-4b6a-a4a1-cee9701b102f"
+      }
+    },
+    {
+      "id": "571fe442-9cc0-4f26-b366-7a45af8abf8e",
+      "type": "assignments",
+      "attributes": {
+        "submitted-at": null,
+        "retrieved-at": "2026-12-20T06:06:01.371+00:00",
+        "penalty-period": "day",
+        "penalty-value": 0,
+        "due": null,
+        "marks-sent-at": "2026-10-27T15:26:10.920Z",
+        "is-locked": false,
+        "normalized-points": "0.7938",
+        "group-id": 90000013,
+        "is-part-of-group": false,
+        "populate-exam-questions-id": null,
+        "score-uuid": "90000014-521e-4422-979d-59379d96cf19",
+        "additional-instructions": null,
+        "is-facilitator": false,
+        "penalty-override": null
+      },
+      "relationships": {
+        "exam-master": {
+          "data": {
+            "type": "exam-masters",
+            "id": "fall-2026-math-135-midterm"
+          }
+        },
+        "course": {
+          "meta": {
+            "included": false
+          }
+        },
+        "questions": {
+          "meta": {
+            "included": false
+          }
+        }
+      },
+      "links": {
+        "self": "https://app.crowdmark.com/api/v2/student/assignments/571fe442-9cc0-4f26-b366-7a45af8abf8e"
+      }
+    },
+    {
+      "id": "de80a64e-2594-43bf-990f-1a9242d5f477",
+      "type": "assignments",
+      "attributes": {
+        "submitted-at": null,
+        "retrieved-at": "2026-12-20T06:06:01.379+00:00",
+        "penalty-period": "day",
+        "penalty-value": 0,
+        "due": null,
+        "marks-sent-at": "2026-10-15T19:14:11.773Z",
+        "is-locked": false,
+        "normalized-points": "0.725",
+        "group-id": 90000015,
+        "is-part-of-group": false,
+        "populate-exam-questions-id": null,
+        "score-uuid": "6ab2bde8-a113-4ee9-aa49-90000016c964",
+        "additional-instructions": null,
+        "is-facilitator": false,
+        "penalty-override": null
+      },
+      "relationships": {
+        "exam-master": {
+          "data": {
+            "type": "exam-masters",
+            "id": "fall-2026-math-135-quiz-1"
+          }
+        },
+        "course": {
+          "meta": {
+            "included": false
+          }
+        },
+        "questions": {
+          "meta": {
+            "included": false
+          }
+        }
+      },
+      "links": {
+        "self": "https://app.crowdmark.com/api/v2/student/assignments/de80a64e-2594-43bf-990f-1a9242d5f477"
+      }
+    }
+  ],
+  "included": [
+    {
+      "id": "w3-13afe",
+      "type": "exam-masters",
+      "attributes": {
+        "title": "W3",
+        "type": "ExamMaster::AtHome"
+      }
+    },
+    {
+      "id": "w2-42c4b",
+      "type": "exam-masters",
+      "attributes": {
+        "title": "W2",
+        "type": "ExamMaster::AtHome"
+      }
+    },
+    {
+      "id": "w1-bd793",
+      "type": "exam-masters",
+      "attributes": {
+        "title": "W1",
+        "type": "ExamMaster::AtHome"
+      }
+    },
+    {
+      "id": "w0-852f8",
+      "type": "exam-masters",
+      "attributes": {
+        "title": "W0",
+        "type": "ExamMaster::AtHome"
+      }
+    },
+    {
+      "id": "fall-2026-math-135-quiz-7",
+      "type": "exam-masters",
+      "attributes": {
+        "title": "W10",
+        "type": "ExamMaster::Proctored"
+      }
+    },
+    {
+      "id": "fall-2026-math-135-quiz-6",
+      "type": "exam-masters",
+      "attributes": {
+        "title": "W9",
+        "type": "ExamMaster::Proctored"
+      }
+    },
+    {
+      "id": "fall-2026-math-135-quiz-5",
+      "type": "exam-masters",
+      "attributes": {
+        "title": "W8",
+        "type": "ExamMaster::Proctored"
+      }
+    },
+    {
+      "id": "fall-2026-math-135-quiz-4",
+      "type": "exam-masters",
+      "attributes": {
+        "title": "W7",
+        "type": "ExamMaster::Proctored"
+      }
+    },
+    {
+      "id": "fall-2026-math-135-quiz-3",
+      "type": "exam-masters",
+      "attributes": {
+        "title": "W6",
+        "type": "ExamMaster::Proctored"
+      }
+    },
+    {
+      "id": "fall-2026-math-135-quiz-2",
+      "type": "exam-masters",
+      "attributes": {
+        "title": "W5",
+        "type": "ExamMaster::Proctored"
+      }
+    },
+    {
+      "id": "fall-2026-math-135-midterm",
+      "type": "exam-masters",
+      "attributes": {
+        "title": "Midterm",
+        "type": "ExamMaster::Proctored"
+      }
+    },
+    {
+      "id": "fall-2026-math-135-quiz-1",
+      "type": "exam-masters",
+      "attributes": {
+        "title": "W4",
+        "type": "ExamMaster::Proctored"
+      }
+    }
+  ],
+  "meta": {},
+  "jsonapi": {
+    "version": "1.0"
+  }
+}

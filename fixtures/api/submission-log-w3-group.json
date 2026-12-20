@@ -1,0 +1,213 @@
+{
+  "events": [
+    {
+      "user_email": "student1@example.com",
+      "type": "changed_groups",
+      "note": "Student Name 2 was added to a group",
+      "created_at": "2026-09-30T05:10:58.724+00:00",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "enrollment_id": 1000002,
+      "from_exam_id": 90000001,
+      "to_exam_id": 90000002
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "changed_groups",
+      "note": "Student Name 1 was added to a group",
+      "created_at": "2026-09-30T05:10:58.972+00:00",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "enrollment_id": 1000003,
+      "from_exam_id": 90000003,
+      "to_exam_id": 90000002
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "changed_groups",
+      "note": "Student Name 3 was added to a group",
+      "created_at": "2026-09-30T05:10:59.310+00:00",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "enrollment_id": 1000004,
+      "from_exam_id": 90000004,
+      "to_exam_id": 90000002
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "loaded_assignment",
+      "note": "Viewed assignment page",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T05:11:00.830+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "loaded_assignment",
+      "note": "Viewed assignment page",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T05:11:11.837+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "loaded_assignment",
+      "note": "Viewed assignment page",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T06:56:21.197+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "uploading_files_complete",
+      "note": "Uploaded 1 page to Q1(a): q1parta.png::MD5::ac46fb01e2cc9eca2d0407c5967938bb",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T07:30:34.152+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "uploading_files_complete",
+      "note": "Uploaded 1 page to Q1(b): q1partb.png::MD5::2642d7f59d2f32ca5474aa6d7d783d92",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T07:30:41.628+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "uploading_files_complete",
+      "note": "Uploaded 1 page to Q1(c): q1partc.png::MD5::97c10e8b2a4f4daf68b951ae8400af7a",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T07:30:45.132+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "uploading_files_complete",
+      "note": "Uploaded 1 page to Q1(d): q1partd.png::MD5::f184fca772606fd574fdf150fcd33b92",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T07:30:48.126+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "uploading_files_complete",
+      "note": "Uploaded 1 page to Q2: q2.jpeg::MD5::685621a77efaddab95b92decbef9bd02",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T07:30:53.131+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "page_removed",
+      "note": "Removed 1 page from Q2: q2.jpeg",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T07:31:00.637+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "uploading_files_complete",
+      "note": "Uploaded 1 page to Q2: q2.jpeg::MD5::5daa0f1d8d6c9d7f1300e12b3a8613a6",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T07:31:24.633+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "uploading_files_complete",
+      "note": "Uploaded 1 page to Q3: q3.jpeg::MD5::d462b0bea580d90000005ed7dc2d5b14",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T07:31:29.130+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "uploading_files_complete",
+      "note": "Uploaded 1 page to Q4(a): q4a.jpeg::MD5::ca758261cceee463a062f867a91efa88",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T07:31:35.641+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "uploading_files_complete",
+      "note": "Uploaded 1 page to Q4(b): q4b.jpeg::MD5::8b96aa882e0ee146275d4ba609aa8155",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T07:31:39.128+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "uploading_files_complete",
+      "note": "Uploaded 2 pages to Q5: q5.pdf::MD5::e1d3fac120e3df1c60a7bd512e0dac86",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T07:31:45.133+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "uploading_files_complete",
+      "note": "Uploaded 1 page to Q6: q6.jpeg::MD5::fa90000006c02a832178efa1c64b0776",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T07:32:00.632+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "submit_clicked",
+      "note": "Clicked submit button",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T07:32:21.643+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "type": "submission_time_logged",
+      "note": "Submission time logged",
+      "created_at": "2026-09-30T07:32:21.778+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "type": "submission_processing_complete",
+      "note": "Submission processing completed",
+      "created_at": "2026-09-30T07:32:22.371+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "loaded_assignment",
+      "note": "Viewed assignment page",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T07:32:23.329+00:00"
+    },
+    {
+      "user_email": "student1@example.com",
+      "type": "loaded_assignment",
+      "note": "Viewed assignment page",
+      "user_id": 1000001,
+      "user_display_name": "Student Name 2",
+      "created_at": "2026-09-30T15:00:43.607+00:00"
+    },
+    {
+      "user_email": "student2@example.com",
+      "type": "loaded_assignment",
+      "note": "Viewed assignment page",
+      "user_id": 1000005,
+      "user_display_name": "Student Name 3",
+      "created_at": "2026-09-30T16:47:33.601+00:00"
+    },
+    {
+      "user_email": "student3@example.com",
+      "type": "loaded_assignment",
+      "note": "Viewed assignment page",
+      "user_id": 1000006,
+      "user_display_name": "Student Name 4",
+      "created_at": "2026-09-30T19:03:38.573+00:00"
+    }
+  ]
+}

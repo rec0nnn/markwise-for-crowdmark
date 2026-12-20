@@ -1,0 +1,27 @@
+{
+  "data": {
+    "id": "math-135-fall-2026",
+    "type": "courses",
+    "attributes": {
+      "name": "MATH 135 - Fall 2026",
+      "exam-master-count": 12
+    },
+    "relationships": {
+      "course-archivation": {
+        "meta": {
+          "included": false
+        }
+      },
+      "institution": {
+        "data": {
+          "type": "institutions",
+          "id": "waterloo"
+        }
+      }
+    }
+  },
+  "meta": {},
+  "jsonapi": {
+    "version": "1.0"
+  }
+}

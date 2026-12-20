@@ -1,0 +1,236 @@
+{
+  "events": [
+    {
+      "note": "Viewed assignment page",
+      "type": "loaded_assignment",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T12:38:11.087+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Viewed assignment page",
+      "type": "loaded_assignment",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:38:56.677+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q1",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:39:02.710+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q2",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:39:10.683+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q3",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:39:29.677+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q5",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:44:58.219+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q6",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:45:20.180+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q7",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:45:40.667+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q15",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:46:01.729+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q16",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:46:26.671+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q17",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:46:35.194+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q4",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:46:50.678+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q8",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:48:01.186+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q9",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:48:29.193+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q10",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:48:37.179+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q11",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:48:47.175+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q12",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:49:08.202+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q13",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:51:30.737+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q14",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:51:43.705+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q18",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:54:03.694+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q19",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:54:25.184+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Answered Q20",
+      "type": "answer_updated",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:54:51.700+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Clicked submit button",
+      "type": "submit_clicked",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:57:23.443+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Submission time logged",
+      "type": "submission_time_logged",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:57:23.566+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Submission processing completed",
+      "type": "submission_processing_complete",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:57:24.640+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Viewed assignment page",
+      "type": "loaded_assignment",
+      "user_id": 1000001,
+      "created_at": "2026-09-10T14:57:25.825+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Viewed assignment page",
+      "type": "loaded_assignment",
+      "user_id": 1000001,
+      "created_at": "2026-09-11T14:38:13.432+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Viewed assignment page",
+      "type": "loaded_assignment",
+      "user_id": 1000001,
+      "created_at": "2026-09-12T17:23:35.390+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": null
+    },
+    {
+      "note": "Viewed assignment page",
+      "type": "loaded_assignment",
+      "user_id": 1000001,
+      "created_at": "2026-09-15T15:47:15.155+00:00",
+      "user_email": "student1@example.com",
+      "user_display_name": "Student Name 1"
+    }
+  ]
+}

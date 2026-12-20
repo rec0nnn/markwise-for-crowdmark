@@ -1,0 +1,110 @@
+{
+  "data": [
+    {
+      "id": "12490ea6-3ff6-467d-9c7f-058faa94e395",
+      "type": "assignments",
+      "attributes": {
+        "submitted-at": null,
+        "retrieved-at": "2026-12-20T06:06:00.763+00:00",
+        "penalty-period": "day",
+        "penalty-value": 0,
+        "due": null,
+        "marks-sent-at": "2026-11-18T19:33:20.964Z",
+        "is-locked": false,
+        "normalized-points": "0.6299",
+        "group-id": 90000001,
+        "is-part-of-group": false,
+        "populate-exam-questions-id": null,
+        "score-uuid": "864bf762-e32f-4203-897c-c6695d02ddd7",
+        "additional-instructions": null,
+        "is-facilitator": false,
+        "penalty-override": null
+      },
+      "relationships": {
+        "exam-master": {
+          "data": {
+            "type": "exam-masters",
+            "id": "fall-2026-cs-135-midterm"
+          }
+        },
+        "course": {
+          "meta": {
+            "included": false
+          }
+        },
+        "questions": {
+          "meta": {
+            "included": false
+          }
+        }
+      },
+      "links": {
+        "self": "https://app.crowdmark.com/api/v2/student/assignments/12490ea6-3ff6-467d-9c7f-058faa94e395"
+      }
+    },
+    {
+      "id": "2dfd74ad-25c3-4501-b423-4a7ebd254aa7",
+      "type": "assignments",
+      "attributes": {
+        "submitted-at": null,
+        "retrieved-at": "2026-12-20T06:06:00.781+00:00",
+        "penalty-period": "day",
+        "penalty-value": 0,
+        "due": null,
+        "marks-sent-at": "2026-10-16T18:54:38.619Z",
+        "is-locked": false,
+        "normalized-points": "0.91",
+        "group-id": 90000002,
+        "is-part-of-group": false,
+        "populate-exam-questions-id": null,
+        "score-uuid": "698bf360-b542-4a4b-91bb-9ed91f29d2c1",
+        "additional-instructions": null,
+        "is-facilitator": false,
+        "penalty-override": null
+      },
+      "relationships": {
+        "exam-master": {
+          "data": {
+            "type": "exam-masters",
+            "id": "fall-2026-cs-135-quiz"
+          }
+        },
+        "course": {
+          "meta": {
+            "included": false
+          }
+        },
+        "questions": {
+          "meta": {
+            "included": false
+          }
+        }
+      },
+      "links": {
+        "self": "https://app.crowdmark.com/api/v2/student/assignments/2dfd74ad-25c3-4501-b423-4a7ebd254aa7"
+      }
+    }
+  ],
+  "included": [
+    {
+      "id": "fall-2026-cs-135-midterm",
+      "type": "exam-masters",
+      "attributes": {
+        "title": "Fall 2026 CS 135 Midterm",
+        "type": "ExamMaster::Proctored"
+      }
+    },
+    {
+      "id": "fall-2026-cs-135-quiz",
+      "type": "exam-masters",
+      "attributes": {
+        "title": "Fall 2026 CS 135 Quiz",
+        "type": "ExamMaster::Proctored"
+      }
+    }
+  ],
+  "meta": {},
+  "jsonapi": {
+    "version": "1.0"
+  }
+}

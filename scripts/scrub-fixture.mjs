@@ -55,6 +55,14 @@ text = text.replace(
   /("[^"]*(?:token|secret|session|password|api_key|apikey)[^"]*"\s*:\s*)"[^"]*"/gi,
   '$1"REDACTED"',
 );
+// Signed asset URLs (CloudFront / S3): keep the path, drop the signature.
+text = text.replace(
+  /([?&](?:amp;)?)(Expires|Signature|Key-Pair-Id|Policy|X-Amz-[A-Za-z]+)=[^&"'\s<>]*/g,
+  '$1$2=REDACTED',
+);
+// Internal per-person ids in submission logs.
+const personIdMap = mapper('user/enrollment ids', (n) => 1000000 + n);
+text = text.replace(/("(?:user_id|enrollment_id)"\s*:\s*)(\d+)/g, (_, k, v) => `${k}${personIdMap(v)}`);
 
 // Emails (before names, so a userid inside an email is not half-replaced).
 const emailMap = mapper('emails', (n) => `student${n}@example.com`);

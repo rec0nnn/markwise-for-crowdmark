@@ -1,0 +1,88 @@
+{
+  "data": [
+    {
+      "id": "b5b97ed0-01e0-42b8-a76e-5c7f46a7b54c",
+      "type": "assignments",
+      "attributes": {
+        "submitted-at": "2026-09-30T07:32:21.778Z",
+        "retrieved-at": "2026-12-20T06:07:05.617+00:00",
+        "penalty-period": "minute",
+        "penalty-value": 1,
+        "due": "2026-09-30T20:05:59.000Z",
+        "marks-sent-at": "2026-10-07T00:50:52.555Z",
+        "is-locked": false,
+        "normalized-points": "0.9833",
+        "group-id": 90000001,
+        "is-part-of-group": true,
+        "populate-exam-questions-id": null,
+        "score-uuid": "dfc3cb97-b621-4883-be88-b9a5112673f9",
+        "additional-instructions": null,
+        "is-facilitator": false,
+        "penalty-override": null
+      },
+      "relationships": {
+        "exam-master": {
+          "data": {
+            "type": "exam-masters",
+            "id": "w3-13afe"
+          }
+        },
+        "course": {
+          "data": {
+            "type": "courses",
+            "id": "math-135-fall-2026"
+          }
+        },
+        "questions": {
+          "meta": {
+            "included": false
+          }
+        }
+      },
+      "links": {
+        "self": "https://app.crowdmark.com/api/v2/student/assignments/b5b97ed0-01e0-42b8-a76e-5c7f46a7b54c"
+      }
+    }
+  ],
+  "included": [
+    {
+      "id": "w3-13afe",
+      "type": "exam-masters",
+      "attributes": {
+        "is-group-enabled": true,
+        "is-timed-enabled": null,
+        "marks-sent-at": "2026-10-07T00:50:52.555Z",
+        "mc-score-mode": "mc_any",
+        "title": "W3",
+        "timed-hours": null,
+        "timed-minutes": null,
+        "type": "ExamMaster::AtHome"
+      }
+    },
+    {
+      "id": "math-135-fall-2026",
+      "type": "courses",
+      "attributes": {
+        "name": "MATH 135 - Fall 2026",
+        "exam-master-count": 12
+      },
+      "relationships": {
+        "course-archivation": {
+          "meta": {
+            "included": false
+          }
+        },
+        "institution": {
+          "data": {
+            "type": "institutions",
+            "id": "waterloo"
+          }
+        }
+      }
+    }
+  ],
+  "meta": {},
+  "jsonapi": {
+    "version": "1.0"
+  }
+}
