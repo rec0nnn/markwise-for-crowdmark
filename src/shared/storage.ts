@@ -1,8 +1,19 @@
 // Typed wrapper around chrome.storage.local. All Markwise data lives here and nowhere else.
 
+import type { AssessmentRecord, CourseInfo, ParseHealth, Settings } from './types';
+import { DEFAULT_SETTINGS } from './types';
+
 export interface StorageSchema {
   /** ISO timestamp of the last time the content script ran on a Crowdmark page. */
   lastVisitAt?: string;
+  /** ISO timestamp of the last time assessment data was read from Crowdmark. */
+  lastSyncedAt?: string;
+  /** Keyed by assignment id. */
+  assessments?: Record<string, AssessmentRecord>;
+  /** Keyed by course slug. */
+  courses?: Record<string, CourseInfo>;
+  settings?: Settings;
+  parseHealth?: ParseHealth;
 }
 
 export type StorageKey = keyof StorageSchema;
@@ -14,6 +25,10 @@ export async function getItem<K extends StorageKey>(key: K): Promise<StorageSche
 
 export async function setItem<K extends StorageKey>(key: K, value: StorageSchema[K]): Promise<void> {
   await chrome.storage.local.set({ [key]: value });
+}
+
+export async function getSettings(): Promise<Settings> {
+  return { ...DEFAULT_SETTINGS, ...(await getItem('settings')) };
 }
 
 export function onItemChanged<K extends StorageKey>(

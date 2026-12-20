@@ -1,5 +1,110 @@
-// Service worker: alarms, notifications and badge. Reads storage only; never contacts Crowdmark.
+// Service worker: badge, reminder alarms and notifications.
+// Reads storage only; never contacts Crowdmark.
 
-chrome.runtime.onInstalled.addListener((details) => {
-  console.debug('[Markwise] installed', details.reason);
+import { getItem, getSettings } from '../shared/storage';
+import {
+  badgeCount,
+  computeReminderSchedule,
+  formatOffset,
+  isReminderAlarm,
+  parseReminderAlarmName,
+  shouldNotify,
+} from '../shared/deadlines';
+import { formatDue, localTimeZone } from '../shared/time';
+import type { AssessmentRecord } from '../shared/types';
+
+const TICK = 'markwise:tick';
+const TICK_MINUTES = 10;
+
+async function records(): Promise<AssessmentRecord[]> {
+  return Object.values((await getItem('assessments')) ?? {});
+}
+
+async function updateBadge(all: AssessmentRecord[]): Promise<void> {
+  const n = badgeCount(all, new Date());
+  await chrome.action.setBadgeText({ text: n > 0 ? String(n) : '' });
+  await chrome.action.setBadgeBackgroundColor({ color: '#c0392b' });
+}
+
+async function syncReminderAlarms(all: AssessmentRecord[]): Promise<void> {
+  const wanted = computeReminderSchedule(all, await getSettings(), new Date());
+  const wantedNames = new Set(wanted.map((a) => a.name));
+  const existing = (await chrome.alarms.getAll()).filter((a) => isReminderAlarm(a.name));
+  const existingNames = new Set(existing.map((a) => a.name));
+  await Promise.all(existing.filter((a) => !wantedNames.has(a.name)).map((a) => chrome.alarms.clear(a.name)));
+  await Promise.all(
+    wanted.filter((a) => !existingNames.has(a.name)).map((a) => chrome.alarms.create(a.name, { when: a.when })),
+  );
+}
+
+let refreshing: Promise<void> | null = null;
+let again = false;
+function refresh(): Promise<void> {
+  if (refreshing) {
+    again = true;
+    return refreshing;
+  }
+  refreshing = (async () => {
+    do {
+      again = false;
+      const all = await records();
+      await updateBadge(all);
+      await syncReminderAlarms(all);
+    } while (again);
+  })()
+    .catch((err: unknown) => console.warn('[Markwise] refresh failed', err))
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+}
+
+async function ensureTick(): Promise<void> {
+  if (!(await chrome.alarms.get(TICK))) {
+    await chrome.alarms.create(TICK, { periodInMinutes: TICK_MINUTES });
+  }
+}
+
+async function notify(alarmName: string): Promise<void> {
+  const parsed = parseReminderAlarmName(alarmName);
+  if (!parsed) return;
+  const record = ((await getItem('assessments')) ?? {})[parsed.id];
+  if (!shouldNotify(alarmName, record, await getSettings(), new Date()) || !record) return;
+  const course = record.courseName ?? record.courseSlug;
+  await chrome.notifications.create(alarmName, {
+    type: 'basic',
+    iconUrl: chrome.runtime.getURL('icons/icon-128.png'),
+    title: `${record.title} is due in ${formatOffset(parsed.offsetMinutes)}`,
+    message: `${course}: due ${formatDue(new Date(record.due), localTimeZone())}. Not submitted yet.`,
+    priority: 2,
+  });
+}
+
+chrome.runtime.onInstalled.addListener(() => {
+  void ensureTick().then(refresh);
 });
+chrome.runtime.onStartup.addListener(() => {
+  void ensureTick().then(refresh);
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && ('assessments' in changes || 'settings' in changes)) void refresh();
+});
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === TICK) void refresh();
+  else if (isReminderAlarm(alarm.name)) void notify(alarm.name);
+});
+
+chrome.notifications.onClicked.addListener((id) => {
+  const parsed = parseReminderAlarmName(id);
+  if (!parsed) return;
+  void getItem('assessments').then((all) => {
+    const r = all?.[parsed.id];
+    if (r) void chrome.tabs.create({ url: r.url });
+    void chrome.notifications.clear(id);
+  });
+});
+
+// The worker can be restarted at any time; make sure state is current when it wakes.
+void ensureTick().then(refresh);

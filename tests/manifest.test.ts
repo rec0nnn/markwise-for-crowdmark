@@ -16,6 +16,10 @@ describe('manifest', () => {
     }
   });
 
+  it('exposes no extension files to web pages', () => {
+    expect(m.web_accessible_resources ?? []).toEqual([]);
+  });
+
   it('says it is not affiliated with Crowdmark', () => {
     expect(m.description).toMatch(/not affiliated with crowdmark/i);
   });
