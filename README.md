@@ -7,7 +7,14 @@ and files Crowdmark will reject.
 **Not affiliated with Crowdmark.** Everything stays on your device: no server, no analytics, no
 network requests of its own.
 
-> Status: Phase 0 (scaffold). Features arrive phase by phase.
+> Status: Phase 1 (Deadline Hub) done. Features arrive phase by phase.
+
+## How it reads Crowdmark
+
+A tiny page-world script (`src/content/main-world.iife.ts`) wraps the page's `fetch`/XHR and
+passes a *copy* of a few student API responses (course list, course page, per-course assignment
+list) to the content script. Markwise makes no requests of its own. It ignores everything on
+individual assessment pages, so timed tests are never read.
 
 ## Setup
 
@@ -31,6 +38,33 @@ After a rebuild, click the circular reload arrow on the Markwise card in `chrome
 then reload any open Crowdmark tab.
 
 For live development, `npm run dev` and load `dist` the same way; CRXJS reloads on save.
+
+### Testing the Deadline Hub without live deadlines
+
+Between terms there is nothing due. To see the popup, badge and reminders working, open
+`chrome://extensions`, click **service worker** on the Markwise card, and paste this into its
+console. It adds three fake assessments (one due in 61 minutes, so the 1-hour reminder fires in
+about a minute):
+
+```js
+const t = Date.now(), iso = (ms) => new Date(t + ms).toISOString(), H = 3600e3;
+const fake = (id, title, ms, submitted = false) => ({ id, slug: id, courseSlug: 'demo-101', courseName: 'DEMO 101',
+  title, kind: 'ExamMaster::AtHome', due: iso(ms), submittedAt: submitted ? iso(-H) : null, gradedAt: null,
+  url: 'https://app.crowdmark.com/student/courses', firstSeenAt: iso(0), lastSeenAt: iso(0) });
+const { assessments = {} } = await chrome.storage.local.get('assessments');
+await chrome.storage.local.set({ assessments: { ...assessments,
+  'demo-1': fake('demo-1', 'Demo: due in 61 min', 61 * 60e3),
+  'demo-2': fake('demo-2', 'Demo: due in 2 days', 48 * H),
+  'demo-3': fake('demo-3', 'Demo: already submitted', 5 * H, true) } });
+```
+
+Remove them afterwards:
+
+```js
+const { assessments = {} } = await chrome.storage.local.get('assessments');
+for (const k of Object.keys(assessments)) if (k.startsWith('demo-')) delete assessments[k];
+await chrome.storage.local.set({ assessments });
+```
 
 ## Architecture
 
