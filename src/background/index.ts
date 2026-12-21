@@ -12,6 +12,8 @@ import {
 } from '../shared/deadlines';
 import { formatDue, localTimeZone } from '../shared/time';
 import type { AssessmentRecord } from '../shared/types';
+import { isFromCrowdmarkContentScript, isUploadFailedMessage } from '../shared/messages';
+import { runMigrations } from '../shared/migrations';
 
 const TICK = 'markwise:tick';
 const TICK_MINUTES = 10;
@@ -80,11 +82,14 @@ async function notify(alarmName: string): Promise<void> {
   });
 }
 
+// Storage migrations run before anything else reads storage. Safe to run on every wake.
+const migrated = runMigrations().catch((err: unknown) => console.warn('[Markwise] migration failed', err));
+
 chrome.runtime.onInstalled.addListener(() => {
-  void ensureTick().then(refresh);
+  void migrated.then(ensureTick).then(refresh);
 });
 chrome.runtime.onStartup.addListener(() => {
-  void ensureTick().then(refresh);
+  void migrated.then(ensureTick).then(refresh);
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -99,10 +104,8 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 // Content script reports a newly seen upload failure; the receipt itself is already in storage.
 const FAIL_PREFIX = 'failed|';
 chrome.runtime.onMessage.addListener((msg: unknown, sender) => {
-  if (sender.id !== chrome.runtime.id || !sender.url?.startsWith('https://app.crowdmark.com/')) return;
-  const m = msg as { type?: unknown; assignmentId?: unknown };
-  if (m?.type !== 'markwise:upload-failed' || typeof m.assignmentId !== 'string') return;
-  const id = m.assignmentId;
+  if (!isFromCrowdmarkContentScript(sender) || !isUploadFailedMessage(msg)) return;
+  const id = msg.assignmentId;
   void getItem('receipts').then((all) => {
     const r = all?.[id];
     if (!r || r.status !== 'failed') return;
@@ -136,4 +139,4 @@ chrome.notifications.onClicked.addListener((id) => {
 });
 
 // The worker can be restarted at any time; make sure state is current when it wakes.
-void ensureTick().then(refresh);
+void migrated.then(ensureTick).then(refresh);

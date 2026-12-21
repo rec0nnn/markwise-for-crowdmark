@@ -1,9 +1,23 @@
 // Typed wrapper around chrome.storage.local. All Markwise data lives here and nowhere else.
 
-import type { AssessmentRecord, CourseInfo, ParseHealth, Receipt, Settings } from './types';
+import type {
+  AssessmentId,
+  AssessmentRecord,
+  CourseConfig,
+  CourseInfo,
+  GradedAssessment,
+  ParseHealth,
+  Receipt,
+  Settings,
+} from './types';
 import { normalizeSettings } from './settings';
 
 export interface StorageSchema {
+  /**
+   * Version of this layout. Missing = the MVP layout (version 1). Bumped only by
+   * src/shared/migrations.ts, which upgrades older data without losing any of it.
+   */
+  schemaVersion?: number;
   /** ISO timestamp of the last time the content script ran on a Crowdmark page. */
   lastVisitAt?: string;
   /** ISO timestamp of the last time assessment data was read from Crowdmark. */
@@ -16,6 +30,10 @@ export interface StorageSchema {
   receipts?: Record<string, Receipt>;
   settings?: Settings;
   parseHealth?: ParseHealth;
+  /** v1. The student's own graded assessments, keyed by assessment id (exam-master slug). */
+  grades?: Record<AssessmentId, GradedAssessment>;
+  /** v1. The student's grading scheme per course, keyed by course slug. */
+  courseConfigs?: Record<string, CourseConfig>;
 }
 
 export type StorageKey = keyof StorageSchema;

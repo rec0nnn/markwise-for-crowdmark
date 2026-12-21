@@ -47,11 +47,16 @@ export default defineManifest<string>({
   ],
 });
 
+/** Lazily loaded v1 feature bundles (vite.lazy.config.ts). Agents never edit this list. */
+export const LAZY_BUNDLES = ['smart-upload', 'archive'] as const;
+
 /**
  * Added to dist/manifest.json by scripts/finalize-manifest.mjs after all bundles are built
  * (CRXJS would otherwise try to compile these files itself).
  *  - guard/guard.js: the Submission Guard (pdf.js, pdf-lib), loaded on demand by the content
  *    script on untimed upload pages only.
+ *  - smart-upload/smart-upload.js, archive/archive.js: v1 feature bundles, loaded on demand by
+ *    the content script (see src/content/features/registry.ts loadLazyBundle).
  *  - sandbox/heic.html: HEIC -> JPG converter. heic2any needs eval, which MV3 allows only in
  *    sandboxed pages.
  */
@@ -59,7 +64,12 @@ export const LATE_MANIFEST_FIELDS = {
   web_accessible_resources: [
     {
       matches: ['https://app.crowdmark.com/*'],
-      resources: ['guard/guard.js', 'sandbox/heic.html', 'sandbox/heic.js'],
+      resources: [
+        'guard/guard.js',
+        ...LAZY_BUNDLES.map((b) => `${b}/${b}.js`),
+        'sandbox/heic.html',
+        'sandbox/heic.js',
+      ],
     },
   ],
   sandbox: { pages: ['sandbox/heic.html'] },

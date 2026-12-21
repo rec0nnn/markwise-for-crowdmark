@@ -20,6 +20,9 @@ import { parseSubmissionLog } from './crowdmark/submission-log';
 import { showBanner } from './ui/banner';
 import { assessmentInfoSlug, guardEligible, parseAssessmentInfo, type AssessmentInfo } from './crowdmark/assessment';
 import type { GuardHandle } from './guard/guard';
+import { FEATURES } from './features/index';
+import { FeatureRunner, pageContextFor } from './features/registry';
+import { MSG_UPLOAD_FAILED, type UploadFailedMessage } from '../shared/messages';
 
 type GuardModule = { startGuard: () => GuardHandle };
 
@@ -85,7 +88,8 @@ function warnUploadFailed(r: Receipt): void {
       body: `Crowdmark's submission log shows a failed upload (${when}) with no successful processing after it. Open the assessment and check every question has your pages, then submit again.`,
     });
   }
-  void chrome.runtime.sendMessage({ type: 'markwise:upload-failed', assignmentId: r.assignmentId }).catch(() => {});
+  const msg: UploadFailedMessage = { type: MSG_UPLOAD_FAILED, assignmentId: r.assignmentId };
+  void chrome.runtime.sendMessage(msg).catch(() => {});
 }
 
 async function markSynced(): Promise<void> {
@@ -135,6 +139,21 @@ async function updateGuard(): Promise<void> {
   guard = { slug: slug!, handle: loadGuard() };
 }
 
+// ---- v1 content features (src/content/features/) ----
+// Same gate as the Guard: on assessment pages nothing starts until the metadata says untimed.
+const features = new FeatureRunner(FEATURES);
+
+async function updateFeatures(): Promise<void> {
+  const page = pageContextFor(location.pathname, (s) => assessmentInfo.get(s));
+  features.update(page, await getSettings());
+}
+
+/** Re-evaluates everything that depends on the current page. */
+function updatePage(): void {
+  void updateGuard();
+  void updateFeatures().catch((err: unknown) => console.warn('[Markwise] features update failed', err));
+}
+
 function handleAssessmentInfo(url: string, body: string): boolean {
   const slug = assessmentInfoSlug(url);
   if (!slug) return false;
@@ -145,7 +164,7 @@ function handleAssessmentInfo(url: string, body: string): boolean {
   } catch {
     assessmentInfo.delete(slug);
   }
-  void updateGuard();
+  updatePage();
   return true;
 }
 
@@ -195,10 +214,11 @@ try {
   setInterval(() => {
     if (location.pathname !== lastPath) {
       lastPath = location.pathname;
-      void updateGuard();
+      updatePage();
     }
   }, 500);
-  onItemChanged('settings', () => void updateGuard());
+  onItemChanged('settings', updatePage);
+  updatePage();
 } catch (err) {
   // Never break the host page.
   console.warn('[Markwise] unexpected error', err);

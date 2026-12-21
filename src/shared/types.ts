@@ -34,12 +34,21 @@ export interface Settings {
   reminderOffsetsMinutes: number[];
   /** Submission Guard: pre-submit checks on upload pages. */
   guardEnabled: boolean;
+  /** v1: record your own grades from graded assessment pages. */
+  gradesEnabled: boolean;
+  /** v1: Smart Upload (split/rotate a PDF across questions) on untimed upload pages. */
+  smartUploadEnabled: boolean;
+  /** v1: Archive (download your graded work) on course pages. */
+  archiveEnabled: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   remindersEnabled: true,
   reminderOffsetsMinutes: [24 * 60, 3 * 60, 60],
   guardEnabled: true,
+  gradesEnabled: true,
+  smartUploadEnabled: true,
+  archiveEnabled: true,
 };
 
 export interface ReceiptFile {
@@ -72,4 +81,77 @@ export interface ParseHealth {
   /** Which parser last failed, if any. */
   where?: string;
   at: string;
+}
+
+// ---------------------------------------------------------------------------------------------
+// v1: grades, grade tracker and study tools. All of it is the signed-in student's own data only:
+// never other students' work, never class averages or statistics.
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Identifies an assessment. It is the exam-master slug: the last part of the assessment URL
+ * (`/student/assessments/<slug>`), same as `AssessmentRecord.slug`. Look up the deadline record
+ * with `Object.values(assessments).find((a) => a.slug === id)`.
+ */
+export type AssessmentId = string;
+
+/** One question's result on a graded assessment. */
+export interface QuestionResult {
+  /** Question label as Crowdmark writes it, e.g. "Q1(a)". */
+  label: string;
+  /** Points earned; null when the question has no mark (not marked or not attempted). */
+  score: number | null;
+  outOf: number;
+  /** The grader's text comments on this question, in page order. Free text, never parsed further. */
+  comments: string[];
+  /**
+   * 1-based page numbers (within this assessment's submitted pages) that belong to this question.
+   * Page image URLs are NOT stored: Crowdmark serves them as signed, expiring links.
+   */
+  pageRefs: number[];
+}
+
+/** A graded assessment of the signed-in student, recorded from its graded page. */
+export interface GradedAssessment {
+  assessmentId: AssessmentId;
+  /** Course slug (same as `CourseInfo.slug` / `AssessmentRecord.courseSlug`). */
+  course: string;
+  title: string;
+  /** Total points after any late penalty. */
+  score: number;
+  outOf: number;
+  /** ISO time marks were released ("marks-sent-at"), or the time Markwise first saw the grade. */
+  returnedAt: string;
+  url: string;
+  questions: QuestionResult[];
+  /** ISO time Markwise last recorded this grade. Optional for forward compatibility. */
+  recordedAt?: string;
+}
+
+export interface GradeCategory {
+  /** Unique within a course, e.g. "Assignments". */
+  name: string;
+  /** Share of the final grade, 0..100. Weights in one course need not add up to 100 mid-term. */
+  weightPercent: number;
+  /** How many of the lowest scores in this category to drop (0 = none). */
+  dropLowest: number;
+}
+
+/** What the student has changed by hand for one assessment in the Grade Tracker. */
+export interface GradeOverride {
+  /** Replace the recorded score (e.g. after a remark), or enter a hypothetical one. */
+  score?: number;
+  outOf?: number;
+  /** Leave this assessment out of the course grade entirely. */
+  excluded?: boolean;
+}
+
+/** The student's own grading scheme for one course, typed in from the syllabus. */
+export interface CourseConfig {
+  /** Course slug. */
+  course: string;
+  categories: GradeCategory[];
+  /** Which category each assessment counts towards. Unassigned assessments count towards nothing. */
+  assessmentCategory: Record<AssessmentId, string>;
+  overrides: Record<AssessmentId, GradeOverride>;
 }

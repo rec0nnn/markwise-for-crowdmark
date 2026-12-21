@@ -32,8 +32,8 @@ npm run typecheck  # TypeScript
 npm run build      # dist/ + release/markwise-for-crowdmark-<version>.zip
 ```
 
-`npm run build` runs four steps: the main extension (Vite + CRXJS), the lazily loaded Guard
-bundle (`vite.guard.config.ts`), the HEIC sandbox (`vite.sandbox.config.ts`), then
+`npm run build` runs these steps: the main extension (Vite + CRXJS), the lazily loaded Guard
+bundle (`vite.guard.config.ts`), the v1 Smart Upload and Archive bundles (`vite.lazy.config.ts`), the HEIC sandbox (`vite.sandbox.config.ts`), then
 `scripts/finalize-manifest.mjs` and `scripts/zip.mjs`. The zip in `release/` is what you upload
 to the Chrome Web Store (see [STORE_LISTING.md](STORE_LISTING.md)).
 
@@ -78,12 +78,15 @@ else on the page is read. Nothing from assessment pages is ever stored.
 ```
 src/content/            content scripts on app.crowdmark.com (the only code that touches Crowdmark)
   main-world.iife.ts      page-world fetch/XHR hook (copies allowlisted JSON; no requests)
-  index.iife.ts           isolated content script: parse, store, start/stop the Guard
+  index.iife.ts           isolated content script: parse, store, start/stop the Guard and v1 features
+  features/               v1 feature registry: timed-assessment gate, start/stop, lazy bundles
+  grades/ smart-upload/ archive/   v1 content features (stubs; see AGENTS.md)
   crowdmark/              EVERY selector and page/JSON parser, nothing else
     api.ts                  course list, course page, assignment list (fixture-tested)
     submission-log.ts       submission log -> receipt (fixture-tested)
     assessment.ts           assessment metadata -> timed? (fixture-tested)
     upload-page.ts          upload screen: ASSUMED selectors (see below)
+    graded.ts               graded page / graded course list (v1 stubs)
   guard/                  Submission Guard, built as a separate lazy bundle (dist/guard/guard.js)
     checks.ts               pure checks: blank threshold, text orientation, file limits
     analyze.ts / pdf.ts     pdf.js + canvas page analysis
@@ -92,14 +95,17 @@ src/content/            content scripts on app.crowdmark.com (the only code that
   ui/banner.ts            small in-page notice (shadow DOM)
 src/sandbox/            HEIC converter page (sandboxed, since heic2any needs eval)
 src/background/         service worker: badge, reminder alarms, notifications (no Crowdmark access)
-src/popup/              toolbar popup (Preact)
+src/popup/              toolbar popup (Preact): tabs Deadlines / Grades / Study
+src/study/              printable mistake notebook page (v1 stub)
 src/options/            settings page (Preact)
-src/shared/             types, storage, settings, dates, deadline logic, merging
+src/shared/             types, storage (+ migrations.ts), messages, settings, dates, deadline logic, merging
 fixtures/               scrubbed real Crowdmark responses/pages that parsers are tested against
 fixtures/assumed/       hand-written stand-in for the upload page (NOT real)
 scripts/                fixture scrubber, icon generator, manifest finaliser, zip, Guard harness
-tests/                  Vitest unit tests
+tests/                  Vitest unit tests; tests/mocks/ holds shared mock data
 ```
+
+Parallel v1 work: see [AGENTS.md](AGENTS.md) for who owns which files.
 
 Permissions: `storage`, `alarms`, `notifications`, and host access to
 `https://app.crowdmark.com/*` only. `tests/manifest.test.ts` fails if that changes.
@@ -175,6 +181,7 @@ against the assumed page.
 
 ## Not in this build
 
-Smart Upload, Grade Tracker, Archive and Study Tools are planned but not started. The parsers
-already expose what they'll need (e.g. `exam-pages` and scores in
+Smart Upload, Grade Tracker, Archive and Study Tools are in progress for v1: their registration,
+types, storage keys and popup tabs exist as stubs (see [AGENTS.md](AGENTS.md)). The parsers
+already expose some of what they'll need (e.g. `exam-pages` and scores in
 `fixtures/api/student-result-w3.json`; receipts already record file/question mapping).

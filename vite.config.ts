@@ -9,6 +9,10 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     sourcemap: false,
+    // Extension pages not named in the manifest (opened with chrome.tabs.create).
+    rollupOptions: {
+      input: { study: 'src/study/index.html' },
+    },
   },
   server: {
     port: 5173,

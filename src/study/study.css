@@ -1,0 +1,4 @@
+body { margin: 0; font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.study { max-width: 760px; margin: 0 auto; padding: 24px; }
+.study footer { margin-top: 32px; color: #6b6b70; font-size: 12px; }
+@media print { .study footer { display: none; } }

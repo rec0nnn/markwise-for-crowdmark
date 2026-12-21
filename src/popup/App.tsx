@@ -12,6 +12,16 @@ import type { AssessmentRecord, ParseHealth, Receipt, Settings } from '../shared
 import { Receipts } from './Receipts';
 import { DEFAULT_SETTINGS } from '../shared/types';
 import { reminderSummary } from '../shared/settings';
+import { GradesTab } from './grades/index';
+import { StudyTab } from './study/index';
+
+/** Popup tabs. The router (this file) is integrator-owned; each tab's content is owned by one agent. */
+export const TABS = [
+  { id: 'deadlines', label: 'Deadlines' },
+  { id: 'grades', label: 'Grades' },
+  { id: 'study', label: 'Study' },
+] as const;
+export type TabId = (typeof TABS)[number]['id'];
 
 function useStored<T>(load: () => Promise<T>, keys: Parameters<typeof onItemChanged>[0][]): T | undefined {
   const [value, setValue] = useState<T | undefined>();
@@ -54,6 +64,7 @@ function Row({ r, now, tz }: { r: AssessmentRecord; now: Date; tz: string }) {
 }
 
 export function App() {
+  const [tab, setTab] = useState<TabId>('deadlines');
   const now = useNow();
   const tz = useMemo(localTimeZone, []);
   const assessmentMap = useStored(async () => (await getItem('assessments')) ?? {}, ['assessments']);
@@ -82,7 +93,33 @@ export function App() {
         <p class="notice warn">Markwise couldn't read part of Crowdmark ("{health.where}"). Markwise needs an update.</p>
       )}
 
-      <section class="body">
+      <nav class="tabs" role="tablist" aria-label="Markwise">
+        {TABS.map((t) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls="tabpanel"
+            class={tab === t.id ? 'tab active' : 'tab'}
+            key={t.id}
+            onClick={() => setTab(t.id)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </nav>
+
+      {tab === 'grades' ? (
+        <section class="body" role="tabpanel" id="tabpanel" aria-labelledby="tab-grades">
+          <GradesTab />
+        </section>
+      ) : tab === 'study' ? (
+        <section class="body" role="tabpanel" id="tabpanel" aria-labelledby="tab-study">
+          <StudyTab />
+        </section>
+      ) : (
+      <section class="body" role="tabpanel" id="tabpanel" aria-labelledby="tab-deadlines">
         {assessments === undefined ? null : total === 0 ? (
           <p class="empty">
             {assessments.length === 0
@@ -115,6 +152,7 @@ export function App() {
           to refresh. Markwise only sees what you browse.
         </p>
       </section>
+      )}
 
       <footer>
         <label class="toggle">

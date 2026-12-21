@@ -24,9 +24,14 @@ export function normalizeSettings(raw: unknown): Settings {
   const offsets = Array.isArray(s.reminderOffsetsMinutes)
     ? [...new Set(s.reminderOffsetsMinutes.filter((n) => Number.isInteger(n) && n > 0 && n <= 30 * 24 * 60))]
     : DEFAULT_SETTINGS.reminderOffsetsMinutes;
+  const flag = (k: 'remindersEnabled' | 'guardEnabled' | 'gradesEnabled' | 'smartUploadEnabled' | 'archiveEnabled') =>
+    typeof s[k] === 'boolean' ? s[k] : DEFAULT_SETTINGS[k];
   return {
-    remindersEnabled: typeof s.remindersEnabled === 'boolean' ? s.remindersEnabled : DEFAULT_SETTINGS.remindersEnabled,
+    remindersEnabled: flag('remindersEnabled'),
     reminderOffsetsMinutes: offsets.sort((a, b) => b - a),
-    guardEnabled: typeof s.guardEnabled === 'boolean' ? s.guardEnabled : DEFAULT_SETTINGS.guardEnabled,
+    guardEnabled: flag('guardEnabled'),
+    gradesEnabled: flag('gradesEnabled'),
+    smartUploadEnabled: flag('smartUploadEnabled'),
+    archiveEnabled: flag('archiveEnabled'),
   };
 }

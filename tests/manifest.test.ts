@@ -16,11 +16,17 @@ describe('manifest', () => {
     }
   });
 
-  it('exposes only the Guard bundle and HEIC sandbox, and only to Crowdmark', () => {
+  it('exposes only the Guard, v1 feature bundles and HEIC sandbox, and only to Crowdmark', () => {
     expect(m.web_accessible_resources ?? []).toEqual([]);
     const war = LATE_MANIFEST_FIELDS.web_accessible_resources;
     expect(war.flatMap((w) => w.matches)).toEqual(['https://app.crowdmark.com/*']);
-    expect(war.flatMap((w) => w.resources).sort()).toEqual(['guard/guard.js', 'sandbox/heic.html', 'sandbox/heic.js']);
+    expect(war.flatMap((w) => w.resources).sort()).toEqual([
+      'archive/archive.js',
+      'guard/guard.js',
+      'sandbox/heic.html',
+      'sandbox/heic.js',
+      'smart-upload/smart-upload.js',
+    ]);
     expect(LATE_MANIFEST_FIELDS.sandbox.pages).toEqual(['sandbox/heic.html']);
   });
 
