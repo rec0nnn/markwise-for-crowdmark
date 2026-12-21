@@ -17,3 +17,4 @@ The app is an Ember SPA talking JSON:API (`/api/v2`) plus a few older `/api/v1` 
 | `submission-log-w3-group.json` | course page, "Show submission log" button | same (group submission, with upload + MD5 events) |
 | `assessment-w3.json` | assessment page | `GET /api/v2/student/assignments?fields[exam-masters][]=...is-timed-enabled,timed-hours,timed-minutes,is-group-enabled...&filter[exam-master-slug]=<slug>&include[]=course` |
 | `student-result-w3.json` | graded assessment page | `GET /api/v1/student/results/<score-uuid>` |
+| `student-result-cs135-midterm.json` | graded proctored assessment page (CS 135 Midterm) | `GET /api/v1/student/results/<score-uuid>` (captured 2026-12-21; 16 `CommentAnnotation`s, 12 questions, 17 pages, multiple-choice gradings) |

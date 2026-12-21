@@ -154,18 +154,20 @@ override, expected numbers (`MOCK_EXPECTED`), and an MVP storage snapshot (`MOCK
 5. The Guard still starts on its own (`updateGuard` in `index.iife.ts`). It wasn't moved
    into the registry.
 
-## Fixtures needed (the user captures them; see `fixtures/README.md` for how)
+## Fixtures for v1
 
-Not captured yet. Until they exist, tests use `fixtures/assignment-graded.html` and
-`fixtures/course.html` (real, but only one text comment) plus `tests/mocks/`.
+Captured 2026-12-21 (details and caveats in `fixtures/NOTES.md`, "v1 captures"):
 
-- `fixtures/assignment-graded-comments.html` + `fixtures/api/student-result-comments.json`: a
-  graded at-home assignment with typed comments on several questions, partial marks, and one
-  question spanning 2+ pages.
-- `fixtures/assessment-graded-proctored.html` + its `student-result-*.json`: a graded in-person
-  (scanned) test such as the Midterm.
-- Optional: `fixtures/assignment-graded-penalty.html` (late penalty applied),
-  `fixtures/course-cs-135.html` (a second course page).
-- Notes in `fixtures/NOTES.md`: the response headers of one `exam_pages` image request
-  (`access-control-allow-origin`?), and what Crowdmark's own Print/download buttons on the
-  graded page produce (don't duplicate them).
+- `fixtures/assessment-graded-proctored.html` + `fixtures/api/student-result-cs135-midterm.json`:
+  a graded proctored test with 16 grader comments, point deductions, ungraded pages and a
+  multiple-choice section. Its question labels are **not** `h3.question-label`.
+- `fixtures/course-cs-135.html`: a second course page (tests only, no assignments).
+- Already there: `fixtures/assignment-graded.html` (at-home, one comment) and `fixtures/course.html`
+  (8 graded assessments).
+
+This account doesn't have an at-home assignment with several comments or a late penalty. Mock those
+cases and mark the tests as covering assumed structure.
+
+Page images: a CORS `fetch` of an `exam_pages` image from the app.crowdmark.com origin
+works (200 `image/jpeg`). That settles readability, not the privacy question in "Known
+constraints" item 2.

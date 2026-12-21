@@ -62,3 +62,37 @@ DataTransfer into a hidden file input, submit hold / Submit anyway, PDF compress
 Not verified at all: HEIC conversion in the sandbox page (needs the installed extension and a
 HEIC file), and anything about Crowdmark's real upload page.
 
+## v1 captures (2026-12-21)
+
+| File | What |
+|------|------|
+| `assessment-graded-proctored.html` + `api/student-result-cs135-midterm.json` | Graded **proctored** (scanned, in-person) CS 135 Midterm: 16 typed grader comments over several questions, point deductions next to comments, ungraded pages, a multiple-choice section. Checked untimed first (`is-timed-enabled`, `timed-hours`, `timed-minutes` all null). |
+| `course-cs-135.html` | Second course page (CS 135): only proctored tests (Midterm, Quiz), empty Assignments section, a "Performance report" link, score column as percentages. |
+
+Differences from the at-home graded page (`assignment-graded.html`) that parsers must handle:
+- **No `h3.question-label`** on the proctored page. Labels are `Q2`, `Q3a`, `Page 15`, `MC p1` (no
+  parentheses), and some "questions" are whole pages marked "Not graded".
+- Multiple-choice questions ("Question 1" ... with A-E options) appear under `MC p1`, with
+  `multiple-choice-grading` entries in the result JSON.
+
+Not available in this account (all checked through the course JSON):
+- An **at-home** assignment with several comments: the four at-home ones (MATH 135 W0-W3) have at most
+  one `CommentAnnotation` each. The proctored Midterm stands in for "several comments".
+- A **late penalty**: every graded result has penalty 0 / null.
+
+Page images (for Archive / Study Tools):
+- Served from `https://assets.crowdmark.com/assignments/<n>/exam_pages/<uuid>?Expires=&Signature=&Key-Pair-Id=`
+  (CloudFront signed URLs, expiring).
+- A CORS-mode `fetch(img.src, {mode: 'cors', credentials: 'omit'})` **from the page origin** returned
+  200 `image/jpeg`, so the bytes are readable cross-origin from app.crowdmark.com. Not yet tried from the
+  extension's content script (MV3 content-script fetches use the page's origin, so it should behave the
+  same). The `<img>` elements have no `crossorigin` attribute, so drawing them onto a canvas taints it;
+  fetch the bytes instead.
+- The graded page's own actions are **Print**, **Shareable link** and **Hide feedback**. There is no
+  download button. Print was not clicked (it likely opens the browser print dialog); what it renders is
+  unverified.
+
+Privacy fix: the avatar URL (`gravatar.com/avatar.php/<md5 of email>`) was left in earlier fixtures. It
+is now replaced with zeros there, and passed to the scrubber with `--ids` for new captures. Always add the
+avatar hash to `--ids`.
+
