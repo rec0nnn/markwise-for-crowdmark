@@ -167,3 +167,12 @@ describe('regrade request', () => {
     expect(decodeURIComponent(link)).toContain('(more comments on the graded page)');
   });
 });
+
+describe('formatScore with an unknown maximum (integrator)', () => {
+  it('shows points only when outOf is 0', async () => {
+    const { formatScore } = await import('../src/shared/study/mistakes');
+    expect(formatScore(3.5, 0)).toBe('3.5 pts');
+    expect(formatScore(null, 0)).toBe('–');
+    expect(formatScore(4.5, 5)).toBe('4.5/5');
+  });
+});

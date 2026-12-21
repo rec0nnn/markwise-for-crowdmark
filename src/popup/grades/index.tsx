@@ -41,6 +41,18 @@ export async function deleteCourseConfig(course: string): Promise<void> {
   await setItem('courseConfigs', all);
 }
 
+/**
+ * The student deletes a course from the Grade Tracker: its setup AND its recorded grades and
+ * grader comments. Only on their explicit request; the grades recorder itself never deletes.
+ * Opening one of the course's graded assessments again records it again.
+ */
+export async function deleteCourse(course: string): Promise<void> {
+  await deleteCourseConfig(course);
+  const grades = (await getItem('grades')) ?? {};
+  const kept = Object.fromEntries(Object.entries(grades).filter(([, g]) => g.course !== course));
+  if (Object.keys(kept).length !== Object.keys(grades).length) await setItem('grades', kept);
+}
+
 export function GradesTab() {
   const [data, setData] = useState<Loaded | undefined>();
   const [adding, setAdding] = useState('');
@@ -93,7 +105,7 @@ export function GradesTab() {
           config={data.courseConfigs[c] ? normalizeConfig(c, data.courseConfigs[c]) : undefined}
           defaultOpen={courseIds.length === 1}
           onSave={(cfg) => run(saveCourseConfig(cfg))}
-          onDelete={() => run(deleteCourseConfig(c))}
+          onDelete={() => run(deleteCourse(c))}
         />
       ))}
 

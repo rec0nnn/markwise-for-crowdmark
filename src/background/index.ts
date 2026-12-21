@@ -1,5 +1,7 @@
-// Service worker: badge, reminder alarms and notifications.
-// Reads storage only; never contacts Crowdmark.
+// Service worker: badge, reminder alarms and notifications, and the Archive tab runner.
+// Never contacts Crowdmark itself. The only Crowdmark pages it opens are the student's own graded
+// assessments, one at a time in a background tab, when they click "Download all graded work"
+// (src/content/archive/tab-runner.ts).
 
 import { getItem, getSettings } from '../shared/storage';
 import {
@@ -14,6 +16,7 @@ import { formatDue, localTimeZone } from '../shared/time';
 import type { AssessmentRecord } from '../shared/types';
 import { isFromCrowdmarkContentScript, isUploadFailedMessage } from '../shared/messages';
 import { runMigrations } from '../shared/migrations';
+import { registerArchiveTabRunner } from '../content/archive/tab-runner';
 
 const TICK = 'markwise:tick';
 const TICK_MINUTES = 10;
@@ -119,6 +122,9 @@ chrome.runtime.onMessage.addListener((msg: unknown, sender) => {
     });
   });
 });
+
+// Archive: opens one graded assessment at a time in a background tab for a course download.
+registerArchiveTabRunner();
 
 chrome.notifications.onClicked.addListener((id) => {
   if (id.startsWith(FAIL_PREFIX)) {

@@ -21,8 +21,8 @@ Parsers: `src/content/crowdmark/graded.ts` (`parseGradedAssessment`, `getGradedP
 ### Source 1 (preferred): the result JSON
 
 The page loads `GET /api/v1/student/results/<uuid>`, a JSON:API document. Markwise never requests
-it; it can only read a copy if `main-world.iife.ts` forwards it (not yet, see
-`CONTRACT_CHANGES.md`).
+it. `main-world.iife.ts` holds a copy of the response and posts it to the content script only
+when the grades recorder asks, which happens only after the timed check has cleared the page.
 
 | What | Where |
 |------|-------|

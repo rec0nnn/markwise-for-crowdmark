@@ -50,7 +50,7 @@ async function compose(page: GradedPage, course: string, images: Uint8Array[]): 
   const bytes = await composeGradedPdf({
     courseName: course,
     assessment: page.assessment,
-    pages: images.map((b, i) => ({ bytes: b, questionLabel: page.images[i]!.questionLabel })),
+    pages: images.map((b, i) => ({ bytes: b, questionLabel: page.images[i]!.questionLabel, marks: page.marks?.[i] })),
     savedAt: new Date(),
   });
   return { fileName: gradedPdfName(course, page.assessment.title), bytes };

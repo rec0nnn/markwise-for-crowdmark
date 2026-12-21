@@ -5,8 +5,8 @@
 // still loading are left alone. It never adds anything to the page.
 //
 // Sources, best first (see src/content/crowdmark/graded.ts):
-//  - the page's own result JSON, if main-world.iife.ts forwards a copy (window message with the
-//    `__markwise` tag; requested in CONTRACT_CHANGES.md, ignored until then),
+//  - the page's own result JSON, which main-world.iife.ts holds until this recorder asks for it
+//    (window messages tagged `__markwise`; see the request in startRecorder),
 //  - the rendered page, re-read (debounced) whenever it changes.
 
 import { getItem, setItem } from '../../shared/storage';
@@ -125,6 +125,13 @@ export function startRecorder(opts: RecorderOptions): Recorder {
   const observer = new MutationObserver(schedule);
   if (doc.body) observer.observe(doc.body, { childList: true, subtree: true, characterData: true });
   win.addEventListener('message', onMessage);
+  // Ask the page-world hook for the result JSON it is holding for this page (and to pass on any
+  // that loads later). It holds it until now because only now has the timed check cleared the page.
+  try {
+    win.postMessage({ [TAG]: 1, kind: 'request-results' }, win.location.origin);
+  } catch {
+    // ignore
+  }
   schedule();
 
   return {

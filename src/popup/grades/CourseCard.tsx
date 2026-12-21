@@ -189,8 +189,10 @@ export function CourseCard(props: {
       {open && mode === 'delete' && (
         <div class="gt-confirm" role="alertdialog" aria-label="Delete course">
           <p>
-            Delete your weights, categories and edited marks for {props.name}?
-            {props.grades.length > 0 && ' Recorded grades stay in Markwise, so the course stays listed.'}
+            Delete {props.name} from Markwise: your weights, categories and edited marks
+            {props.grades.length > 0 &&
+              `, and ${props.grades.length} recorded grade${props.grades.length === 1 ? '' : 's'} with their grader comments`}
+            ? {props.grades.length > 0 && 'Opening a graded assessment on Crowdmark again records it again.'}
           </p>
           <div class="gt-actions">
             <button

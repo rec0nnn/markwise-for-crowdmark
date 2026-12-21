@@ -1,5 +1,6 @@
 // Messages sent with chrome.runtime.sendMessage between Markwise's own parts.
 // Integrator-owned. To add a message, note it in CONTRACT_CHANGES.md.
+// Archive's course-download messages (markwise:archive-*) live in src/content/archive/messages.ts.
 //
 // The background worker accepts messages only from Markwise's own content script on
 // https://app.crowdmark.com/ (see isFromCrowdmarkContentScript).

@@ -4,10 +4,12 @@
 
 import {
   getGradedPageImages,
+  getGradedPageMarks,
   listCourseGradedAssessments,
   parseGradedAssessment,
   type GradedAssessmentLink,
   type GradedPageImage,
+  type GradedPageMark,
 } from '../crowdmark/graded';
 import type { GradedAssessment } from '../../shared/types';
 import { isAssessmentUrl } from './messages';
@@ -15,6 +17,8 @@ import { isAssessmentUrl } from './messages';
 export interface GradedPage {
   assessment: GradedAssessment;
   images: GradedPageImage[];
+  /** The grader's marks drawn over each page, same order as `images` (may be shorter or empty). */
+  marks?: GradedPageMark[][];
 }
 
 /** The parsers are stubs until Agent A's work is merged: they throw NotImplementedError. */
@@ -37,7 +41,11 @@ export function readGradedPage(doc: Document, url: string): ParserState<GradedPa
   if (!imgs.ok) return imgs;
   // Page images must be fully rendered (each <img> has its src) before we use them.
   if (imgs.value.length === 0 || imgs.value.some((i) => !i.url)) return { ok: true, value: null };
-  return { ok: true, value: { assessment: a.value, images: imgs.value } };
+  const marks = attempt(() => getGradedPageMarks(doc));
+  return {
+    ok: true,
+    value: { assessment: a.value, images: imgs.value, ...(marks.ok && marks.value.length === imgs.value.length ? { marks: marks.value } : {}) },
+  };
 }
 
 /** The course page's graded assessments, limited to Crowdmark assessment URLs, de-duplicated. */

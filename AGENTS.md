@@ -88,7 +88,7 @@ qualifying, or the setting is turned off.
 
 | Key | Shape | Written by | Read by |
 |-----|-------|-----------|---------|
-| `grades` | `Record<AssessmentId, GradedAssessment>` | Agent A only | C, D, E |
+| `grades` | `Record<AssessmentId, GradedAssessment>` | Agent A (recorder; never deletes). Agent C deletes a course's entries only when the student deletes that course | C, D, E |
 | `courseConfigs` | `Record<courseSlug, CourseConfig>` | Agent C only | E (D if needed) |
 | `schemaVersion` | `number` (now 2) | `migrations.ts` only | nobody else |
 | MVP keys (`assessments`, `courses`, `receipts`, `settings`, ...) | unchanged | MVP code | anyone |

@@ -10,8 +10,8 @@
 // Two sources for one graded assessment, in order of preference:
 //  1. The result JSON the page itself loads: GET /api/v1/student/results/<uuid>. It has every
 //     question's points and maximum, comments tied to their question, page numbers and sizes, and
-//     the release time. Markwise never requests it; a copy only arrives if main-world.iife.ts
-//     forwards it (requested in CONTRACT_CHANGES.md).
+//     the release time. Markwise never requests it; main-world.iife.ts holds a copy and passes it
+//     on only when the grades recorder asks, i.e. after the timed check.
 //  2. The rendered page (DOM). Always available, but on proctored (scanned) pages it shows no
 //     per-question maximum, and comments on a page shared by two questions are assigned by
 //     their position on the page.
@@ -47,6 +47,16 @@ export interface GradedPageImage {
   width: number;
   height: number;
 }
+
+/**
+ * A grader mark Crowdmark draws OVER a page image (it is not part of the image). Same shape as
+ * `PageMark` in src/content/guard/compose.ts, declared here so this module stays free of pdf-lib.
+ */
+export type GradedPageMark =
+  /** An SVG path in a viewBox `viewBoxWidth` units wide (Crowdmark uses 1000), y pointing down. */
+  | { kind: 'path'; d: string; viewBoxWidth: number; colour?: string }
+  /** A text comment whose top-left corner sits at x%/y% of the page. */
+  | { kind: 'comment'; xPercent: number; yPercent: number; text: string; colour?: string };
 
 /** One graded assessment linked from a course page. */
 export interface GradedAssessmentLink {
@@ -151,6 +161,48 @@ export function getGradedPageImages(doc: Document, result?: unknown): GradedPage
     return out;
   } catch (err) {
     reportParseFailure('getGradedPageImages', err);
+    return [];
+  }
+}
+
+/**
+ * The grader's marks on each page, one list per page in the same order as getGradedPageImages():
+ * ink and ticks (`svg.freeform-annotations path`, skipping the `.delete-path` copies Crowdmark
+ * keeps for its eraser) and text comments (`.comment-annotations .cm-comment`, positioned by
+ * their `left`/`top` %). Used by Archive to draw them onto the PDF pages.
+ *
+ * @param doc The rendered graded page.
+ * @returns One (possibly empty) list per page image; empty if none can be found.
+ */
+export function getGradedPageMarks(doc: Document): GradedPageMark[][] {
+  try {
+    const out: GradedPageMark[][] = [];
+    for (const container of doc.querySelectorAll('.cm-score .score-view__page-container')) {
+      if (!pageImageSrc(container)) continue;
+      const marks: GradedPageMark[] = [];
+      for (const svg of container.querySelectorAll('.score-view__page svg.freeform-annotations')) {
+        const viewBox = (svg.getAttribute('viewBox') ?? '').trim().split(/[\s,]+/).map(Number);
+        const viewBoxWidth = viewBox.length === 4 && viewBox[2]! > 0 ? viewBox[2]! : 0;
+        if (!viewBoxWidth) continue;
+        for (const path of svg.querySelectorAll('path')) {
+          if (path.classList.contains('delete-path')) continue;
+          const d = path.getAttribute('d')?.trim();
+          if (!d) continue;
+          const colour = [...path.classList].find((c) => c !== 'freeform-annotation');
+          marks.push({ kind: 'path', d, viewBoxWidth, ...(colour ? { colour } : {}) });
+        }
+      }
+      for (const comment of container.querySelectorAll('.comment-annotations .cm-comment')) {
+        const text = (comment.querySelector('.processed-text')?.textContent ?? '').replace(/\s+/g, ' ').trim();
+        const xPercent = stylePercent(comment, 'left');
+        const yPercent = stylePercent(comment, 'top');
+        if (text && xPercent >= 0 && yPercent >= 0) marks.push({ kind: 'comment', xPercent, yPercent, text });
+      }
+      out.push(marks);
+    }
+    return out;
+  } catch (err) {
+    reportParseFailure('getGradedPageMarks', err);
     return [];
   }
 }

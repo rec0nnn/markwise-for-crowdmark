@@ -393,3 +393,38 @@ describe('URL helpers', () => {
     expect(assessmentIdFromUrl(`${ORIGIN}/student/courses/x`)).toBeNull();
   });
 });
+
+describe('getGradedPageMarks', () => {
+  it('one list per page image, in the same order', async () => {
+    const { getGradedPageMarks } = await import('../src/content/crowdmark/graded');
+    for (const doc of [atHome(), proctored()]) {
+      expect(getGradedPageMarks(doc)).toHaveLength(getGradedPageImages(doc).length);
+    }
+  });
+
+  it('ticks as SVG paths without the eraser copies, comments at their position', async () => {
+    const { getGradedPageMarks } = await import('../src/content/crowdmark/graded');
+    const marks = getGradedPageMarks(atHome());
+    const all = marks.flat();
+    const paths = all.filter((m) => m.kind === 'path');
+    expect(paths).toHaveLength(17); // 34 <path>s, half of them .delete-path copies
+    expect(paths[0]).toEqual({ kind: 'path', d: 'M550 816 L564 831 L592 799.5', viewBoxWidth: 1000, colour: 'blue' });
+    // Q3 (page 6) has the one comment.
+    expect(marks[5]!.filter((m) => m.kind === 'comment')).toEqual([
+      { kind: 'comment', xPercent: 88.60582568317677, yPercent: 83.1408605543623, text: 'Did not mention what type of proof is being used' },
+    ]);
+  });
+
+  it('proctored: every comment of the result is placed on its page', async () => {
+    const { getGradedPageMarks } = await import('../src/content/crowdmark/graded');
+    const marks = getGradedPageMarks(proctored());
+    expect(marks.flat().filter((m) => m.kind === 'comment')).toHaveLength(16);
+    expect(marks[12]!.filter((m) => m.kind === 'comment')).toHaveLength(5); // Q6
+    expect(marks.slice(0, 6).every((m) => m.length === 0)).toBe(true); // cover pages
+  });
+
+  it('empty on other pages', async () => {
+    const { getGradedPageMarks } = await import('../src/content/crowdmark/graded');
+    expect(getGradedPageMarks(html('course.html'))).toEqual([]);
+  });
+});

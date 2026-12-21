@@ -192,6 +192,22 @@ describe('Grades tab', () => {
     expect(root.querySelectorAll('.gt-card')).toHaveLength(1);
   });
 
+  it('delete a course with grades: removes its setup and its recorded grades only', async () => {
+    const other = { ...MOCK_W2, assessmentId: 'cs-q1', course: 'cs-135', title: 'Quiz 1' };
+    installChrome({ ...base, grades: { ...MOCK_GRADES, [other.assessmentId]: other }, courseConfigs: { [MOCK_COURSE]: MOCK_COURSE_CONFIG } });
+    await mount();
+    await click([...root.querySelectorAll('.gt-card-head')].find((b) => b.textContent?.includes(MOCK_COURSE_NAME))!);
+    await click(button('Delete course'));
+    expect(text()).toMatch(/recorded grades? with their grader comments/);
+    await click(button('Delete'));
+    const grades = store.grades as Record<string, { course: string }>;
+    expect(Object.values(grades).every((g) => g.course !== MOCK_COURSE)).toBe(true);
+    expect(grades['cs-q1']).toBeTruthy();
+    expect((store.courseConfigs as Record<string, unknown>)[MOCK_COURSE]).toBeUndefined();
+    const cards = [...root.querySelectorAll('.gt-card-head')].map((c) => c.textContent ?? '');
+    expect(cards.some((c) => c.includes(MOCK_COURSE_NAME))).toBe(false); // still offered under "set up"
+  });
+
   it('.ics button counts upcoming unsubmitted deadlines', async () => {
     const future = new Date(Date.now() + 3 * 86400_000).toISOString();
     installChrome({

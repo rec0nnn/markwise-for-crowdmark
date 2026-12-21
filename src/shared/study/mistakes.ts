@@ -33,6 +33,8 @@ export function formatPoints(n: number): string {
 
 /** "3/5", or "–/5" when the question has no mark. */
 export function formatScore(score: number | null, outOf: number): string {
+  // outOf 0 = maximum unknown (a proctored page read without its result JSON).
+  if (!(outOf > 0)) return score === null ? '–' : `${formatPoints(score)} pts`;
   return `${score === null ? '–' : formatPoints(score)}/${formatPoints(outOf)}`;
 }
 

@@ -22,6 +22,8 @@ export interface GuardHandle {
 
 /** Events Markwise dispatched itself; its own listeners let them through. */
 const replayed = new WeakSet<Event>();
+/** Must match HOST_ID in src/content/smart-upload/panel.ts (tests/guard.test.ts checks this). */
+export const SMART_UPLOAD_HOST_ID = 'markwise-smart-upload-host';
 
 function replayChange(input: HTMLInputElement): void {
   for (const type of ['input', 'change']) {
@@ -152,6 +154,10 @@ export function startGuard(): GuardHandle {
   // ---- drag and drop ----
   const onDrop = (e: DragEvent) => {
     if (replayed.has(e) || !e.dataTransfer?.files.length) return;
+    // A whole PDF dropped on the Smart Upload panel is not an upload: Smart Upload splits it and
+    // places the parts with change events, which the Guard checks like any other file choice.
+    // (Id string from src/content/smart-upload/panel.ts HOST_ID; not imported to keep pdf.js-free.)
+    if (e.composedPath().some((n) => n instanceof Element && n.id === SMART_UPLOAD_HOST_ID)) return;
     const files = [...e.dataTransfer.files];
     const target = e.target instanceof Element ? e.target : null;
     const question = questionLabelFor(target);
