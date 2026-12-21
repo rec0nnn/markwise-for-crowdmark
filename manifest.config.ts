@@ -13,7 +13,7 @@ export default defineManifest<string>({
   manifest_version: 3,
   name: 'Markwise for Crowdmark',
   description:
-    'Deadlines, submission receipts and pre-submit checks for Crowdmark. Not affiliated with Crowdmark.',
+    'Deadlines, receipts, pre-submit checks, grades and study tools for Crowdmark. Not affiliated with Crowdmark.',
   version: pkg.version,
   icons,
   permissions: ['storage', 'alarms', 'notifications'],

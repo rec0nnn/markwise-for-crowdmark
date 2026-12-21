@@ -9,15 +9,15 @@ Copy these into the Chrome Web Store Developer Dashboard. Upload
 Markwise for Crowdmark
 
 **Summary** (132 characters max)
-> Deadlines, reminders, submission receipts and pre-submit checks for Crowdmark. Private: all data stays on your computer.
+> Deadlines, receipts, pre-submit checks, grade tracking and study tools for Crowdmark. All your data stays on your computer.
 
 **Category:** Productivity (alternative: Education)
 **Language:** English
 
 **Description**
 
-> Markwise helps students hand in Crowdmark work on time and without surprises. Everything stays
-> on your computer.
+> Markwise helps students hand in Crowdmark work on time and without surprises, then keep track
+> of their grades and learn from the feedback. Everything stays on your computer.
 >
 > **Markwise is an independent student tool. It is not affiliated with, endorsed by, or connected
 > to Crowdmark.**
@@ -40,11 +40,35 @@ Markwise for Crowdmark
 > • Before you upload: converts iPhone HEIC photos to JPG and shrinks files that are too big
 > • You can always "Submit anyway". Markwise never blocks you
 >
+> SMART UPLOAD
+> • One PDF for the whole assignment? Type which pages go to each question (Q1: 1-2, Q2: 3…),
+>   check the thumbnails, rotate any sideways page, and Markwise places each part for you
+> • Every part goes through the Submission Guard, like any file you add
+>
+> GRADE TRACKER
+> • Opens your graded work, records your mark: totals, marks per question and grader comments
+> • Enter your syllabus weights for a running course average, with drop-lowest rules
+> • Try "what if" marks and see what you need on the final
+> • Export your grades to CSV and your upcoming deadlines to your calendar (.ics)
+>
+> STUDY TOOLS
+> • Every question where you lost marks, with the grader's comments, in one place
+> • Search all your grader comments
+> • A printable mistake notebook
+> • A regrade-request email draft, opened in your own mail app for you to edit and send
+>
+> ARCHIVE
+> • Save any graded assessment as one PDF: your pages, the grader's marks, and a cover with your
+>   score and comments
+> • Or download all graded work for a course as a ZIP, at the end of term
+>
 > PRIVATE BY DESIGN
 > • No account, no server, no analytics. Nothing leaves your computer
-> • Works only on app.crowdmark.com, only on your own pages, only while you have them open
+> • Works only on app.crowdmark.com, only on your own pages. It reads what you open; the only
+>   requests it makes are the Archive downloads you click
+> • Only your own grades: never other students' work, class averages or statistics
 > • Does nothing on timed assessments, tests or exams
-> • Never answers, fills in or changes your work
+> • No AI. Never answers, fills in or changes your work
 >
 > Markwise reads what Crowdmark has already shown you, so open your Crowdmark courses now and
 > then to keep the list up to date.
@@ -62,27 +86,30 @@ Don't use Crowdmark's logo or make the screenshots look like Crowdmark's own bra
 ## Privacy practices tab
 
 **Single purpose**
-> Helps students manage their Crowdmark coursework: tracks deadlines and reminders, keeps local
-> receipts of their submissions, and checks their files before they submit.
+> Helps students manage their own Crowdmark coursework: deadlines and reminders, local receipts of
+> their submissions, checks and page-splitting of their files before they submit, and a local
+> record of their own grades and grader feedback to track, study from and save.
 
 **Permission justifications**
 
 | Permission | Justification |
 |------------|---------------|
-| `storage` | Stores the student's deadlines, submission receipts and settings locally on their device. |
+| `storage` | Stores the student's deadlines, submission receipts, their own grades and grader comments, their course weights, and settings, locally on their device. |
 | `alarms` | Schedules deadline reminders and periodically refreshes the toolbar badge count. |
 | `notifications` | Shows deadline reminders and alerts when a submission log shows a failed upload. |
-| Host permission `https://app.crowdmark.com/*` | Reads the student's own Crowdmark pages while they browse them (course lists, due dates, submission logs) and runs pre-submit checks on upload pages. No other site is accessed. |
+| Host permission `https://app.crowdmark.com/*` | Reads the student's own Crowdmark pages while they browse them (course lists, due dates, submission logs, their graded results), runs pre-submit checks and page splitting on upload pages, and, when the student asks for a course archive, opens their own graded assessments one at a time in a background tab. No other site is accessed. |
 
-**Are you using remote code?** No. All code is in the package. (pdf.js, pdf-lib and heic2any are
-bundled; heic2any runs in a sandboxed extension page because it uses `eval`.)
+**Are you using remote code?** No. All code is in the package. (pdf.js, pdf-lib, JSZip and
+heic2any are bundled; heic2any runs in a sandboxed extension page because it uses `eval`.)
 
 **Data usage.** Markwise stores data only on the user's device and never transmits it, but the
 dashboard asks what the extension *handles*. Declare honestly. Suggested:
-- ☑ **Website content** (assessment titles, due dates, submission logs from app.crowdmark.com)
+- ☑ **Website content** (assessment titles, due dates, submission logs, and the student's own
+  grades and grader comments from app.crowdmark.com)
 - Leave the other categories unticked: no personally identifiable info, health, financial,
   authentication, personal communications, location, web history or user activity is stored.
-  (Group logs contain names and emails, but Markwise discards them without storing.)
+  (Group logs contain names and emails, but Markwise discards them without storing. Grader
+  comments are feedback on the student's own work, shown on their own page.)
 
 Tick all three certifications: not sold to third parties; not used for purposes unrelated to the
 single purpose; not used to determine creditworthiness or for lending.
@@ -95,7 +122,10 @@ that link.
 
 - [ ] Add a contact to `PRIVACY.md` and host it publicly
 - [ ] Screenshots and the small promo tile
-- [ ] Decide the version number in `package.json` (currently 0.1.0)
-- [ ] Verify the Submission Guard on a real open Crowdmark assignment (its upload-page
-      selectors are still assumed), or describe it as beta as above
+- [x] Version 1.0.0 (`package.json`; the manifest takes it from there)
+- [ ] Run `docs/manual-test-checklist.md` on real Crowdmark
+- [ ] Screenshots of the Grades and Study tabs and an Archive PDF (no real grader names or other
+      students in them)
+- [ ] Verify the Submission Guard and Smart Upload on a real open Crowdmark assignment (the
+      upload-page selectors are still assumed), or describe them as beta
 - [ ] Check whether the university or Crowdmark has rules about third-party extensions
