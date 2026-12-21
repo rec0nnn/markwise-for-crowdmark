@@ -1,0 +1,62 @@
+/* Popup Study tab. Owner: Agent E. Uses the popup's CSS variables from popup.css. */
+.study-tab .visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.study-controls { display: flex; flex-direction: column; gap: 6px; padding: 8px 14px 2px; }
+.study-course select,
+.study-search {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+.study-search:focus-visible, .study-course select:focus-visible { outline: 2px solid var(--normal); outline-offset: -1px; }
+.study-course-name { margin: 0; font-weight: 600; }
+
+.study-tab .group h2 a { color: inherit; text-decoration: none; }
+.study-tab .group h2 a:hover { text-decoration: underline; }
+
+.study-mistake { padding: 6px 14px; border-bottom: 1px solid var(--border); }
+.study-mistake:last-child { border-bottom: 0; }
+.study-line { display: flex; align-items: baseline; gap: 8px; }
+.study-label { font-weight: 600; }
+.study-score { font-variant-numeric: tabular-nums; }
+.study-lost { margin-left: auto; color: var(--overdue); font-size: 12px; font-weight: 600; }
+.study-comment {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.study-draft { display: inline-block; margin-top: 3px; font-size: 12px; color: var(--normal); }
+
+.study-hit { display: flex; flex-direction: column; padding: 6px 14px; text-decoration: none; }
+.study-hit:hover, .study-hit:focus-visible { background: var(--row-hover); outline: none; }
+.study-where { font-size: 12px; font-weight: 600; }
+.study-hit .study-comment { color: var(--fg); -webkit-line-clamp: 4; }
+.study-tab mark { background: #fde68a; color: #1d1d1f; border-radius: 2px; padding: 0 1px; }
+@media (prefers-color-scheme: dark) {
+  .study-tab mark { background: #a16207; color: #fff; }
+}
+.study-none { margin: 4px 14px; color: var(--muted); font-size: 12px; }
+
+.study-open { margin: 10px 14px 4px; }
+.study-button {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--normal);
+  border-radius: 6px;
+  background: none;
+  color: var(--normal);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.study-button:hover { background: var(--row-hover); }
+.study-button:focus-visible { outline: 2px solid var(--normal); outline-offset: 1px; }
