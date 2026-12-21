@@ -1,0 +1,89 @@
+/* Grade Tracker (popup Grades tab). Owner: Agent C. Uses the variables from popup.css. */
+.gt { padding: 6px 0 4px; }
+.gt-hint { color: var(--muted); font-size: 11px; margin: 0; }
+.gt-warn { color: var(--overdue); }
+.gt-good { color: #067647; }
+@media (prefers-color-scheme: dark) { .gt-good { color: #75e0a7; } }
+
+.gt-card { margin: 6px 10px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.gt-card-head {
+  display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 8px;
+  padding: 8px 10px 4px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left;
+}
+.gt-card-head:hover { background: var(--row-hover); }
+.gt-card-head:focus-visible { outline: 2px solid var(--normal); outline-offset: -2px; }
+.gt-card-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gt-card-avg { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; flex: none; }
+.gt-note { margin: 0 10px 6px; font-size: 11px; color: var(--muted); }
+.gt-note-edited { color: var(--soon); }
+.gt-card-body { padding: 0 10px 8px; border-top: 1px solid var(--border); }
+
+.gt-cats, .gt-items { list-style: none; margin: 6px 0; padding: 0; }
+.gt-cats li { display: flex; justify-content: space-between; font-size: 12px; padding: 2px 0; font-variant-numeric: tabular-nums; }
+
+.gt-item { padding: 4px 0; border-top: 1px solid var(--border); }
+.gt-item:first-child { border-top: 0; }
+.gt-item-line { display: flex; align-items: center; gap: 6px; }
+.gt-item-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; font-weight: 500; }
+.gt-item-title:hover { text-decoration: underline; }
+.gt-muted .gt-item-title, .gt-muted .gt-score span { color: var(--muted); }
+.gt-muted .gt-score span:not(.gt-pct) { text-decoration: line-through; }
+.gt-cat { max-width: 104px; font: inherit; font-size: 11px; }
+.gt-score {
+  display: flex; gap: 6px; align-items: baseline; flex: none; padding: 2px 4px; border: 0; border-radius: 4px;
+  background: none; color: inherit; font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.gt-score:hover { background: var(--row-hover); }
+.gt-pct { color: var(--muted); min-width: 44px; text-align: right; }
+.gt-recorded { color: var(--muted); font-size: 11px; }
+/* Edited marks: amber bar and label so they are never mistaken for Crowdmark's mark. */
+.gt-edited { box-shadow: inset 3px 0 0 var(--soon); padding-left: 6px; }
+.gt-edited .gt-score span:not(.gt-pct) { color: var(--soon); font-weight: 600; }
+.gt-chips { display: flex; gap: 4px; margin-top: 2px; }
+.gt-chip { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: var(--row-hover); color: var(--muted); }
+.gt-chip-edited { color: var(--soon); font-weight: 600; }
+
+.gt-override { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 6px 0 2px; font-size: 12px; }
+.gt-override input[type='number'] { width: 56px; }
+.gt-check { display: flex; align-items: center; gap: 4px; }
+
+.gt input[type='number'], .gt input[type='text'], .gt select {
+  font: inherit; font-size: 12px; padding: 2px 4px; color: var(--fg); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px;
+}
+
+.gt-weights { padding: 6px 10px 8px; border-top: 1px solid var(--border); }
+.gt-weights table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 12px; }
+.gt-weights th { font-size: 11px; font-weight: 500; color: var(--muted); text-align: left; padding: 0 4px 2px 0; }
+.gt-weights td { padding: 2px 4px 2px 0; }
+.gt-weights input[type='text'] { width: 100%; }
+.gt-weights .gt-num input { width: 58px; }
+.gt-total { margin: 6px 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+.gt-problems { margin: 4px 0; padding-left: 16px; color: var(--overdue); font-size: 11px; list-style: disc; }
+.gt-icon { border: 0; background: none; color: var(--muted); font-size: 15px; cursor: pointer; padding: 0 4px; }
+.gt-icon:hover { color: var(--overdue); }
+
+.gt-calc { margin: 8px 0; padding: 6px 8px; border-radius: 6px; background: var(--row-hover); font-size: 12px; }
+.gt-calc-inputs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.gt-calc input[type='number'] { width: 52px; }
+.gt-calc-result { margin: 4px 0 0; font-weight: 600; }
+
+.gt-confirm { padding: 6px 10px 8px; border-top: 1px solid var(--border); font-size: 12px; }
+.gt-confirm p { margin: 0 0 6px; }
+
+.gt-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.gt-btn {
+  font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+}
+.gt-btn:hover:not(:disabled) { background: var(--row-hover); }
+.gt-btn:disabled { opacity: 0.5; cursor: default; }
+.gt-btn:focus-visible { outline: 2px solid var(--normal); outline-offset: 1px; }
+.gt-primary { background: var(--normal); border-color: var(--normal); color: #fff; }
+.gt-primary:hover:not(:disabled) { background: var(--normal); filter: brightness(1.1); }
+.gt-danger { background: var(--overdue); border-color: var(--overdue); color: #fff; }
+
+.gt-add { display: flex; gap: 6px; margin: 8px 10px; }
+.gt-add select { flex: 1; }
+.gt-export { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 10px 4px; }
+.gt-foot { margin: 4px 10px 0; }
