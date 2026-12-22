@@ -9,7 +9,10 @@ export const ASK_AI_HOST_ID = 'markwise-ask-ai-host';
 const CSS = `${SHADOW_CSS}
   .wrap { position: fixed; z-index: var(--z-panel); right: var(--space-4); bottom: var(--space-4);
           background: transparent; font-size: var(--text-sm); }
-  .pill { box-shadow: var(--shadow-panel); }
+  /* Outlined like the panel's buttons, on a solid fill since it floats over the page. */
+  .pill { background: var(--bg); box-shadow: var(--shadow-panel); }
+  .pill:hover { background: linear-gradient(var(--hover), var(--hover)) var(--bg); }
+  .pill:active { background: linear-gradient(var(--press), var(--press)) var(--bg); }
   .p { width: min(340px, calc(100vw - var(--space-5))); max-height: calc(100dvh - var(--space-5) * 2); overflow-y: auto;
        padding: var(--space-3) var(--space-4); border: var(--rule-bar) solid var(--text);
        border-radius: var(--radius-panel); background: var(--bg); box-shadow: var(--shadow-panel); }
@@ -107,7 +110,7 @@ export function createAskAiPanel(o: AskAiPanelOptions): AskAiPanel {
   const root = host.attachShadow({ mode: 'open' });
   const wrap = el('div', { className: 'mw-root wrap' });
 
-  const pill = el('button', { className: 'mw-btn mw-btn--primary pill', type: 'button', textContent: 'Ask AI' });
+  const pill = el('button', { className: 'mw-btn mw-btn--secondary pill', type: 'button', textContent: 'Ask AI' });
   pill.setAttribute('aria-label', 'Ask AI about a question');
   const panel = el('div', { className: 'p', hidden: true });
   panel.setAttribute('role', 'region');

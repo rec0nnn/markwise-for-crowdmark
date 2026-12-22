@@ -89,7 +89,7 @@ export function createArchivePanel(opts: PanelOptions): ArchivePanel {
   const row = document.createElement('div');
   row.className = 'row';
   const action = document.createElement('button');
-  action.className = 'mw-btn mw-btn--primary b';
+  action.className = 'mw-btn mw-btn--secondary b';
   action.type = 'button';
   const cancel = document.createElement('button');
   cancel.className = 'mw-btn mw-btn--secondary b secondary';
