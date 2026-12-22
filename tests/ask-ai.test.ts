@@ -400,6 +400,75 @@ describe('Ask AI on a graded page', () => {
   });
 });
 
+const boxes = () => [...shadow()!.querySelectorAll<HTMLInputElement>('.chips input')];
+const ticked = () => boxes().filter((x) => x.checked).map((x) => Number(x.value));
+function tick(n: number, on: boolean) {
+  const box = boxes().find((x) => x.value === String(n))!;
+  box.checked = on;
+  box.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+describe('Ask AI: the student chooses the pages to send', () => {
+  const w3: PageContext = {
+    kind: 'assessment',
+    slug: 'w3-13afe',
+    info: { slug: 'w3-13afe', type: 'ExamMaster::AtHome', timed: false, submitted: false },
+  };
+  beforeEach(() => {
+    document.body.innerHTML = new DOMParser().parseFromString(atHomeHtml, 'text/html').body.innerHTML;
+  });
+
+  it('every question offers every page, with its own pages ticked; changes are sent and remembered', async () => {
+    const calls = fakeDeps();
+    startAskAi(w3);
+    await settle();
+    expect(boxes().length).toBe(11);
+    const guess = ticked();
+    expect(guess.length).toBeGreaterThan(0);
+    const extra = guess[guess.length - 1]! + 1;
+    tick(extra, true);
+    await settle();
+    expect(store.askAiPages).toEqual({ 'w3-13afe': { Q3: [...guess, extra] } });
+    btn(/^Ask Claude$/).click();
+    await settle();
+    expect(calls.images).toEqual([[...guess, extra]]);
+  });
+
+  it('with nothing ticked, asks for a page instead of sending', async () => {
+    const calls = fakeDeps();
+    startAskAi(w3);
+    await settle();
+    for (const p of ticked()) tick(p, false);
+    btn(/^Ask Claude$/).click();
+    await settle();
+    expect(calls.opened).toHaveLength(0);
+    expect(shadow()!.querySelector('.m')!.textContent).toBe('Tick the pages to send for Q3.');
+  });
+
+  it('a page Crowdmark renders later (e.g. the bubble sheet) is offered when the panel opens', async () => {
+    const containers = document.querySelectorAll('.cm-score .score-view__page-container');
+    const last = containers[containers.length - 1]!;
+    const pageDiv = last.querySelector('.score-view__page')!;
+    const saved = pageDiv.innerHTML;
+    pageDiv.innerHTML = ''; // not rendered yet
+    fakeDeps();
+    startAskAi(w3);
+    await settle();
+    expect(boxes().length).toBe(10);
+    pageDiv.innerHTML = saved;
+    shadow()!.querySelector<HTMLButtonElement>('.pill')!.click();
+    expect(boxes().length).toBe(11);
+  });
+
+  it('a saved choice is ticked when the page opens again', async () => {
+    store.askAiPages = { 'w3-13afe': { Q3: [1, 11, 99] } };
+    fakeDeps();
+    startAskAi(w3);
+    await settle();
+    expect(ticked()).toEqual([1, 11]); // page 99 doesn't exist
+  });
+});
+
 describe('Ask AI on a scanned test with multiple choice', () => {
   const midterm: PageContext = {
     kind: 'assessment',
@@ -420,16 +489,25 @@ describe('Ask AI on a scanned test with multiple choice', () => {
     expect(values).toContain('MC 4');
     select.value = 'MC 4';
     select.dispatchEvent(new Event('change'));
-    const pagePick = shadow()!.querySelector<HTMLSelectElement>('select[aria-label^="Page"]')!;
-    expect(pagePick.closest('label')!.hidden).toBe(false);
-    expect(pagePick.value).toBe('2'); // guessed: question 4 of 17 spread over pages 2-6
-    pagePick.value = '4';
-    pagePick.dispatchEvent(new Event('change'));
+    expect(ticked()).toEqual([2]); // guessed: question 4 of 17 spread over pages 2-6
+    tick(2, false);
+    tick(4, true);
     await settle();
-    expect(store.mcPages).toEqual({ 'fall-2026-cs-135-midterm': { '4': 4 } });
+    expect(store.askAiPages).toEqual({ 'fall-2026-cs-135-midterm': { 'MC 4': [4] } });
     btn(/^Ask Claude$/).click();
     await settle();
     expect(calls.images).toEqual([[4]]); // the booklet page, not the bubble sheet (17)
     expect(calls.opened[0]!.prompt).toContain('multiple-choice question 4. I answered E; the correct answer is C.');
+  });
+
+  it('still uses a page picked before tick-boxes (mcPages)', async () => {
+    store.mcPages = { 'fall-2026-cs-135-midterm': { '4': 5 } };
+    fakeDeps();
+    startAskAi(midterm);
+    await settle();
+    const select = shadow()!.querySelector('select')!;
+    select.value = 'MC 4';
+    select.dispatchEvent(new Event('change'));
+    expect(ticked()).toEqual([5]);
   });
 });

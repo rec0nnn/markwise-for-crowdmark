@@ -34,6 +34,15 @@ const CSS = `
   .m:empty { display: none; }
   .m.err { color: #b42318; }
   .note { margin: 8px 0 0; font-size: 11px; color: #667085; }
+  .pages { margin: 0 0 8px; font-size: 12px; color: #344054; border: 0; padding: 0; }
+  .pages[hidden] { display: none; }
+  .pages > legend { font-weight: 600; margin-bottom: 3px; padding: 0; }
+  .pages > small { display: block; margin-top: 3px; color: #667085; font-size: 11px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; max-height: 84px; overflow-y: auto; }
+  .chip { display: inline-flex; align-items: center; gap: 3px; margin: 0; padding: 2px 7px 2px 4px; border: 1px solid #d0d5dd;
+          border-radius: 999px; font-size: 12px; cursor: pointer; color: #344054; background: #fff; }
+  .chip:has(input:checked) { border-color: #2e6fd8; background: #eaf1fd; color: #1849a9; }
+  .chip input { margin: 0; accent-color: #2e6fd8; }
   @media print { .wrap { display: none; } }
 `;
 
@@ -53,8 +62,12 @@ export interface AskAiPanelOptions {
   onAsk(label: string, questionText: string): void;
   onPdf(file: File): void;
   onCopyPage(index: number): void;
-  /** The student picked the page a multiple-choice question is printed on. */
-  onPage(page: number): void;
+  /** The panel was opened (Markwise recounts the pages). */
+  onOpen?(): void;
+  /** The student changed which pages to send for the current question. */
+  onPages(pages: number[]): void;
+  /** The student ticked a page: show it on Crowdmark's page. */
+  onShowPage(page: number): void;
 }
 
 export interface AskAiPanel {
@@ -62,8 +75,8 @@ export interface AskAiPanel {
   setQuestionText(text: string): void;
   status(message: string, error?: boolean): void;
   busy(on: boolean): void;
-  /** Shows the "Printed on page" picker with these pages (1-based), or hides it with null. */
-  pageChoice(pages: number[] | null, selected?: number): void;
+  /** Shows the "Pages to send" tick-boxes for pages 1..total with these ticked; hidden if total is 0. */
+  pageChoice(total: number, selected: number[]): void;
   /** Buttons to copy each page again ("Copy page 2 of 3"). */
   pageButtons(count: number): void;
   remove(): void;
@@ -101,15 +114,15 @@ export function createAskAiPanel(o: AskAiPanelOptions): AskAiPanel {
   for (const q of o.questions) select.append(el('option', { value: q.label, textContent: q.text }));
   const pickLabel = el('label', {}, el('span', { textContent: 'Question' }), select);
 
-  const pageSelect = el('select');
-  pageSelect.setAttribute('aria-label', 'Page the question is printed on');
+  const chips = el('div', { className: 'chips' });
   const pageLabel = el(
-    'label',
-    { hidden: true },
-    el('span', { textContent: 'Printed on page' }),
-    pageSelect,
-    el('small', { textContent: "Markwise guesses from the order; pick the page if it's wrong. It's remembered." }),
+    'fieldset',
+    { className: 'pages', hidden: true },
+    el('legend', { textContent: 'Pages to send' }),
+    chips,
+    el('small', { textContent: 'Markwise ticks the pages it thinks hold this question. Tick a page to see it; your choice is remembered.' }),
   );
+  const ticked = () => [...chips.querySelectorAll<HTMLInputElement>('input:checked')].map((i) => Number(i.value));
 
   const text = el('textarea', {
     placeholder: o.questionOnPages
@@ -143,10 +156,17 @@ export function createAskAiPanel(o: AskAiPanelOptions): AskAiPanel {
     panel.hidden = !open;
     pill.hidden = open;
   };
-  pill.addEventListener('click', () => show(true));
+  pill.addEventListener('click', () => {
+    o.onOpen?.();
+    show(true);
+  });
   close.addEventListener('click', () => show(false));
   select.addEventListener('change', () => o.onSelect(select.value));
-  pageSelect.addEventListener('change', () => o.onPage(Number(pageSelect.value)));
+  chips.addEventListener('change', (e) => {
+    const box = e.target as HTMLInputElement;
+    if (box.checked) o.onShowPage(Number(box.value));
+    o.onPages(ticked());
+  });
   ask.addEventListener('click', () => o.onAsk(select.value, text.value));
   file.addEventListener('change', () => {
     const f = file.files?.[0];
@@ -173,11 +193,18 @@ export function createAskAiPanel(o: AskAiPanelOptions): AskAiPanel {
     busy(on) {
       ask.disabled = on;
       select.disabled = on;
+      for (const box of chips.querySelectorAll('input')) box.disabled = on;
     },
-    pageChoice(pages, selected) {
-      pageLabel.hidden = !pages;
-      pageSelect.replaceChildren(...(pages ?? []).map((p) => el('option', { value: String(p), textContent: `Page ${p}` })));
-      if (selected !== undefined) pageSelect.value = String(selected);
+    pageChoice(total, selected) {
+      pageLabel.hidden = total <= 0;
+      const on = new Set(selected);
+      chips.replaceChildren(
+        ...Array.from({ length: Math.max(0, total) }, (_, i) => {
+          const box = el('input', { type: 'checkbox', value: String(i + 1), checked: on.has(i + 1) });
+          box.setAttribute('aria-label', `Page ${i + 1}`);
+          return el('label', { className: 'chip' }, box, String(i + 1));
+        }),
+      );
     },
     pageButtons(count) {
       copies.replaceChildren();

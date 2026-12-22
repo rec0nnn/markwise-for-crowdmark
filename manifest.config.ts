@@ -16,7 +16,9 @@ export default defineManifest<string>({
     'Deadlines, receipts, pre-submit checks, grades and study tools for Crowdmark. Not affiliated with Crowdmark.',
   version: pkg.version,
   icons,
-  permissions: ['storage', 'alarms', 'notifications'],
+  // sidePanel: Markwise opens beside the page (clicking the toolbar icon) and stays open across
+  // tabs until the student closes it. No install-time warning.
+  permissions: ['storage', 'alarms', 'notifications', 'sidePanel'],
   host_permissions: ['https://app.crowdmark.com/*'],
   // Asked for only when the student pastes a course outline link in the syllabus import
   // (src/syllabus/outline.ts). Not granted at install, so no install-time warning.
@@ -32,10 +34,14 @@ export default defineManifest<string>({
     page: 'src/options/index.html',
     open_in_tab: true,
   },
+  // No default_popup: a popup closes as soon as focus leaves it (e.g. "Ask AI" switching tabs).
+  // The toolbar icon opens the side panel instead (setPanelBehavior in src/background/index.ts).
   action: {
     default_title: 'Markwise',
-    default_popup: 'src/popup/index.html',
     default_icon: icons,
+  },
+  side_panel: {
+    default_path: 'src/popup/index.html',
   },
   content_scripts: [
     {

@@ -44,6 +44,12 @@ export interface StorageSchema {
    * QuestionResult.pageRefs) the student said question N is printed on, per assessment.
    */
   mcPages?: Record<AssessmentId, Record<string, number>>;
+  /**
+   * v1.1. For "Ask AI": the pages (1-based, as in QuestionResult.pageRefs) the student chose to
+   * send for a question, per assessment then question label ("Q2", "MC 4"). Replaces mcPages,
+   * which is still read as a fallback.
+   */
+  askAiPages?: Record<AssessmentId, Record<string, number[]>>;
   /** v1.1. Set by the Study tab's "Ask AI" link just before it opens the graded page. */
   askAiPending?: { assessmentId: AssessmentId; label: string; at: string };
 }

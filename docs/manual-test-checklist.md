@@ -13,6 +13,8 @@ parser looks wrong.
 - [ ] Details → Permissions lists only: read and change your data on `app.crowdmark.com`,
       display notifications. (Storage and alarms aren't shown to users.) Nothing about
       downloads, tabs or other sites.
+- [ ] Clicking the Markwise icon opens Markwise in Chrome's **side panel**, not a popup. Switch
+      tabs, and use Study → **Ask AI to explain**: the panel stays open until you close it.
 - [ ] Settings (right-click the toolbar icon → Options) shows the new section **Grades, Smart
       Upload and Archive** with four switches, all on (the fourth is **Collect my grades and
       receipts when I open a course**).
@@ -129,7 +131,11 @@ Crowdmark tab, filtered by `app.crowdmark.com/api`.
       assessments** shows them all again. Switching course resets it to All. There's no search box.
 - [ ] There is no "Draft regrade request" link anywhere (removed in 1.1).
 - [ ] **Open mistake notebook** opens a Markwise page for the course. Print preview (Ctrl+P) shows
-      it cleanly on paper (no popup chrome, nothing cut off).
+      it cleanly on paper (no menus or buttons, ruled space for notes, nothing cut off).
+- [ ] The notebook looks like the Study tab: the same assessment menu (newest first, "All
+      assessments (N)"), uppercase assessment headings with the score, rows with question, score
+      and red marks lost, and **Ask AI to explain**. Picking an assessment shows only it and survives
+      a reload; every grader comment is shown in full.
 
 ## 4b. Ask AI (v1.1)
 
@@ -150,11 +156,15 @@ Needs a graded, untimed assessment and a Claude or ChatGPT account signed in.
 - [ ] On the CS 135 Midterm (proctored): no PDF picker; the message says the question is printed
       on the scanned pages; the pasted page shows it.
 - [ ] CS 135 Midterm, multiple choice: the list has **MC 1 · you chose D, answer C** etc. (only the
-      wrong ones), not "MC p1". **Printed on page** shows a guessed booklet page; if it is wrong, pick
-      the right one (remembered after a reload). Ask: the pasted image is that printed page, not the
-      bubble sheet, and the message says which number and both answers.
-- [ ] MATH 137 Midterm (multiple choice shares pages with SA/LA questions): **Printed on page**
-      lists pages 1 to 10 (not the bubble sheet on 11), never an empty list.
+      wrong ones), not "MC p1". **Pages to send** has one tick-box per page with a guessed booklet
+      page ticked; if it is wrong, tick the right one (remembered after a reload). Ask: the pasted
+      image is that printed page, not the bubble sheet, and the message says which number and both
+      answers.
+- [ ] Any question: **Pages to send** ticks the question's own pages. Ticking a page scrolls
+      Crowdmark's page to that picture. Untick all and Ask: "Tick the pages to send for …", nothing
+      opens. Tick two pages: both are sent/copied. After a reload the choice is still ticked.
+- [ ] MATH 137 Midterm (multiple choice shares pages with SA/LA questions): **Pages to send**
+      offers every page and a booklet page (1 to 10, not the bubble sheet on 11) is ticked.
 - [ ] Popup → Study → **Ask AI to explain** on a question: the graded page opens with the panel
       open on that question.
 - [ ] No Ask AI button on a timed, ungraded or upload page. Settings → **Ask AI about my graded

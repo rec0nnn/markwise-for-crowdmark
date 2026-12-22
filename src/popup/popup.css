@@ -28,9 +28,11 @@
   }
 }
 * { box-sizing: border-box; }
+/* Shown in Chrome's side panel: fill its width and height; the tab body scrolls. */
+html, body { height: 100%; }
 body {
   margin: 0;
-  width: 380px;
+  min-width: 320px;
   font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--fg);
   background: var(--bg);
@@ -51,7 +53,10 @@ h1 { margin: 0; font-size: 15px; font-weight: 600; }
 .notice { margin: 10px 14px 0; padding: 8px 10px; border-radius: 6px; font-size: 12px; }
 .notice.warn { background: var(--warn-bg); color: var(--overdue); }
 
-.body { padding: 4px 0 8px; max-height: 460px; overflow-y: auto; }
+#app { height: 100%; }
+.popup { display: flex; flex-direction: column; height: 100%; }
+.popup > header, .popup > footer, .popup > nav, .popup > .notice { flex: none; }
+.body { padding: 4px 0 8px; flex: 1; min-height: 0; overflow-y: auto; }
 .empty { padding: 16px 14px; margin: 0; color: var(--muted); }
 
 .group h2 {

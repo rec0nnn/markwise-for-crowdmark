@@ -550,6 +550,15 @@ function pageImageSrc(container: Element): string | null {
   return src && /\/exam_pages\//.test(src) ? src : null;
 }
 
+/**
+ * The graded page's Nth picture (1-based, as in QuestionResult.pageRefs), so Ask AI can scroll to
+ * it. Null if there is no such picture.
+ */
+export function gradedPageElement(doc: Document, n: number): Element | null {
+  const withPicture = [...doc.querySelectorAll('.cm-score .score-view__page-container')].filter((c) => pageImageSrc(c));
+  return withPicture[n - 1] ?? null;
+}
+
 /** True once the page shows Crowdmark's "My score" result view. */
 export function isGradedPage(doc: Document): boolean {
   return !!doc.querySelector('.cm-score .total-score__total-points');
