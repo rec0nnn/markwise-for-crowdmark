@@ -93,7 +93,7 @@ export function GradesTab() {
   return (
     <div class="gt">
       {courseIds.length === 0 && (
-        <p class="empty">Grades will show here once you open your graded work on Crowdmark.</p>
+        <p class="empty">Grades will show here once you open a course on Crowdmark.</p>
       )}
 
       {courseIds.map((c) => (

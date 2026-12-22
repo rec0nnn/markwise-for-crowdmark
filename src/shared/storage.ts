@@ -34,6 +34,18 @@ export interface StorageSchema {
   grades?: Record<AssessmentId, GradedAssessment>;
   /** v1. The student's grading scheme per course, keyed by course slug. */
   courseConfigs?: Record<string, CourseConfig>;
+  /**
+   * v1.1. Question text for "Ask AI", per assessment then question label: read from the
+   * assignment PDF the student chose, or typed by them. Course material, no grades.
+   */
+  questionTexts?: Record<AssessmentId, Record<string, string>>;
+  /**
+   * v1.1. For "Ask AI" on a scanned test's multiple-choice questions: the page (1-based, as in
+   * QuestionResult.pageRefs) the student said question N is printed on, per assessment.
+   */
+  mcPages?: Record<AssessmentId, Record<string, number>>;
+  /** v1.1. Set by the Study tab's "Ask AI" link just before it opens the graded page. */
+  askAiPending?: { assessmentId: AssessmentId; label: string; at: string };
 }
 
 export type StorageKey = keyof StorageSchema;

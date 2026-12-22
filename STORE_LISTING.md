@@ -46,16 +46,20 @@ Markwise for Crowdmark
 > • Every part goes through the Submission Guard, like any file you add
 >
 > GRADE TRACKER
-> • Opens your graded work, records your mark: totals, marks per question and grader comments
-> • Enter your syllabus weights for a running course average, with drop-lowest rules
+> • Open a course and Markwise collects all your marks: totals, marks per question and grader comments
+> • Import your syllabus PDF, or paste your Waterloo course outline link, and Markwise fills in the
+>   weights and drop-lowest rules (or enter them yourself)
 > • Try "what if" marks and see what you need on the final
 > • Export your grades to CSV and your upcoming deadlines to your calendar (.ics)
 >
 > STUDY TOOLS
 > • Every question where you lost marks, with the grader's comments, in one place
-> • Search all your grader comments
+> • Pick any assessment and see the questions you got wrong, with the grader's comments
 > • A printable mistake notebook
-> • A regrade-request email draft, opened in your own mail app for you to edit and send
+> • Ask AI: lost marks on a question? One click opens Claude or ChatGPT (your own account) with the
+>   question, your score and the grader's comments, and your pages copied to paste (or attached
+>   and sent for you, if you turn that on), so it can
+>   explain the mistake and walk you through a correct solution. Graded, released work only
 >
 > ARCHIVE
 > • Save any graded assessment as one PDF: your pages, the grader's marks, and a cover with your
@@ -63,12 +67,13 @@ Markwise for Crowdmark
 > • Or download all graded work for a course as a ZIP, at the end of term
 >
 > PRIVATE BY DESIGN
-> • No account, no server, no analytics. Nothing leaves your computer
-> • Works only on app.crowdmark.com, only on your own pages. It reads what you open; the only
->   requests it makes are the Archive downloads you click
+> • No account, no server, no analytics. Nothing leaves your computer unless you click Ask AI
+> • Works only on app.crowdmark.com, only on your own data. When you open a course, it fetches
+>   your own results and submission logs, a few at a time (you can turn this off); Archive downloads
+>   only when you click
 > • Only your own grades: never other students' work, class averages or statistics
 > • Does nothing on timed assessments, tests or exams
-> • No AI. Never answers, fills in or changes your work
+> • Never answers, fills in or changes your work. Ask AI only explains work that's already graded
 >
 > Markwise reads what Crowdmark has already shown you, so open your Crowdmark courses now and
 > then to keep the list up to date.
@@ -97,7 +102,10 @@ Don't use Crowdmark's logo or make the screenshots look like Crowdmark's own bra
 | `storage` | Stores the student's deadlines, submission receipts, their own grades and grader comments, their course weights, and settings, locally on their device. |
 | `alarms` | Schedules deadline reminders and periodically refreshes the toolbar badge count. |
 | `notifications` | Shows deadline reminders and alerts when a submission log shows a failed upload. |
-| Host permission `https://app.crowdmark.com/*` | Reads the student's own Crowdmark pages while they browse them (course lists, due dates, submission logs, their graded results), runs pre-submit checks and page splitting on upload pages, and, when the student asks for a course archive, opens their own graded assessments one at a time in a background tab. No other site is accessed. |
+| Host permission `https://app.crowdmark.com/*` | Reads the student's own Crowdmark pages while they browse them (course lists, due dates, submission logs, their graded results); on a course page, fetches the student's own missing results and submission logs, at most 3 at a time (can be turned off); runs pre-submit checks and page splitting on upload pages; and, when the student asks for a course archive, opens their own graded assessments one at a time in a background tab. No other site is accessed. |
+
+| Optional permission `scripting` and optional host permissions `https://claude.ai/*`, `https://chatgpt.com/*` | Requested only when the student turns on "Attach my pages and send it for me" on the options page. After the student clicks Ask in Ask AI, Markwise runs one script in the chat tab it has just opened, which types the student's question, attaches the student's own marked pages and presses Send. Never used in other tabs; never reads chats. Removed when the switch is turned off. |
+| Optional host permission `https://outline.uwaterloo.ca/*` | Requested only when the student pastes a link to their own University of Waterloo course outline and clicks "Read outline": Markwise loads that one page with the student's sign-in and reads the grading weights from it locally. Never requested at install; no other page on that site is accessed. |
 
 **Are you using remote code?** No. All code is in the package. (pdf.js, pdf-lib, JSZip and
 heic2any are bundled; heic2any runs in a sandboxed extension page because it uses `eval`.)
@@ -106,6 +114,11 @@ heic2any are bundled; heic2any runs in a sandboxed extension page because it use
 dashboard asks what the extension *handles*. Declare honestly. Suggested:
 - ☑ **Website content** (assessment titles, due dates, submission logs, and the student's own
   grades and grader comments from app.crowdmark.com)
+- Ask AI: when the student clicks it, one question's score, grader comments and question text
+  go to claude.ai or chatgpt.com in the address of a tab Markwise opens (the student's own
+  account; the student pastes the page images, or, with the optional "Attach my pages and send it
+  for me" switch, Markwise attaches them in that tab). Declare this as transfer at the user's request
+  and describe it in the privacy policy (done). It is not sold and not used for anything else.
 - Leave the other categories unticked: no personally identifiable info, health, financial,
   authentication, personal communications, location, web history or user activity is stored.
   (Group logs contain names and emails, but Markwise discards them without storing. Grader
@@ -122,7 +135,7 @@ that link.
 
 - [ ] Add a contact to `PRIVACY.md` and host it publicly
 - [ ] Screenshots and the small promo tile
-- [x] Version 1.0.0 (`package.json`; the manifest takes it from there)
+- [x] Version 1.1.0 (`package.json`; the manifest takes it from there)
 - [ ] Run `docs/manual-test-checklist.md` on real Crowdmark
 - [ ] Screenshots of the Grades and Study tabs and an Archive PDF (no real grader names or other
       students in them)

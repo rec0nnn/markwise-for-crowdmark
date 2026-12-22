@@ -18,6 +18,12 @@ export default defineManifest<string>({
   icons,
   permissions: ['storage', 'alarms', 'notifications'],
   host_permissions: ['https://app.crowdmark.com/*'],
+  // Asked for only when the student pastes a course outline link in the syllabus import
+  // (src/syllabus/outline.ts). Not granted at install, so no install-time warning.
+  // claude.ai and chatgpt.com (+ scripting): asked for only when the student turns on "Attach my
+  // pages for me" for Ask AI on the options page (src/background/attach.ts).
+  optional_permissions: ['scripting'],
+  optional_host_permissions: ['https://outline.uwaterloo.ca/*', 'https://claude.ai/*', 'https://chatgpt.com/*'],
   background: {
     service_worker: 'src/background/index.ts',
     type: 'module',
@@ -48,7 +54,7 @@ export default defineManifest<string>({
 });
 
 /** Lazily loaded v1 feature bundles (vite.lazy.config.ts). Agents never edit this list. */
-export const LAZY_BUNDLES = ['smart-upload', 'archive'] as const;
+export const LAZY_BUNDLES = ['smart-upload', 'archive', 'ask-ai'] as const;
 
 /**
  * Added to dist/manifest.json by scripts/finalize-manifest.mjs after all bundles are built

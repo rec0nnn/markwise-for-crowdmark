@@ -8,6 +8,7 @@
 // - Overrides replace the recorded score/out-of (remark or what-if) or exclude the assessment.
 // - Without a scheme (no categories), the course average is total points / total out-of.
 
+import { autoCategory, type CategoryExample } from './categorize';
 import type { AssessmentId, CourseConfig, GradeCategory, GradedAssessment, GradeOverride } from '../types';
 
 /** One assessment after overrides are applied. */
@@ -28,6 +29,12 @@ export interface EffectiveGrade {
   dropped: boolean;
   /** Category name, or null when the assessment is not assigned to an existing category. */
   category: string | null;
+  /** True when `category` is Markwise's guess, not the student's choice. Set by `summarizeCourse`. */
+  categoryGuessed: boolean;
+  /** Markwise's guess, whatever the student chose (null when nothing fits). Set by `summarizeCourse`. */
+  suggestedCategory: string | null;
+  /** True when the student chose "Not counted" for it. Set by `summarizeCourse`. */
+  categoryNotCounted: boolean;
   returnedAt: string;
   url: string;
 }
@@ -91,6 +98,9 @@ export function applyOverride(
     excluded: override?.excluded === true,
     dropped: false,
     category,
+    categoryGuessed: false,
+    suggestedCategory: null,
+    categoryNotCounted: false,
     returnedAt: g.returnedAt,
     url: g.url,
   };
@@ -129,9 +139,23 @@ export function summarizeCourse(
     .filter((g) => g.course === course)
     .sort((a, b) => b.returnedAt.localeCompare(a.returnedAt) || a.title.localeCompare(b.title));
 
-  const all = mine.map((g) => {
+  // The student's choices: a category name, or '' for "not counted". Anything else is guessed.
+  const chosen = (g: GradedAssessment) => {
     const cat = config?.assessmentCategory[g.assessmentId];
-    return applyOverride(g, config?.overrides[g.assessmentId], cat && names.has(cat) ? cat : null);
+    return cat === '' || (cat !== undefined && names.has(cat)) ? cat : undefined;
+  };
+  const examples: (CategoryExample & { id: AssessmentId })[] = mine.flatMap((g) => {
+    const cat = chosen(g);
+    return cat ? [{ id: g.assessmentId, title: g.title, category: cat }] : [];
+  });
+  const all = mine.map((g) => {
+    const cat = chosen(g);
+    const suggested = autoCategory(g.title, categories, examples.filter((x) => x.id !== g.assessmentId));
+    const e = applyOverride(g, config?.overrides[g.assessmentId], cat === undefined ? suggested : cat || null);
+    e.categoryGuessed = cat === undefined && suggested !== null;
+    e.suggestedCategory = suggested;
+    e.categoryNotCounted = cat === '';
+    return e;
   });
 
   const catSummaries: CategorySummary[] = categories.map((c) => {

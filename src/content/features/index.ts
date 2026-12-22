@@ -5,6 +5,7 @@ import type { ContentFeature } from './registry';
 import { gradesFeature } from '../grades/index';
 import { smartUploadFeature } from '../smart-upload/index';
 import { archiveAssessmentFeature, archiveFeature } from '../archive/index';
+import { askAiFeature } from '../ask-ai/index';
 
 // archiveFeature (course pages) and archiveAssessmentFeature (untimed assessment pages) share the id
 // 'archive' and the archiveEnabled switch; they never apply to the same page.
@@ -13,4 +14,5 @@ export const FEATURES: readonly ContentFeature[] = [
   smartUploadFeature,
   archiveFeature,
   archiveAssessmentFeature,
+  askAiFeature,
 ];

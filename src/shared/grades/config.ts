@@ -1,6 +1,7 @@
 // Editing a course's grading scheme (CourseConfig). Pure: every function returns a new object.
 // Owner: Agent C. Storage key `courseConfigs` is written only by the Grade Tracker.
 
+import { autoCategory } from './categorize';
 import type { AssessmentId, CourseConfig, GradeCategory, GradeOverride } from '../types';
 
 export function emptyConfig(course: string): CourseConfig {
@@ -68,17 +69,25 @@ export function setCategories(
   const assessmentCategory: Record<AssessmentId, string> = {};
   for (const [id, cat] of Object.entries(config.assessmentCategory)) {
     const next = renames[cat] ?? cat;
-    if (names.has(next)) assessmentCategory[id] = next;
+    if (next === '' || names.has(next)) assessmentCategory[id] = next;
   }
   return { ...config, categories: clean, assessmentCategory };
 }
 
-/** Assigns an assessment to a category, or unassigns it with null. */
+/**
+ * Puts an assessment in a category. `''` means "not counted" (the student's choice), and null hands
+ * it back to the automatic guess.
+ */
 export function assignCategory(config: CourseConfig, id: AssessmentId, category: string | null): CourseConfig {
   const assessmentCategory = { ...config.assessmentCategory };
   if (category === null) delete assessmentCategory[id];
   else assessmentCategory[id] = category;
   return { ...config, assessmentCategory };
+}
+
+/** `assignCategory` for many assessments at once. */
+export function assignCategories(config: CourseConfig, ids: AssessmentId[], category: string | null): CourseConfig {
+  return ids.reduce((c, id) => assignCategory(c, id, category), config);
 }
 
 /** Sets (or with an empty override, clears) the student's override for one assessment. */
@@ -93,17 +102,7 @@ export function setOverride(config: CourseConfig, id: AssessmentId, override: Gr
   return { ...config, overrides };
 }
 
-/**
- * Guesses a category for an assessment title from the category names, e.g. "W3" or "Assignment 3"
- * → "Assignments", "Midterm 1" → "Midterm". Returns null when nothing matches clearly.
- */
+/** Guesses a category for an assessment title. Kept for callers; see `autoCategory`. */
 export function suggestCategory(title: string, categories: GradeCategory[]): string | null {
-  const t = title.toLowerCase();
-  const stem = (s: string) => s.toLowerCase().replace(/s$/, '');
-  const hits = categories.filter((c) => {
-    const n = stem(c.name.trim());
-    return n.length > 0 && t.includes(n);
-  });
-  if (hits.length === 1) return hits[0]!.name;
-  return null;
+  return autoCategory(title, categories);
 }

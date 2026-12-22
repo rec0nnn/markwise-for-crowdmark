@@ -30,6 +30,8 @@ export function WeightsEditor(props: {
   initial: GradeCategory[];
   onSave: (categories: GradeCategory[], renames: Record<string, string>) => void;
   onCancel: () => void;
+  /** Shown as "Read them from the syllabus" when given (the popup; not the syllabus page itself). */
+  onImport?: () => void;
 }) {
   const [rows, setRows] = useState<Row[]>(() =>
     props.initial.length > 0 ? props.initial.map(toRow) : [blank(), blank(), blank()],
@@ -60,7 +62,17 @@ export function WeightsEditor(props: {
 
   return (
     <form class="gt-weights" onSubmit={save} noValidate>
-      <p class="gt-hint">From your syllabus. Drop lowest = how many of the lowest marks in that category don't count.</p>
+      <p class="gt-hint">
+        From your syllabus. Drop lowest = how many of the lowest marks in that category don't count.
+        {props.onImport && (
+          <>
+            {' '}
+            <button type="button" class="link gt-import" onClick={props.onImport}>
+              Read them from the syllabus PDF
+            </button>
+          </>
+        )}
+      </p>
       <table>
         <thead>
           <tr>

@@ -23,10 +23,10 @@ export interface FeatureHandle {
 }
 
 /** The settings flag that turns a feature on and off (Settings, src/shared/types.ts). */
-export type FeatureSettingKey = 'gradesEnabled' | 'smartUploadEnabled' | 'archiveEnabled';
+export type FeatureSettingKey = 'gradesEnabled' | 'smartUploadEnabled' | 'archiveEnabled' | 'askAiEnabled';
 
 export interface ContentFeature {
-  id: 'grades' | 'smart-upload' | 'archive';
+  id: 'grades' | 'smart-upload' | 'archive' | 'ask-ai';
   setting: FeatureSettingKey;
   /** Page kinds the feature may run on. */
   pages: readonly PageKind[];
@@ -143,7 +143,7 @@ export class FeatureRunner {
 }
 
 /** Lazily built bundles: dist/<name>/<name>.js, built from src/content/<name>/entry.ts. */
-export type LazyBundle = 'smart-upload' | 'archive';
+export type LazyBundle = 'smart-upload' | 'archive' | 'ask-ai';
 
 /**
  * Loads a feature's heavy code from its own bundle, like the Guard does. Each bundle is listed

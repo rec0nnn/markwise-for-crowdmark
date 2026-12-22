@@ -9,21 +9,29 @@ A Chrome extension (Manifest V3) that makes Crowdmark safer and faster for stude
 - **Submission Guard** (beta): before you submit, flags questions with no pages, blank pages and
   sideways/upside-down PDF pages; before you upload, converts HEIC photos and shrinks oversized
   files. You can always submit anyway.
-- **Grade Tracker** (v1): records your own grades and grader comments when you open graded work;
-  the popup's Grades tab shows course averages from the weights you enter, drop-lowest rules,
+- **Grade Tracker** (v1): records your own grades and grader comments when you open a course
+  (v1.1) or a graded assessment; reads the weights and drop-lowest rules from your syllabus PDF or a
+  pasted Waterloo course outline link (v1.1), or lets you enter them; sorts each assessment into a
+  category from its title, which you can change (v1.1); the popup's Grades tab shows course averages, drop-lowest rules,
   "what if" marks, what you need on the final, and exports to CSV and calendar (.ics).
-- **Study Tools** (v1): where you lost marks, search across grader comments, regrade-request
-  email drafts (opened in your own mail app, never sent by Markwise), and a printable mistake
-  notebook.
+- **Study Tools** (v1): pick a course and an assessment to see the questions you lost marks on,
+  with the grader's comments (v1.1), and a printable
+  mistake notebook.
+- **Ask AI** (v1.1): on a graded, untimed assessment (or from the Study tab), pick a question and
+  Markwise opens Claude or ChatGPT with the question, your score and the grader's comments typed
+  in, and your pages (with the grader's marks) on the clipboard to paste, or, with "Attach my pages
+  and send it for me" on (optional permission), attached and sent for you. For at-home work, choose
+  the assignment PDF once and it fills in each question's text. Markwise calls no AI itself.
 - **Smart Upload** (v1): on untimed upload pages, split one PDF across questions by page ranges,
   with thumbnails and rotation. Every part goes through the Submission Guard.
 - **Archive** (v1): "Download PDF" of a graded assessment (your pages, the grader's marks and a
   cover with your score and comments), and "Download all graded work" for a course as a ZIP.
 
-**Not affiliated with Crowdmark.** Everything stays on your device: no server, no analytics. The
-only requests Markwise makes itself are Archive's, when you click a download button: it
-re-downloads the page images of your own graded work, one at a time, and for a course download
-opens your graded assessments one at a time in a background tab. See [PRIVACY.md](PRIVACY.md).
+**Not affiliated with Crowdmark.** Everything stays on your device: no server, no analytics.
+Markwise makes requests of its own in two cases. On a course page it asks Crowdmark for your own
+results and submission logs it doesn't have yet, a few at a time, after a timed check (you
+can turn this off). Archive does it when you click a download button. **Ask AI** opens the chatbot
+you chose with your question in the address, when you click it. See [PRIVACY.md](PRIVACY.md).
 
 ![Markwise popup](docs/screenshots/popup-deadlines.png)
 <!-- Screenshot/GIF placeholder: add images listed in docs/screenshots/README.md -->
@@ -80,7 +88,7 @@ couple of `/api/v1` endpoints). Markwise never calls those endpoints itself. Ins
 |----------|---------|----------|
 | `/api/v2/student/courses[/<slug>]` | course list / course pages | course names |
 | `/api/v2/student/assignments?filter[course]=…` | course pages | deadlines and status |
-| `/api/v1/submission_logs/<uuid>` | course page, "Show submission log" | receipts, upload failures |
+| `/api/v1/submission_logs/<uuid>` | course page, "Show submission log"; also fetched by the collector | receipts, upload failures |
 | `/api/v2/student/assignments?filter[exam-master-slug]=…` | assessment pages | **only** `is-timed-enabled`, `timed-hours`, `timed-minutes` and type: the timed check |
 | `/api/v1/student/results/<uuid>` | graded assessment pages | your score, marks per question, grader comments, page numbers (Grade Tracker). **Held** in the page-world hook and passed on only when the grades recorder asks, which it does only after the timed check |
 
@@ -90,7 +98,21 @@ need `ExamMaster::AtHome`). If it's timed, unknown or missing, nothing runs, not
 page is read, and the held result JSON is never passed on. The only thing stored from assessment
 pages is your own grade, from untimed graded pages.
 
-**Requests of its own (Archive only, on click).** "Download PDF" fetches the page images the
+**Course-page collection (v1.1, `src/content/collect/`).** When the course's assignment list
+arrives, Markwise compares it with storage (`planCollection`): a result is fetched when it is
+missing, remarked (`marks-sent-at` changed), read from the page only, or its score differs from
+`normalized-points`; a log when it is missing, still processing or older than `submitted-at`.
+It first requests the timed check for the whole course: the course page's own
+`filter[course]` assignment list, asking also for `is-timed-enabled`, `timed-hours` and
+`timed-minutes` (`courseTimedUrl`/`parseCourseTimed`). Any assessment that answer doesn't settle
+gets the per-assessment `filter[exam-master-slug]` check an assessment page makes. Timed or
+unreadable: nothing more is requested for it. Then `/api/v1/student/results/<score-uuid>` and
+`/api/v1/submission_logs/<assignment id>`. At most 3 requests in flight, 0.3 to 0.6 s pause before
+each worker's next one, at most 100 per visit, with the student's own session (same origin). It stops when the student leaves the course
+page, turns off **Collect my grades and receipts when I open a course**, or on a 401/403/429.
+Addresses and the list parser live in `src/content/crowdmark/collect.ts`.
+
+**Archive requests (on click).** "Download PDF" fetches the page images the
 graded page is showing (`assets.crowdmark.com/.../exam_pages/...`, signed links, no cookies),
 one at a time; they're used for the PDF and never stored. "Download all graded work" asks the
 background worker to open each of your graded assessments in an inactive tab, one at a time with
@@ -189,8 +211,8 @@ await chrome.storage.local.set({ assessments });
 
 ### Receipts
 
-On a course page, click **Show submission log** next to a submitted assignment, then open the
-popup → **Recent receipts**. No real "upload failed" entry has been seen yet, so the failure
+Open a course page (Markwise collects a receipt for each submitted assignment; or click **Show
+submission log** next to one), then open the popup → **Recent receipts**. No real "upload failed" entry has been seen yet, so the failure
 warning is covered by unit tests only. To preview the red chip in the popup:
 
 ```js

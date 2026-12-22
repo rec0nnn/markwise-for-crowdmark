@@ -46,6 +46,21 @@ export interface GradedPageImage {
   /** Natural size in px, from Crowdmark's page metadata (0 if unknown, e.g. DOM only). */
   width: number;
   height: number;
+  /** True for a multiple-choice bubble sheet (`img.cm-multiple-choice__scan`). */
+  multipleChoice?: boolean;
+}
+
+/** One multiple-choice question of a scanned test, as its row on the graded page shows it. */
+export interface MultipleChoiceResult {
+  /** The question's number on the bubble sheet, e.g. 4. */
+  number: number;
+  /** Points received for it. */
+  points: number | null;
+  /** Letters the student bubbled (empty if none). */
+  response: string[];
+  /** The correct letters from the answer key. */
+  answer: string[];
+  correct: boolean;
 }
 
 /**
@@ -156,11 +171,48 @@ export function getGradedPageImages(doc: Document, result?: unknown): GradedPage
       const src = pageImageSrc(container);
       if (!src) continue;
       const size = sizes?.get(imageKey(src)) ?? { width: 0, height: 0 };
-      out.push({ questionLabel: current, url: src, width: size.width, height: size.height });
+      const mc = !!container.querySelector('img.cm-multiple-choice__scan');
+      out.push({ questionLabel: current, url: src, width: size.width, height: size.height, ...(mc ? { multipleChoice: true } : {}) });
     }
     return out;
   } catch (err) {
     reportParseFailure('getGradedPageImages', err);
+    return [];
+  }
+}
+
+/**
+ * The multiple-choice questions of a scanned test, one per row of the bubble sheet's overlay
+ * (`fieldset.cm-multiple-choice__row`: legend "Question N", points received, and bubbles whose
+ * input has `is-response` (bubbled) or `is-answer` (answer key)). Rows with no answer key are
+ * unused rows on the sheet and are left out. From fixtures/assessment-graded-proctored.html.
+ *
+ * @returns In sheet order; empty if the page has no multiple-choice part.
+ */
+export function getMultipleChoiceResults(doc: Document): MultipleChoiceResult[] {
+  try {
+    const out: MultipleChoiceResult[] = [];
+    for (const row of doc.querySelectorAll('.cm-score fieldset.cm-multiple-choice__row')) {
+      const n = /(\d+)/.exec(row.querySelector('legend')?.textContent ?? '');
+      if (!n) continue;
+      const letters = (cls: string) =>
+        [...row.querySelectorAll(`input.${cls}`)]
+          .map((i) => i.closest('label')?.querySelector('.bubble-label__text')?.textContent?.trim() ?? '')
+          .filter((l) => /^[A-Z]$/.test(l));
+      const answer = letters('is-answer');
+      if (!answer.length) continue;
+      const pts = Number(row.querySelector('.question-points__points-received')?.textContent?.trim());
+      out.push({
+        number: Number(n[1]),
+        points: Number.isFinite(pts) ? pts : null,
+        response: letters('is-response'),
+        answer,
+        correct: row.classList.contains('is-correct'),
+      });
+    }
+    return out;
+  } catch (err) {
+    reportParseFailure('getMultipleChoiceResults', err);
     return [];
   }
 }

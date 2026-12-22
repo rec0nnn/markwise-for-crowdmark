@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { getItem, getSettings, onItemChanged, setItem } from '../shared/storage';
 import { REMINDER_CHOICES, reminderSummary, shortOffset } from '../shared/settings';
 import { DEFAULT_SETTINGS, type Settings } from '../shared/types';
+import { AI_ATTACH_PERMISSIONS } from '../content/ask-ai/prompt';
 
 interface DataSummary {
   assessments: number;
@@ -56,6 +57,34 @@ export function Options() {
       setTimeout(() => setSaved(false), 1500);
     });
   };
+
+  // "Attach my pages for me" needs claude.ai/chatgpt.com access; Chrome asks for it here, in the click.
+  const [attachNote, setAttachNote] = useState('');
+  const toggleAttach = () => {
+    if (settings.askAiAttach) {
+      save({ ...settings, askAiAttach: false });
+      void chrome.permissions.remove(AI_ATTACH_PERMISSIONS).catch(() => {});
+      setAttachNote('');
+      return;
+    }
+    chrome.permissions.request(AI_ATTACH_PERMISSIONS).then(
+      (granted) => {
+        if (granted) {
+          save({ ...settings, askAiAttach: true });
+          setAttachNote('');
+        } else setAttachNote("Chrome didn't allow it, so Markwise will keep copying your pages for you to paste.");
+      },
+      () => setAttachNote("Chrome didn't allow it, so Markwise will keep copying your pages for you to paste."),
+    );
+  };
+  // The permission can be taken away in Chrome's settings: then the switch shows off.
+  useEffect(() => {
+    if (!settings.askAiAttach) return;
+    void chrome.permissions
+      .contains(AI_ATTACH_PERMISSIONS)
+      .then((has) => !has && save({ ...settings, askAiAttach: false }))
+      .catch(() => {});
+  }, [settings.askAiAttach]);
 
   const toggleOffset = (min: number) => {
     const has = settings.reminderOffsetsMinutes.includes(min);
@@ -176,6 +205,61 @@ export function Options() {
               Adds "Download PDF" to graded assessments and "Download all graded work" to course pages. Only runs when
               you click.
             </span>
+          </span>
+        </label>
+        <label class="row">
+          <input
+            type="checkbox"
+            checked={settings.autoCollectEnabled}
+            onChange={() => save({ ...settings, autoCollectEnabled: !settings.autoCollectEnabled })}
+          />
+          <span>
+            <strong>Collect my grades and receipts when I open a course</strong>
+            <span class="hint">
+              On a course page, Markwise asks Crowdmark for each graded result and submission log it doesn't have yet,
+              a few at a time, so you don't have to open every assessment. It stops when you leave the
+              page. Off: grades and receipts are saved only from the pages you open yourself.
+            </span>
+          </span>
+        </label>
+        <label class="row">
+          <input
+            type="checkbox"
+            checked={settings.askAiEnabled}
+            onChange={() => save({ ...settings, askAiEnabled: !settings.askAiEnabled })}
+          />
+          <span>
+            <strong>Ask AI about my graded work</strong>
+            <span class="hint">
+              An "Ask AI" button on your graded assessments. It opens the chatbot below with your question, score and the
+              grader's comments typed in, and copies your pages for you to paste (or attaches them, with the switch
+              below). You're signed in there with your own account.
+            </span>
+          </span>
+        </label>
+        <label class="row ai-provider">
+          <span>
+            <strong>Chatbot</strong>{' '}
+            <select
+              value={settings.aiProvider}
+              disabled={!settings.askAiEnabled}
+              onChange={(e) => save({ ...settings, aiProvider: e.currentTarget.value === 'chatgpt' ? 'chatgpt' : 'claude' })}
+            >
+              <option value="claude">Claude (claude.ai)</option>
+              <option value="chatgpt">ChatGPT (chatgpt.com)</option>
+            </select>
+          </span>
+        </label>
+        <label class="row">
+          <input type="checkbox" checked={settings.askAiAttach} disabled={!settings.askAiEnabled} onChange={toggleAttach} />
+          <span>
+            <strong>Attach my pages and send it for me</strong>
+            <span class="hint">
+              Markwise types your question into the chatbot, attaches your marked pages and presses Send, so you don't
+              have to paste. Chrome asks you to let Markwise use claude.ai and chatgpt.com: it acts only in the chat tab
+              it opens for you, and only when you press Ask. Off: it copies the pages for you to paste.
+            </span>
+            {attachNote && <span class="hint warn">{attachNote}</span>}
           </span>
         </label>
         <p class="hint">None of these run on timed assessments.</p>

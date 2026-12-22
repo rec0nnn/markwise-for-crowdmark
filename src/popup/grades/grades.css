@@ -29,6 +29,7 @@
 .gt-muted .gt-item-title, .gt-muted .gt-score span { color: var(--muted); }
 .gt-muted .gt-score span:not(.gt-pct) { text-decoration: line-through; }
 .gt-cat { max-width: 104px; font: inherit; font-size: 11px; }
+.gt-cat-auto { font-style: italic; color: var(--muted); }
 .gt-score {
   display: flex; gap: 6px; align-items: baseline; flex: none; padding: 2px 4px; border: 0; border-radius: 4px;
   background: none; color: inherit; font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; cursor: pointer;
@@ -87,3 +88,21 @@
 .gt-add select { flex: 1; }
 .gt-export { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 10px 4px; }
 .gt-foot { margin: 4px 10px 0; }
+
+/* Sorting several assessments at once (SortPanel). */
+.gt-sort { padding: 6px 10px 8px; border-top: 1px solid var(--border); font-size: 12px; }
+.gt-picks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.gt-pick {
+  font: inherit; font-size: 11px; padding: 2px 8px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+}
+.gt-pick:hover { background: var(--row-hover); }
+.gt-pick-on { border-color: var(--normal); background: var(--row-hover); font-weight: 600; }
+.gt-sort-list { list-style: none; margin: 6px 0 2px; padding: 0; max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; }
+.gt-sort-list li + li { border-top: 1px solid var(--border); }
+.gt-sort-row { display: flex; align-items: center; gap: 6px; padding: 3px 6px; cursor: pointer; user-select: none; }
+.gt-sort-row:hover { background: var(--row-hover); }
+.gt-sort-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gt-sort-cat { flex: none; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+.gt-sort-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.gt-sort-bar select { max-width: 150px; }

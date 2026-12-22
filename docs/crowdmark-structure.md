@@ -20,9 +20,14 @@ Parsers: `src/content/crowdmark/graded.ts` (`parseGradedAssessment`, `getGradedP
 
 ### Source 1 (preferred): the result JSON
 
-The page loads `GET /api/v1/student/results/<uuid>`, a JSON:API document. Markwise never requests
-it. `main-world.iife.ts` holds a copy of the response and posts it to the content script only
+The page loads `GET /api/v1/student/results/<uuid>`, a JSON:API document. On a graded page
+Markwise does not request it. `main-world.iife.ts` holds a copy of the response and posts it to the content script only
 when the grades recorder asks, which happens only after the timed check has cleared the page.
+
+Since 1.1 the course-page collector (`src/content/collect/`) requests the same document itself, at
+`/api/v1/student/results/<score-uuid>`: `score-uuid` is on each assignment in the course list
+(`fixtures/api/student-assignments-*.json`) and equals the result document's `data.id`. It runs the
+timed check for that assessment first and parses the body with the same `parseStudentResult`.
 
 | What | Where |
 |------|-------|
@@ -84,3 +89,18 @@ when the last cell is a percentage. No fixture has an ungraded row yet.
   the JSON.
 - What "Hide feedback" removes from the DOM. The recorder keeps earlier comments if a later parse
   finds none.
+
+### Multiple choice on scanned tests
+
+The whole multiple-choice part is one question (e.g. `MC p1`, 34 points) whose only page is the
+bubble sheet (`img.cm-multiple-choice__scan`; `exam-pages` with `is-omr: true`). Per question,
+the graded page has one `fieldset.cm-multiple-choice__row` (`is-correct` / `is-incorrect`) with
+`legend` "Question N", `.question-points__points-received`, and five bubbles whose `input` has
+`is-response` (bubbled) or `is-answer` (answer key); the letter is in `.bubble-label__text`.
+Rows without an `is-answer` bubble are unused. The JSON has the same in `exam-questions`
+(`omr-answer-key`), `evaluations` (`omr-results`) and `multiple-choice-grading` (`grades`).
+`getMultipleChoiceResults()` reads the DOM rows.
+
+Nothing links an MC question to the booklet page it is printed on: those pages belong to no
+question (in the Midterm, pages 2 to 6, labelled "" before Q2). Ask AI guesses the page from the
+question's order and lets the student pick it (`mcPages` in storage).

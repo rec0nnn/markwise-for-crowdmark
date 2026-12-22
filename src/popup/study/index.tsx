@@ -2,42 +2,59 @@
 // Contract: export `StudyTab`, a component with no props, rendered by the tab router in
 // src/popup/App.tsx inside <section class="body">.
 //
-// Read-only: comment search, the questions where marks were lost, regrade-request drafts
-// (mailto: links that only open a draft; nothing is sent) and a link to the mistake notebook.
+// Read-only: pick a course and one of its assessments (or all of them) to see the questions where
+// marks were lost, with the grader's comments, a link to the mistake notebook, and "Ask AI" links that open the graded page with Ask AI ready for that question
+// (src/content/ask-ai/).
 
 import { useMemo, useState } from 'preact/hooks';
 import { openStudyPage } from '../../shared/pages';
+import { setItem } from '../../shared/storage';
 import {
   courseName,
   coursesWithGrades,
   formatPoints,
   formatScore,
   gradedForCourse,
-  lostMarksByAssessment,
+  mistakesIn,
 } from '../../shared/study/mistakes';
-import { searchComments, type Segment } from '../../shared/study/search';
-import { regradeMailto } from '../../shared/study/regrade';
 import { useStudyData } from '../../shared/study/useStudyData';
+import type { GradedAssessment } from '../../shared/types';
 import './study.css';
 
-const MAX_HITS = 50;
-
-export function Highlighted({ segments }: { segments: Segment[] }) {
-  return <>{segments.map((s, i) => (s.match ? <mark key={i}>{s.text}</mark> : s.text))}</>;
+/** "W2 · 18/30 · 2 wrong" for the assessment menu. */
+export function assessmentOptionText(g: GradedAssessment): string {
+  const wrong = mistakesIn(g).length;
+  return `${g.title} · ${formatScore(g.score, g.outOf)} · ${wrong === 0 ? 'all correct' : `${wrong} wrong`}`;
 }
 
+
+/** Opens the graded page with Ask AI ready for this question. */
+export async function askAiAbout(assessmentId: string, url: string, label: string): Promise<void> {
+  await setItem('askAiPending', { assessmentId, label, at: new Date().toISOString() });
+  await chrome.tabs.create({ url });
+}
 
 export function StudyTab() {
   const data = useStudyData();
   const [picked, setPicked] = useState<string | undefined>();
-  const [query, setQuery] = useState('');
+  const [pickedAssessment, setPickedAssessment] = useState('');
 
   const courses = useMemo(() => coursesWithGrades(data?.grades, data?.courses), [data]);
   // Default: the course whose grade came back most recently.
   const course =
     picked && courses.some((c) => c.slug === picked) ? picked : gradedForCourse(data?.grades).at(-1)?.course;
-  const groups = useMemo(() => lostMarksByAssessment(data?.grades, course), [data, course]);
-  const hits = useMemo(() => searchComments(data?.grades, query, course), [data, query, course]);
+  // Newest first in the menu; "" is every assessment of the course.
+  const assessments = useMemo(() => gradedForCourse(data?.grades, course).reverse(), [data, course]);
+  const assessmentId = assessments.some((g) => g.assessmentId === pickedAssessment) ? pickedAssessment : '';
+  const shown = useMemo(
+    () =>
+      [...assessments]
+        .reverse()
+        .filter((g) => !assessmentId || g.assessmentId === assessmentId)
+        .map((assessment) => ({ assessment, mistakes: mistakesIn(assessment) }))
+        .filter((group) => group.mistakes.length > 0),
+    [assessments, assessmentId],
+  );
 
   if (data === undefined) return null;
   if (!course) {
@@ -52,7 +69,8 @@ export function StudyTab() {
   }
 
   const name = courseName(course, data.courses);
-  const searching = query.trim() !== '';
+  const one = assessments.find((g) => g.assessmentId === assessmentId);
+  const noneText = one ? `No lost marks on ${one.title}. Nice work.` : `No lost marks in ${name}. Nice work.`;
 
   return (
     <div class="study-tab">
@@ -71,45 +89,28 @@ export function StudyTab() {
         ) : (
           <p class="study-course-name">{name}</p>
         )}
-        <input
-          type="search"
-          class="study-search"
-          placeholder="Search grader comments"
-          aria-label={`Search grader comments in ${name}`}
-          value={query}
-          onInput={(e) => setQuery((e.currentTarget as HTMLInputElement).value)}
-        />
+        <label class="study-course">
+          <span class="visually-hidden">Assessment</span>
+          <select
+            class="study-assessment"
+            aria-label={`Assessment in ${name}`}
+            value={assessmentId}
+            onChange={(e) => setPickedAssessment((e.currentTarget as HTMLSelectElement).value)}
+          >
+            <option value="">All assessments ({assessments.length})</option>
+            {assessments.map((g) => (
+              <option value={g.assessmentId} key={g.assessmentId}>
+                {assessmentOptionText(g)}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
-      {searching ? (
-        <section class="group">
-          <h2>
-            Comments <span class="count">{hits.length}</span>
-          </h2>
-          {hits.length === 0 ? (
-            <p class="study-none">No comments match "{query.trim()}".</p>
-          ) : (
-            <ul class="study-hits">
-              {hits.slice(0, MAX_HITS).map((h, i) => (
-                <li key={`${h.assessment.assessmentId}-${h.label}-${i}`}>
-                  <a href={h.assessment.url} target="_blank" rel="noreferrer" class="study-hit">
-                    <span class="study-where">
-                      {h.assessment.title} · {h.label} · {formatScore(h.score, h.outOf)}
-                    </span>
-                    <span class="study-comment">
-                      <Highlighted segments={h.segments} />
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-          {hits.length > MAX_HITS && <p class="study-none">Showing the first {MAX_HITS}. Try a longer search.</p>}
-        </section>
-      ) : groups.length === 0 ? (
-        <p class="empty">No lost marks in {name}. Nice work.</p>
+      {shown.length === 0 ? (
+        <p class="empty">{noneText}</p>
       ) : (
-        groups.map(({ assessment, mistakes }) => (
+        shown.map(({ assessment, mistakes }) => (
           <section class="group" key={assessment.assessmentId}>
             <h2>
               <a href={assessment.url} target="_blank" rel="noreferrer">
@@ -126,15 +127,13 @@ export function StudyTab() {
                     <span class="study-lost">{m.score === null ? 'no mark' : `−${formatPoints(m.lost)}`}</span>
                   </div>
                   {m.comments.length > 0 && <p class="study-comment">{m.comments.join(' ')}</p>}
-                  <a
-                    class="study-draft"
-                    target="_blank"
-                    rel="noreferrer"
-                    title="Opens a draft in your mail app. Nothing is sent until you send it."
-                    href={regradeMailto({ courseName: name, assessment, question: m })}
+                  <button
+                    type="button"
+                    class="link study-ask"
+                    onClick={() => void askAiAbout(assessment.assessmentId, assessment.url, m.label)}
                   >
-                    Draft regrade request
-                  </a>
+                    Ask AI to explain
+                  </button>
                 </li>
               ))}
             </ul>

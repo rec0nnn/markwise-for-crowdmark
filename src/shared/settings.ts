@@ -24,7 +24,14 @@ export function normalizeSettings(raw: unknown): Settings {
   const offsets = Array.isArray(s.reminderOffsetsMinutes)
     ? [...new Set(s.reminderOffsetsMinutes.filter((n) => Number.isInteger(n) && n > 0 && n <= 30 * 24 * 60))]
     : DEFAULT_SETTINGS.reminderOffsetsMinutes;
-  const flag = (k: 'remindersEnabled' | 'guardEnabled' | 'gradesEnabled' | 'smartUploadEnabled' | 'archiveEnabled') =>
+  const flag = (k: | 'remindersEnabled'
+      | 'guardEnabled'
+      | 'gradesEnabled'
+      | 'smartUploadEnabled'
+      | 'archiveEnabled'
+      | 'autoCollectEnabled'
+      | 'askAiEnabled'
+      | 'askAiAttach') =>
     typeof s[k] === 'boolean' ? s[k] : DEFAULT_SETTINGS[k];
   return {
     remindersEnabled: flag('remindersEnabled'),
@@ -33,5 +40,9 @@ export function normalizeSettings(raw: unknown): Settings {
     gradesEnabled: flag('gradesEnabled'),
     smartUploadEnabled: flag('smartUploadEnabled'),
     archiveEnabled: flag('archiveEnabled'),
+    autoCollectEnabled: flag('autoCollectEnabled'),
+    askAiEnabled: flag('askAiEnabled'),
+    askAiAttach: flag('askAiAttach'),
+    aiProvider: s.aiProvider === 'chatgpt' || s.aiProvider === 'claude' ? s.aiProvider : DEFAULT_SETTINGS.aiProvider,
   };
 }

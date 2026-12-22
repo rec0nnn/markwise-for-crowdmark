@@ -53,28 +53,64 @@ async function mount(vnode: VNode<any>): Promise<HTMLElement> {
 }
 
 describe('popup Study tab', () => {
-  it('lists lost-mark questions grouped by assessment, each with a regrade draft link', async () => {
+  it('lists lost-mark questions grouped by assessment', async () => {
     const root = await mount(h(StudyTab, {}));
     expect(root.querySelector('.study-course-name')?.textContent).toBe(MOCK_COURSE_NAME);
     const headings = [...root.querySelectorAll('.group h2 a')].map((a) => a.textContent);
     expect(headings).toEqual(['W1', 'W2', 'Midterm']);
-    const drafts = [...root.querySelectorAll<HTMLAnchorElement>('a.study-draft')];
-    expect(drafts).toHaveLength(7);
-    expect(drafts.every((a) => a.href.startsWith('mailto:?subject='))).toBe(true);
+    expect(root.querySelectorAll('.study-mistake')).toHaveLength(7);
+    expect(root.querySelector('a[href^="mailto:"]')).toBeNull(); // no regrade drafts
     expect(root.textContent).toContain('no mark');
     expect(chrome.storage.local.set).not.toHaveBeenCalled();
   });
 
-  it('searches comments with highlighted matches', async () => {
+  it('"Ask AI to explain" opens the graded page with Ask AI ready for that question', async () => {
     const root = await mount(h(StudyTab, {}));
-    const input = root.querySelector<HTMLInputElement>('input.study-search')!;
-    await act(async () => {
-      input.value = 'QUANTIFIER';
-      input.dispatchEvent(new Event('input', { bubbles: true }));
+    const first = root.querySelector<HTMLButtonElement>('.study-ask')!;
+    const label = first.closest('.study-mistake')!.querySelector('.study-label')!.textContent;
+    const link = first.closest('.group')!.querySelector<HTMLAnchorElement>('h2 a')!;
+    await act(async () => first.click());
+    expect(chrome.storage.local.set).toHaveBeenCalledWith({
+      askAiPending: expect.objectContaining({ assessmentId: expect.any(String), label }),
     });
-    const marks = [...root.querySelectorAll('mark')].map((m) => m.textContent);
-    expect(marks).toEqual(['quantifier']);
-    expect(root.querySelector('.study-where')?.textContent).toBe('W2 · Q2 · 4/10');
+    expect(tabsCreate).toHaveBeenCalledWith({ url: link.href });
+  });
+
+  it('an assessment menu (newest first) shows only that assessment\'s wrong questions', async () => {
+    const root = await mount(h(StudyTab, {}));
+    const select = root.querySelector<HTMLSelectElement>('select.study-assessment')!;
+    expect([...select.options].map((o) => o.text)).toEqual([
+      'All assessments (3)',
+      'Midterm · 41/50 · 3 wrong',
+      'W2 · 18/30 · 3 wrong',
+      'W1 · 27/30 · 1 wrong',
+    ]);
+    expect(root.querySelector('input[type="search"]')).toBeNull(); // comment search removed
+    const pick = async (text: string) => {
+      await act(async () => {
+        select.value = [...select.options].find((o) => o.text.startsWith(text))!.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    };
+    await pick('W2');
+    expect([...root.querySelectorAll('.group h2 a')].map((a) => a.textContent)).toEqual(['W2']);
+    expect([...root.querySelectorAll('.study-label')].map((l) => l.textContent)).toEqual(['Q1', 'Q2', 'Q3']);
+    await pick('All');
+    expect(root.querySelectorAll('.group')).toHaveLength(3);
+  });
+
+  it('an assessment with full marks says so', async () => {
+    const perfect = { ...MOCK_W1, assessmentId: 'perfect', title: 'W9', score: 10, outOf: 10, returnedAt: '2026-11-01T00:00:00.000Z',
+      questions: [{ label: 'Q1', score: 10, outOf: 10, comments: [], pageRefs: [1] }] };
+    store = { ...store, grades: { ...MOCK_GRADES, perfect } };
+    const root = await mount(h(StudyTab, {}));
+    const select = root.querySelector<HTMLSelectElement>('select.study-assessment')!;
+    expect(select.options[1]!.text).toBe('W9 · 10/10 · all correct');
+    await act(async () => {
+      select.value = 'perfect';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(root.textContent).toContain('No lost marks on W9. Nice work.');
   });
 
   it('opens the notebook for the shown course', async () => {
@@ -93,7 +129,7 @@ describe('popup Study tab', () => {
       setStore({ grades: { [MOCK_W1.assessmentId]: MOCK_W1 } });
       await new Promise((r) => setTimeout(r, 0));
     });
-    expect(root.querySelectorAll('a.study-draft')).toHaveLength(1);
+    expect(root.querySelectorAll('.study-mistake')).toHaveLength(1);
   });
 });
 

@@ -10,6 +10,7 @@ import {
   MOCK_COURSE_CONFIG_WITH_OVERRIDE,
   MOCK_COURSE_NAME,
   MOCK_GRADES,
+  MOCK_W1,
   MOCK_W2,
 } from './mocks/grades';
 
@@ -152,17 +153,67 @@ describe('Grades tab', () => {
     expect(store.courseConfigs).toBeUndefined();
   });
 
+  it('sorts several assessments at once: a series chip, a category, Move', async () => {
+    installChrome({ ...base, courseConfigs: { [MOCK_COURSE]: MOCK_COURSE_CONFIG } });
+    await mount();
+    await click(button('Sort several'));
+    const chip = button(/^W…/);
+    expect(chip.textContent).toContain('2'); // W1 and W2
+    await click(chip);
+    expect(root.querySelectorAll('.gt-sort-list input:checked')).toHaveLength(2);
+    expect(button('Move').disabled).toBe(false);
+    const target = root.querySelector<HTMLSelectElement>('select[aria-label^="Category to move"]')!;
+    await act(() => {
+      target.value = 'Midterm';
+      target.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await click(button('Move'));
+    await flush();
+    const cfg = (store.courseConfigs as Record<string, typeof MOCK_COURSE_CONFIG>)[MOCK_COURSE]!;
+    expect(cfg.assessmentCategory[MOCK_W1.assessmentId]).toBe('Midterm');
+    expect(cfg.assessmentCategory[MOCK_W2.assessmentId]).toBe('Midterm');
+    expect(text()).toContain('Moved 2 to Midterm.');
+    expect(root.querySelectorAll('.gt-sort-list input:checked')).toHaveLength(0);
+
+    // Shift-click ticks a range; Auto hands them back to automatic sorting.
+    const boxes = () => [...root.querySelectorAll<HTMLInputElement>('.gt-sort-list input')];
+    await click(boxes()[0]!);
+    await act(() => {
+      boxes()[2]!.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
+    });
+    expect(boxes().filter((b) => b.checked)).toHaveLength(3);
+    await act(() => {
+      target.value = [...target.options].find((o) => o.text.startsWith('Auto'))!.value;
+      target.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await click(button('Move'));
+    await flush();
+    const after = (store.courseConfigs as Record<string, typeof MOCK_COURSE_CONFIG>)[MOCK_COURSE]!;
+    expect(after.assessmentCategory[MOCK_W1.assessmentId]).toBeUndefined();
+    await click(button('Done'));
+    expect(root.querySelector('.gt-sort')).toBeNull();
+  });
+
   it('assigning a category and editing a mark write the config', async () => {
     installChrome({ ...base, courseConfigs: { [MOCK_COURSE]: MOCK_COURSE_CONFIG } });
     await mount();
-    const select = root.querySelector<HTMLSelectElement>(`select[aria-label="Category for W2"]`)!;
-    await act(() => {
-      select.value = '';
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    await flush();
+    const select = () => root.querySelector<HTMLSelectElement>(`select[aria-label="Category for W2"]`)!;
+    const pick = async (label: string) => {
+      const s = select();
+      await act(() => {
+        s.value = [...s.options].find((o) => o.text === label)!.value;
+        s.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      await flush();
+    };
     const cfg = () => (store.courseConfigs as Record<string, typeof MOCK_COURSE_CONFIG>)[MOCK_COURSE]!;
+    await pick('Not counted');
+    expect(cfg().assessmentCategory[MOCK_W2.assessmentId]).toBe('');
+    expect(select().selectedOptions[0]!.text).toBe('Not counted');
+    // Back to automatic: the choice is removed and the title puts W2 in Assignments again.
+    await pick('Auto: Assignments');
     expect(cfg().assessmentCategory[MOCK_W2.assessmentId]).toBeUndefined();
+    expect(select().selectedOptions[0]!.text).toBe('Auto: Assignments');
 
     await click(root.querySelector('button[aria-label="Edit mark for W2"]')!);
     await type(root.querySelector('input[aria-label="Score"]')!, '25');

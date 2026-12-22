@@ -9,11 +9,13 @@ import {
   type CourseSummary,
   type EffectiveGrade,
 } from '../../shared/grades/calc';
-import { assignCategory, emptyConfig, setCategories, setOverride, totalWeight } from '../../shared/grades/config';
+import { SortPanel } from './SortPanel';
+import { assignCategories, assignCategory, emptyConfig, setCategories, setOverride, totalWeight } from '../../shared/grades/config';
 import { WeightsEditor } from './WeightsEditor';
 import { FinalCalculator } from './FinalCalculator';
+import { openSyllabusPage } from '../../shared/pages';
 
-type Mode = 'view' | 'weights' | 'delete';
+type Mode = 'view' | 'weights' | 'delete' | 'sort';
 
 export function courseNote(s: CourseSummary): string | null {
   if (s.all.length === 0) return 'No graded work recorded yet.';
@@ -24,8 +26,8 @@ export function courseNote(s: CourseSummary): string | null {
     notes.push(
       `Based on ${formatPoints(s.gradedWeightPercent)}% of your grade. No grades yet in ${s.missingCategories.join(', ')}.`,
     );
-  const unassigned = s.unassigned.filter((e) => !e.excluded).length;
-  if (unassigned > 0) notes.push(`${unassigned} not in a category, so not counted.`);
+  const unsure = s.unassigned.filter((e) => !e.excluded && !e.categoryNotCounted).length;
+  if (unsure > 0) notes.push(`${unsure} couldn't be sorted into a category, so ${unsure === 1 ? "it isn't" : "they aren't"} counted. Pick one for ${unsure === 1 ? 'it' : 'them'} below.`);
   const total = totalWeight(s.categories);
   if (Math.abs(total - 100) > 1e-9) notes.push(`Weights add up to ${formatPoints(total)}%.`);
   return notes.length > 0 ? notes.join(' ') : null;
@@ -85,6 +87,16 @@ function OverrideEditor(props: { e: EffectiveGrade; onSave: (score: number | nul
   );
 }
 
+const AUTO = '\u0000auto';
+const NOT_COUNTED = '\u0000none';
+
+/** The select's value: the student's choice, or Auto when Markwise sorted (or couldn't sort) it. */
+function chosen(e: EffectiveGrade): string {
+  if (e.categoryNotCounted) return NOT_COUNTED;
+  if (e.categoryGuessed || e.category === null) return AUTO;
+  return e.category;
+}
+
 function AssessmentRow(props: {
   e: EffectiveGrade;
   categories: string[];
@@ -102,17 +114,26 @@ function AssessmentRow(props: {
         </a>
         {props.categories.length > 0 && (
           <select
-            class="gt-cat"
+            class={`gt-cat${e.categoryGuessed ? ' gt-cat-auto' : ''}`}
             aria-label={`Category for ${e.title}`}
-            value={e.category ?? ''}
-            onChange={(ev) => props.onAssign(ev.currentTarget.value === '' ? null : ev.currentTarget.value)}
+            title={
+              e.categoryGuessed
+                ? 'Sorted automatically from the title. Pick a category to change it.'
+                : 'Your choice. Pick "Auto" to let Markwise sort it.'
+            }
+            value={chosen(e)}
+            onChange={(ev) => {
+              const v = ev.currentTarget.value;
+              props.onAssign(v === AUTO ? null : v === NOT_COUNTED ? '' : v);
+            }}
           >
-            <option value="">No category</option>
+            <option value={AUTO}>{e.suggestedCategory ? `Auto: ${e.suggestedCategory}` : 'Auto: not sure'}</option>
             {props.categories.map((c) => (
               <option value={c} key={c}>
                 {c}
               </option>
             ))}
+            <option value={NOT_COUNTED}>Not counted</option>
           </select>
         )}
         <button
@@ -179,10 +200,20 @@ export function CourseCard(props: {
         <WeightsEditor
           initial={config.categories}
           onCancel={() => setMode('view')}
+          onImport={() => openSyllabusPage({ course: props.course })}
           onSave={(cats, renames) => {
             props.onSave(setCategories(config, cats, renames));
             setMode('view');
           }}
+        />
+      )}
+
+      {open && mode === 'sort' && (
+        <SortPanel
+          items={summary.all}
+          categories={categoryNames}
+          onMove={(ids, target) => props.onSave(assignCategories(config, ids, target))}
+          onDone={() => setMode('view')}
         />
       )}
 
@@ -255,6 +286,11 @@ export function CourseCard(props: {
             <button type="button" class="gt-btn" onClick={() => setMode('weights')}>
               {summary.categories.length > 0 ? 'Edit weights' : 'Add weights'}
             </button>
+            {categoryNames.length > 0 && summary.all.length > 1 && (
+              <button type="button" class="gt-btn" onClick={() => setMode('sort')}>
+                Sort several
+              </button>
+            )}
             {(props.config || props.grades.length === 0) && (
               <button type="button" class="gt-btn" onClick={() => setMode('delete')}>
                 Delete course

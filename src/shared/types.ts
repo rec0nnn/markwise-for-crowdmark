@@ -40,7 +40,23 @@ export interface Settings {
   smartUploadEnabled: boolean;
   /** v1: Archive (download your graded work) on course pages. */
   archiveEnabled: boolean;
+  /**
+   * v1.1: on a course page, fetch each graded result and submission log the student doesn't have
+   * yet, one at a time (src/content/collect/). Grades also need gradesEnabled.
+   */
+  autoCollectEnabled: boolean;
+  /** v1.1: "Ask AI" on graded, untimed assessment pages (src/content/ask-ai/). */
+  askAiEnabled: boolean;
+  /** v1.1: which chatbot "Ask AI" opens. */
+  aiProvider: AiProvider;
+  /**
+   * v1.1: "Ask AI" types the prompt, attaches the marked pages and sends it in the chatbot tab
+   * (src/background/attach.ts). Needs the optional scripting + claude.ai/chatgpt.com permissions.
+   */
+  askAiAttach: boolean;
 }
+
+export type AiProvider = 'claude' | 'chatgpt';
 
 export const DEFAULT_SETTINGS: Settings = {
   remindersEnabled: true,
@@ -49,6 +65,10 @@ export const DEFAULT_SETTINGS: Settings = {
   gradesEnabled: true,
   smartUploadEnabled: true,
   archiveEnabled: true,
+  autoCollectEnabled: true,
+  askAiEnabled: true,
+  aiProvider: 'claude',
+  askAiAttach: false,
 };
 
 export interface ReceiptFile {

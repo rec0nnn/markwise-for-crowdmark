@@ -102,6 +102,6 @@ describe('suggestCategory', () => {
     expect(suggestCategory('Final Exam', cats)).toBe('Final');
   });
   it('returns null when unsure', () => {
-    expect(suggestCategory('W3', cats)).toBeNull();
+    expect(suggestCategory('Quiz 3', cats)).toBeNull();
   });
 });

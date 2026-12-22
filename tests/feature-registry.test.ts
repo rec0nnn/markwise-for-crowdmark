@@ -46,11 +46,11 @@ describe('wantedFeatures', () => {
     wantedFeatures(FEATURES, page, settings).map((f) => f.id);
 
   it('registers grades, smart-upload and archive', () => {
-    expect(FEATURES.map((f) => f.id)).toEqual(['grades', 'smart-upload', 'archive', 'archive']);
+    expect(FEATURES.map((f) => f.id)).toEqual(['grades', 'smart-upload', 'archive', 'archive', 'ask-ai']);
   });
 
   it('runs assessment features only on untimed assessment pages', () => {
-    expect(ids(assessment)).toEqual(['grades', 'smart-upload', 'archive']);
+    expect(ids(assessment)).toEqual(['grades', 'smart-upload', 'archive', 'ask-ai']);
     expect(ids(null)).toEqual([]);
     // Even if a timed context were built by mistake, nothing runs.
     expect(ids({ kind: 'assessment', slug: 'x', info: { ...timed, slug: 'x' } })).toEqual([]);
@@ -58,7 +58,7 @@ describe('wantedFeatures', () => {
 
   it('Smart Upload needs the same conditions as the Guard', () => {
     const proctored = { ...assessment, info: { ...untimed, type: 'ExamMaster::Proctored' } } as PageContext;
-    expect(ids(proctored)).toEqual(['grades', 'archive']);
+    expect(ids(proctored)).toEqual(['grades', 'archive', 'ask-ai']);
   });
 
   it('runs Archive on course pages', () => {
@@ -66,9 +66,15 @@ describe('wantedFeatures', () => {
   });
 
   it('respects the settings switches', () => {
-    expect(ids(assessment, { ...DEFAULT_SETTINGS, gradesEnabled: false, smartUploadEnabled: false })).toEqual(['archive']);
+    expect(ids(assessment, { ...DEFAULT_SETTINGS, gradesEnabled: false, smartUploadEnabled: false })).toEqual(['archive', 'ask-ai']);
     expect(
-      ids(assessment, { ...DEFAULT_SETTINGS, gradesEnabled: false, smartUploadEnabled: false, archiveEnabled: false }),
+      ids(assessment, {
+        ...DEFAULT_SETTINGS,
+        gradesEnabled: false,
+        smartUploadEnabled: false,
+        archiveEnabled: false,
+        askAiEnabled: false,
+      }),
     ).toEqual([]);
   });
 });
