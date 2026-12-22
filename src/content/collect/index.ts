@@ -70,7 +70,12 @@ export function receiptNeedsFetch(item: CollectItem, stored: Receipt | undefined
   return Number.isFinite(now) && (!Number.isFinite(was) || now - was > RESUBMIT_TOLERANCE_MS);
 }
 
-export function planCollection(items: CollectItem[], state: StoredState): CollectPlan {
+/**
+ * What to fetch. `skip` are assessments already found timed (or unknown) while this page is open:
+ * they're left out, so returning to the course doesn't check them again.
+ */
+export function planCollection(items: CollectItem[], state: StoredState, skip: ReadonlySet<string> = new Set()): CollectPlan {
+  items = items.filter((i) => !skip.has(i.slug));
   return {
     grades: state.collectGrades ? items.filter((i) => gradeNeedsFetch(i, state.grades[i.slug])) : [],
     receipts: items.filter((i) => receiptNeedsFetch(i, state.receipts[i.assignmentId])),

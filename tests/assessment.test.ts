@@ -42,6 +42,14 @@ describe('assessment page metadata', () => {
     expect(guardEligible(parseAssessmentInfo(withMaster({ 'is-timed-enabled': true }), 'w3-13afe'))).toBe(false);
   });
 
+  it('timing switched off is untimed, even with a leftover limit (real W1)', () => {
+    expect(parseAssessmentInfo(withMaster({ 'is-timed-enabled': false, 'timed-hours': 1 }), 'w3-13afe')!.timed).toBe(false);
+    expect(parseAssessmentInfo(withMaster({ 'is-timed-enabled': false, 'timed-minutes': 45 }), 'w3-13afe')!.timed).toBe(false);
+    // Not set at all: a limit still counts as timed.
+    expect(parseAssessmentInfo(withMaster({ 'is-timed-enabled': null, 'timed-hours': 1 }), 'w3-13afe')!.timed).toBe(true);
+    expect(parseAssessmentInfo(withMaster({ 'is-timed-enabled': null, 'timed-hours': 'junk' }), 'w3-13afe')!.timed).toBe(true);
+  });
+
   it('stays off when it cannot tell (fields missing, other types, junk)', () => {
     expect(parseAssessmentInfo(withMaster({ 'is-timed-enabled': undefined }), 'w3-13afe')!.timed).toBe(false);
     const b = structuredClone(w3) as unknown as Body;

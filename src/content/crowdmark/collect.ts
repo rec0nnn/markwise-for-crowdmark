@@ -10,6 +10,7 @@
 
 import { reportParseFailure } from './index';
 import { CROWDMARK_ORIGIN } from './api';
+import { isTimed } from './assessment';
 
 export interface CollectItem {
   /** Exam-master slug (AssessmentId). */
@@ -96,9 +97,7 @@ export function parseCourseTimed(body: unknown): Map<string, boolean> {
     const slug = str(inc.id);
     const a = inc.attributes;
     if (!slug || !('is-timed-enabled' in a) || !('timed-hours' in a) || !('timed-minutes' in a)) continue;
-    const hours = Number(a['timed-hours'] ?? 0);
-    const minutes = Number(a['timed-minutes'] ?? 0);
-    out.set(slug, a['is-timed-enabled'] === true || hours > 0 || minutes > 0 || Number.isNaN(hours + minutes));
+    out.set(slug, isTimed(a));
   }
   return out;
 }

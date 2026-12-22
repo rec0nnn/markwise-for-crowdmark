@@ -19,6 +19,7 @@ import {
 } from './crowdmark/api';
 import { onParseFailure } from './crowdmark/index';
 import { parseSubmissionLog } from './crowdmark/submission-log';
+import { whenUploadBoxAppears } from './crowdmark/upload-page';
 import { showBanner } from './ui/banner';
 import { assessmentInfoSlug, guardEligible, parseAssessmentInfo, type AssessmentInfo } from './crowdmark/assessment';
 import type { GuardHandle } from './guard/guard';
@@ -142,7 +143,7 @@ async function markSynced(): Promise<void> {
 // untimed, student-upload one. Until that metadata has been seen, nothing happens.
 
 const assessmentInfo = new Map<string, AssessmentInfo>();
-let guard: { slug: string; handle: Promise<GuardHandle | null> } | null = null;
+let guard: { slug: string; handle: Promise<GuardHandle | null>; cancel(): void } | null = null;
 
 function currentAssessmentSlug(): string | null {
   const m = /^\/student\/assessments\/([^/]+)\/?$/.exec(location.pathname);
@@ -161,6 +162,7 @@ async function loadGuard(): Promise<GuardHandle | null> {
 
 function stopGuard(): void {
   if (!guard) return;
+  guard.cancel();
   void guard.handle.then((h) => h?.stop());
   guard = null;
 }
@@ -175,7 +177,10 @@ async function updateGuard(): Promise<void> {
   }
   if (guard?.slug === slug) return;
   stopGuard();
-  guard = { slug: slug!, handle: loadGuard() };
+  // Load the Guard (pdf.js) only once the page shows an upload box: graded and closed assessments
+  // never get one.
+  const box = whenUploadBoxAppears();
+  guard = { slug: slug!, handle: box.ready.then((found) => (found ? loadGuard() : null)), cancel: box.cancel };
 }
 
 // ---- v1.1 course-page collection (src/content/collect/) ----
@@ -215,6 +220,8 @@ function waitForCoursePage(course: string): Promise<boolean> {
 
 /** The last assignment list seen per course, so returning to a course can collect again. */
 const lastCourseList = new Map<string, unknown>();
+/** Assessments a collection run left out as timed (or unknown), for as long as this page is open. */
+const skippedTimed = new Set<string>();
 
 async function startCollection(body: unknown, course: string): Promise<void> {
   lastCourseList.set(course, body);
@@ -228,7 +235,7 @@ async function startCollection(body: unknown, course: string): Promise<void> {
     grades: (await getItem('grades')) ?? {},
     receipts: (await getItem('receipts')) ?? {},
     collectGrades: settings.gradesEnabled,
-  });
+  }, skippedTimed);
   if (!plan.grades.length && !plan.receipts.length) return;
   stopCollecting();
   const ctrl = new AbortController();
@@ -248,6 +255,7 @@ async function startCollection(body: unknown, course: string): Promise<void> {
       ctrl.signal,
       { course },
     );
+    for (const slug of result.skippedTimed) skippedTimed.add(slug);
     console.info(
       `[Markwise] collected ${result.grades} grade(s) and ${result.receipts} receipt(s) in ${result.requests} request(s)` +
         (result.skippedTimed.length ? `; skipped (timed or unknown): ${result.skippedTimed.join(', ')}` : '') +

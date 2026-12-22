@@ -116,3 +116,28 @@ export function submitControlFrom(target: EventTarget | null): HTMLElement | nul
   const text = el instanceof HTMLInputElement ? el.value : textOf(el);
   return SUBMIT_TEXT.test(text.trim()) ? el : null;
 }
+
+/** Crowdmark's own file inputs (Markwise's panels keep theirs inside shadow roots). */
+const hasUploadBox = (root: ParentNode) => !!root.querySelector('input[type="file"]');
+
+/**
+ * Resolves true once the page has an upload box, false if cancelled first. Smart Upload and the
+ * Submission Guard wait for it, so a graded or closed assessment (no upload box) loads neither.
+ */
+export function whenUploadBoxAppears(root: ParentNode & Node = document): { ready: Promise<boolean>; cancel(): void } {
+  let cancel = () => {};
+  const ready = new Promise<boolean>((resolve) => {
+    if (hasUploadBox(root)) return resolve(true);
+    const observer = new MutationObserver(() => {
+      if (!hasUploadBox(root)) return;
+      observer.disconnect();
+      resolve(true);
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    cancel = () => {
+      observer.disconnect();
+      resolve(false);
+    };
+  });
+  return { ready, cancel: () => cancel() };
+}
