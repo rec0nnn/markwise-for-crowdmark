@@ -8,8 +8,13 @@ import { ICONS } from '../../shared/ui/icons';
 const HOST_ID = 'markwise-archive-host';
 
 const CSS = `${SHADOW_CSS}
-  .p { position: fixed; z-index: var(--z-panel); left: var(--space-4); bottom: var(--space-4);
-       width: min(300px, calc(100vw - var(--space-5))); padding: var(--space-3) var(--space-4);
+  .wrap { position: fixed; z-index: var(--z-panel); left: var(--space-4); bottom: var(--space-4); background: transparent; }
+  /* Folded: an outlined button like Ask AI's, on a solid fill since it floats over the page. */
+  .launcher { background: var(--bg); box-shadow: var(--shadow-panel); }
+  .launcher:hover { background: linear-gradient(var(--hover), var(--hover)) var(--bg); }
+  .launcher:active { background: linear-gradient(var(--press), var(--press)) var(--bg); }
+  .launcher[hidden], .p[hidden] { display: none; }
+  .p { width: min(300px, calc(100vw - var(--space-5))); padding: var(--space-3) var(--space-4); background: var(--bg);
        border: var(--rule-bar) solid var(--text); border-radius: var(--radius-panel);
        box-shadow: var(--shadow-panel); }
   .h { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-1); }
@@ -26,7 +31,7 @@ const CSS = `${SHADOW_CSS}
   .mw-btn[hidden] { display: none; }
   .foot { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin: var(--space-3) 0 0; }
   .note { margin: 0; color: var(--text-2); font-size: var(--text-sm); }
-  @media print { .p { display: none; } }
+  @media print { .wrap { display: none; } }
 `;
 
 export interface ArchivePanel {
@@ -44,6 +49,8 @@ export interface PanelOptions {
   title: string;
   onAction(): void;
   onCancel?(): void;
+  /** Start folded into the small Archive button (default). The background job tab starts open. */
+  collapsed?: boolean;
 }
 
 export function createArchivePanel(opts: PanelOptions): ArchivePanel {
@@ -54,8 +61,19 @@ export function createArchivePanel(opts: PanelOptions): ArchivePanel {
   const style = document.createElement('style');
   style.textContent = CSS;
 
+  const wrap = document.createElement('div');
+  wrap.className = 'mw-root wrap';
+  const launcher = document.createElement('button');
+  launcher.className = 'mw-btn mw-btn--secondary launcher';
+  launcher.type = 'button';
+  launcher.textContent = 'Archive';
+  launcher.setAttribute('aria-label', 'Open Markwise Archive');
+  launcher.setAttribute('aria-expanded', 'false');
+  launcher.setAttribute('aria-controls', 'mw-archive-panel');
+
   const box = document.createElement('div');
-  box.className = 'mw-root p';
+  box.className = 'p';
+  box.id = 'mw-archive-panel';
   box.setAttribute('role', 'region');
   box.setAttribute('aria-label', 'Markwise Archive');
 
@@ -109,7 +127,8 @@ export function createArchivePanel(opts: PanelOptions): ArchivePanel {
   foot.append(label, note);
 
   box.append(head, msg, bar, row, foot);
-  root.append(style, box);
+  wrap.append(launcher, box);
+  root.append(style, wrap);
   document.documentElement.append(host);
 
   let busyNow = false;
@@ -117,10 +136,24 @@ export function createArchivePanel(opts: PanelOptions): ArchivePanel {
     if (!busyNow) opts.onAction();
   };
   const onCancel = () => opts.onCancel?.();
-  const onClose = () => {
-    if (busyNow) opts.onCancel?.();
-    host.remove();
+  // Folding keeps any download running; Cancel is what stops it.
+  const setOpen = (open: boolean, focus: boolean) => {
+    box.hidden = !open;
+    launcher.hidden = open;
+    launcher.setAttribute('aria-expanded', String(open));
+    if (focus) (open ? (action.hidden ? close : action) : launcher).focus();
   };
+  const onOpen = () => setOpen(true, true);
+  const onClose = () => setOpen(false, true);
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && !box.hidden) {
+      e.stopPropagation();
+      setOpen(false, true);
+    }
+  };
+  setOpen(opts.collapsed === false, false);
+  launcher.addEventListener('click', onOpen);
+  box.addEventListener('keydown', onKey);
   action.addEventListener('click', onAction);
   cancel.addEventListener('click', onCancel);
   close.addEventListener('click', onClose);
@@ -166,6 +199,8 @@ export function createArchivePanel(opts: PanelOptions): ArchivePanel {
       action.removeEventListener('click', onAction);
       cancel.removeEventListener('click', onCancel);
       close.removeEventListener('click', onClose);
+      launcher.removeEventListener('click', onOpen);
+      box.removeEventListener('keydown', onKey);
       host.remove();
     },
   };
