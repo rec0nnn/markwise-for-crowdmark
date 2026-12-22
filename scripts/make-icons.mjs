@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // Generates the toolbar/store icons (16/32/48/128 PNG) with no dependencies.
-// Design: rounded teal square with a white check mark. Original artwork; not Crowdmark's logo.
+// Design: an ink square with a paper-white check mark, in the Markwise tokens (ink oklch 18% 0.014 262,
+// paper oklch 99.5% 0.004 250). Neutral on purpose: colour in Markwise means status. Not Crowdmark's logo.
 //   node scripts/make-icons.mjs
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
 const OUT = 'public/icons';
-const BG = [21, 101, 112]; // teal
-const FG = [255, 255, 255];
+const BG = [14, 18, 24]; // ink
+const FG = [251, 254, 255]; // paper
 
 function crc32(buf) {
   let c, crc = 0xffffffff;

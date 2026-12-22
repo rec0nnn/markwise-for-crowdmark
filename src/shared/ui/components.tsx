@@ -2,7 +2,7 @@
 // Extension pages import both CSS files once in their main.tsx.
 
 import type { ButtonHTMLAttributes, ComponentChildren } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useId, useRef } from 'preact/hooks';
 import { ICONS, type IconName } from './icons';
 
 export type Tone = 'danger' | 'warning' | 'success' | 'neutral';
@@ -59,12 +59,14 @@ type RowProps = {
   href?: string;
   /** Makes the whole row a button. */
   onClick?: () => void;
-  /** Full text for hover and focus, e.g. the exact date and time. */
+  /** Shown on hover (after a pause) and at once on keyboard focus, e.g. the exact due time. */
   hint?: string;
   muted?: boolean;
 };
 
 export function Row({ title, sub, end, href, onClick, hint, muted }: RowProps) {
+  const hintId = useId();
+  const described = hint ? hintId : undefined;
   const inner = (
     <>
       <span class="mw-row__main">
@@ -77,17 +79,20 @@ export function Row({ title, sub, end, href, onClick, hint, muted }: RowProps) {
   return (
     <li class={`mw-row${muted ? ' mw-row--muted' : ''}`}>
       {href ? (
-        <a class="mw-row__link" href={href} target="_blank" rel="noreferrer" title={hint}>
+        <a class="mw-row__link" href={href} target="_blank" rel="noreferrer" aria-describedby={described}>
           {inner}
         </a>
       ) : onClick ? (
-        <button type="button" class="mw-row__link" onClick={onClick} title={hint}>
+        <button type="button" class="mw-row__link" onClick={onClick} aria-describedby={described}>
           {inner}
         </button>
       ) : (
-        <div class="mw-row__link" title={hint}>
-          {inner}
-        </div>
+        <div class="mw-row__link">{inner}</div>
+      )}
+      {hint && (
+        <span class="mw-row__hint" role="tooltip" id={hintId}>
+          {hint}
+        </span>
       )}
     </li>
   );

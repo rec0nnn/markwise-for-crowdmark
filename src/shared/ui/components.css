@@ -238,6 +238,33 @@ button.mw-row__link:focus-visible {
   gap: var(--space-1);
   text-align: right;
 }
+/* The exact time: hover waits, keyboard focus does not. Sits above the row, over the one before. */
+.mw-row {
+  position: relative;
+}
+.mw-row__hint {
+  position: absolute;
+  z-index: 1;
+  right: var(--space-4);
+  bottom: calc(100% - var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--text);
+  color: var(--on-primary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+}
+.mw-row:hover .mw-row__hint {
+  visibility: visible;
+  transition: visibility 0s 800ms;
+}
+.mw-row:has(:focus-visible) .mw-row__hint {
+  visibility: visible;
+  transition: none;
+}
 .mw-row--muted .mw-row__title {
   color: var(--text-2);
   font-weight: var(--weight);
