@@ -113,8 +113,8 @@ never throw on the page, call `reportParseFailure`, return null or an empty list
 ### Popup tabs
 
 `src/popup/App.tsx` renders `<GradesTab />` from `src/popup/grades/index.tsx` and `<StudyTab />`
-from `src/popup/study/index.tsx`, each with no props, inside `<section class="body">` (max
-height 460px, popup width 380px). Read storage inside the tab yourself, using `onItemChanged`
+from `src/popup/study/index.tsx`, each with no props, inside `<section class="body">` (in
+the side panel: at least 320px wide, the tab body fills the height and scrolls). Read storage inside the tab yourself, using `onItemChanged`
 for live updates. Popup CSS variables (`--fg`, `--muted`, `--border`, ...) live in
 `popup.css`. Put your own styles in a CSS file inside your folder and import it from your tab.
 

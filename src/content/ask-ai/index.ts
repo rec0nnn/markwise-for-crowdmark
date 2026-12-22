@@ -8,7 +8,7 @@
 
 import { loadLazyBundle, type ContentFeature, type FeatureHandle, type PageContext } from '../features/registry';
 import { readGradedPage, waitFor, type GradedPage } from '../archive/collect';
-import { getMultipleChoiceResults, type GradedPageImage, type MultipleChoiceResult } from '../crowdmark/graded';
+import { getGradedPageImages, getMultipleChoiceResults, gradedPageElement, type GradedPageImage, type MultipleChoiceResult } from '../crowdmark/graded';
 import { getItem, getSettings, setItem } from '../../shared/storage';
 import type { AiProvider, GradedAssessment, QuestionResult } from '../../shared/types';
 import {
@@ -209,9 +209,24 @@ export function startAskAi(page: PageContext): FeatureHandle {
     ];
     if (!options.length) return;
     const candidates = mcCandidatePages(first.assessment.questions, first.images, sheets);
-    let mcPages: Record<string, number> = (await getItem('mcPages'))?.[slug] ?? {};
-    const mcPageFor = (r: MultipleChoiceResult) =>
-      mcPages[String(r.number)] ?? guessMcPage(r.number, mcAll.length, candidates.likely);
+    const legacyMc: Record<string, number> = (await getItem('mcPages'))?.[slug] ?? {};
+    let chosen: Record<string, number[]> = (await getItem('askAiPages'))?.[slug] ?? {};
+    // Counted again whenever the panel is shown: Crowdmark can render later pages (e.g. the bubble
+    // sheet) after the panel was built.
+    const livePageCount = () => Math.max(first.images.length, getGradedPageImages(document).length);
+    let pageCount = livePageCount();
+    const inRange = (ps: number[]) => [...new Set(ps)].filter((p) => Number.isInteger(p) && p >= 1 && p <= pageCount).sort((x, y) => x - y);
+    /** The student's pages for a question, else Markwise's guess. */
+    const pagesOf = (label: string): number[] => {
+      if (chosen[label]) return inRange(chosen[label]);
+      const mc = mcByLabel.get(label);
+      if (mc) {
+        const p = legacyMc[String(mc.number)] ?? guessMcPage(mc.number, mcAll.length, candidates.likely);
+        return p ? inRange([p]) : [];
+      }
+      const q = first.assessment.questions.find((x) => x.label === label);
+      return q ? pagesFor(q, pageCount) : [];
+    };
     const settings = await getSettings();
     const provider = settings.aiProvider;
     const providerName = AI_PROVIDERS[provider].name;
@@ -241,10 +256,9 @@ export function startAskAi(page: PageContext): FeatureHandle {
       // Read the page again: image links are signed and expire.
       const now = read();
       const graded = now.ok && now.value ? preferStored(now.value, stored) : first;
-      const mcPage = mc ? mcPageFor(mc) : undefined;
-      const refs = mc ? (mcPage ? [mcPage] : []) : pagesFor(q, graded.images.length);
+      const refs = pagesOf(label).filter((p) => p <= graded.images.length);
       if (!refs.length) {
-        panel.status(`Markwise doesn't know which pages are ${label}.`, true);
+        panel.status(`Tick the pages to send for ${label}.`, true);
         return;
       }
       running = true;
@@ -327,8 +341,8 @@ export function startAskAi(page: PageContext): FeatureHandle {
     };
 
     const showPages = (label: string) => {
-      const mc = mcByLabel.get(label);
-      panel?.pageChoice(mc ? candidates.all : null, mc ? mcPageFor(mc) : undefined);
+      pageCount = livePageCount();
+      panel?.pageChoice(pageCount, pagesOf(label));
     };
 
     let currentLabel = options[0]!.label;
@@ -348,17 +362,25 @@ export function startAskAi(page: PageContext): FeatureHandle {
       onAsk: ask,
       onPdf,
       onCopyPage: copy,
-      onPage: (p) => {
-        const mc = mcByLabel.get(currentLabel);
-        if (!mc) return;
-        mcPages = { ...mcPages, [String(mc.number)]: p };
+      onOpen: () => showPages(currentLabel),
+      onPages: (picked) => {
+        const label = currentLabel;
+        chosen = { ...chosen, [label]: inRange(picked) };
         pages = [];
         panel?.pageButtons(0);
+        panel?.status('');
         void (async () => {
-          const all = { ...((await getItem('mcPages')) ?? {}) };
-          all[slug] = { ...(all[slug] ?? {}), [String(mc.number)]: p };
-          await setItem('mcPages', all);
+          const all = { ...((await getItem('askAiPages')) ?? {}) };
+          all[slug] = { ...(all[slug] ?? {}), [label]: inRange(picked) };
+          await setItem('askAiPages', all);
         })().catch(() => {});
+      },
+      onShowPage: (p) => {
+        try {
+          gradedPageElement(document, p)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch {
+          // Nothing to show: the tick still counts.
+        }
       },
     });
     showText(currentLabel);

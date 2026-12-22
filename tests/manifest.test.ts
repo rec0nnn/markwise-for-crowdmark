@@ -6,7 +6,12 @@ describe('manifest', () => {
   const m = manifest as unknown as chrome.runtime.ManifestV3;
 
   it('requests only the agreed permissions', () => {
-    expect([...(m.permissions ?? [])].sort()).toEqual(['alarms', 'notifications', 'storage']);
+    expect([...(m.permissions ?? [])].sort()).toEqual(['alarms', 'notifications', 'sidePanel', 'storage']);
+  });
+
+  it('the toolbar icon opens Markwise in the side panel (stays open), not a popup', () => {
+    expect(m.action?.default_popup).toBeUndefined();
+    expect((m as { side_panel?: { default_path: string } }).side_panel?.default_path).toBe('src/popup/index.html');
   });
 
   it('only has access to app.crowdmark.com (outline and the two chatbots only as optional permissions)', () => {

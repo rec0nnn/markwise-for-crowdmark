@@ -15,13 +15,15 @@ A Chrome extension (Manifest V3) that makes Crowdmark safer and faster for stude
   category from its title, which you can change (v1.1); the popup's Grades tab shows course averages, drop-lowest rules,
   "what if" marks, what you need on the final, and exports to CSV and calendar (.ics).
 - **Study Tools** (v1): pick a course and an assessment to see the questions you lost marks on,
-  with the grader's comments (v1.1), and a printable
-  mistake notebook.
+  with the grader's comments (v1.1), and a printable mistake notebook laid out the same way (course
+  and assessment menus, every comment, "Ask AI to explain").
 - **Ask AI** (v1.1): on a graded, untimed assessment (or from the Study tab), pick a question and
   Markwise opens Claude or ChatGPT with the question, your score and the grader's comments typed
   in, and your pages (with the grader's marks) on the clipboard to paste, or, with "Attach my pages
-  and send it for me" on (optional permission), attached and sent for you. For at-home work, choose
-  the assignment PDF once and it fills in each question's text. Markwise calls no AI itself.
+  and send it for me" on (optional permission), attached and sent for you. Markwise ticks the pages
+  it thinks hold the question; tick or untick pages to choose what's sent (remembered). For at-home
+  work, choose the assignment PDF once and it fills in each question's text. Markwise calls no AI
+  itself.
 - **Smart Upload** (v1): on untimed upload pages, split one PDF across questions by page ranges,
   with thumbnails and rotation. Every part goes through the Submission Guard.
 - **Archive** (v1): "Download PDF" of a graded assessment (your pages, the grader's marks and a
@@ -70,7 +72,11 @@ After a rebuild, click the reload arrow on the Markwise card, then refresh Crowd
 `npm run dev` gives hot reload for the popup, settings and content scripts, but it doesn't
 build the Guard or HEIC sandbox. Use `npm run build` to test those.
 
-Settings: right-click the Markwise icon → **Options**, or **Settings** in the popup footer.
+Clicking the Markwise icon opens Markwise in Chrome's side panel, beside the page. It stays open
+while you switch tabs (for example when "Ask AI to explain" opens your graded page) until you close
+it with the panel's ✕.
+
+Settings: right-click the Markwise icon → **Options**, or **Settings** in the panel's footer.
 
 ## How it reads Crowdmark
 
@@ -145,7 +151,7 @@ src/content/            content scripts on app.crowdmark.com (the only code that
   ui/banner.ts            small in-page notice (shadow DOM)
 src/sandbox/            HEIC converter page (sandboxed, since heic2any needs eval)
 src/background/         service worker: badge, reminder alarms, notifications, Archive tab runner
-src/popup/              toolbar popup (Preact): tabs Deadlines / Grades / Study
+src/popup/              Markwise's side panel, opened from the toolbar icon (Preact): tabs Deadlines / Grades / Study
 src/study/              printable mistake notebook page
 src/options/            settings page (Preact)
 src/shared/             types, storage (+ migrations.ts), messages, settings, dates, deadline logic, merging,
@@ -158,7 +164,7 @@ tests/                  Vitest unit tests; tests/mocks/ holds shared mock data
 
 Parallel v1 work: see [AGENTS.md](AGENTS.md) for who owns which files.
 
-Permissions: `storage`, `alarms`, `notifications`, and host access to
+Permissions: `storage`, `alarms`, `notifications`, `sidePanel`, and host access to
 `https://app.crowdmark.com/*` only. `tests/manifest.test.ts` fails if that changes.
 
 ## Refreshing fixtures when Crowdmark changes

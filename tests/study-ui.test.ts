@@ -137,13 +137,50 @@ describe('mistake notebook page', () => {
   it('groups lost-mark questions by assessment with score, comment and graded-page link', async () => {
     const root = await mount(h(StudyPage, { search: `?course=${MOCK_COURSE}` }));
     expect(root.querySelector('.nb-subtitle')?.textContent).toBe(MOCK_COURSE_NAME);
-    expect([...root.querySelectorAll('.nb-assessment h3')].map((e) => e.textContent)).toEqual(['W1', 'W2', 'Midterm']);
+    expect([...root.querySelectorAll('.nb-assessment .nb-link')].map((e) => e.textContent)).toEqual(['W1', 'W2', 'Midterm']);
     const first = root.querySelector('.nb-question')!;
     expect(first.querySelector('.nb-label')?.textContent).toBe('Q2');
     expect(first.querySelector('.nb-score')?.textContent).toBe('7/10');
     expect(first.textContent).toContain('the inductive step assumes P(k+1)');
     expect(root.querySelector<HTMLAnchorElement>('.nb-link')?.href).toBe(MOCK_W1.url);
     expect(root.querySelector('.nb-summary')?.textContent).toBe('7 questions to review, 24 marks lost.');
+  });
+
+  it('has the Study tab\'s assessment menu; picking one shows only its questions and is kept in the address', async () => {
+    const root = await mount(h(StudyPage, { search: `?course=${MOCK_COURSE}` }));
+    const menu = root.querySelector<HTMLSelectElement>('select.study-assessment')!;
+    const texts = [...menu.options].map((o) => o.textContent);
+    expect(texts[0]).toBe('All assessments (3)');
+    expect(texts.slice(1).map((t) => t!.split(' · ')[0])).toEqual(['Midterm', 'W2', 'W1']); // newest first, as in the tab
+    const w2 = [...menu.options].find((o) => o.textContent!.startsWith('W2'))!;
+    await act(async () => {
+      menu.value = w2.value;
+      menu.dispatchEvent(new Event('change'));
+    });
+    expect([...root.querySelectorAll('.nb-assessment .nb-link')].map((e) => e.textContent)).toEqual(['W2']);
+    expect(root.querySelectorAll('.nb-question')).toHaveLength(3);
+    expect(location.search).toContain(`assessment=${encodeURIComponent(w2.value)}`);
+  });
+
+  it('opens a question in Ask AI like the Study tab does', async () => {
+    const root = await mount(h(StudyPage, { search: `?course=${MOCK_COURSE}&assessment=${MOCK_W1.assessmentId}` }));
+    const ask = root.querySelector<HTMLButtonElement>('.study-ask')!;
+    expect(ask.textContent).toBe('Ask AI to explain');
+    await act(async () => {
+      ask.click();
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(tabsCreate).toHaveBeenCalledWith({ url: MOCK_W1.url });
+  });
+
+  it('with several courses, a course menu offers all of them', async () => {
+    store = { ...store, grades: { ...MOCK_GRADES, other: { ...MOCK_W1, assessmentId: 'other', course: 'phys-121', title: 'Lab 1' } } };
+    const root = await mount(h(StudyPage, { search: '' }));
+    const course = root.querySelector<HTMLSelectElement>('select[aria-label="Course"]')!;
+    expect(course.value).toBe('');
+    expect(course.options[0]!.textContent).toBe('All courses (2)');
+    expect(root.querySelector('select.study-assessment')).toBeNull();
+    expect(root.querySelectorAll('.nb-course-title')).toHaveLength(2);
   });
 
   it('falls back to every course for an unknown course', async () => {

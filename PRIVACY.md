@@ -60,6 +60,7 @@ to your Google account:
   your work**, the page numbers of each question, and when marks were released;
 - question text for "Ask AI": read from an assignment PDF you chose, or typed by you, per question
   (since 1.1). Not the PDF itself;
+- which page numbers you chose to send for a question in "Ask AI" (since 1.1);
 - what you enter in the Grades tab: each course's categories and weights, which category each
   assessment counts towards, and marks you edit yourself (for remarks or "what if");
 - your settings (reminders, Guard, grades, Smart Upload, Archive, course-page collection and Ask AI
@@ -162,11 +163,12 @@ work. Turn it off in **Settings → Ask AI about my graded work**.
 | `storage` | Keeping the data above on your computer |
 | `alarms` | Scheduling deadline reminders and refreshing the badge count |
 | `notifications` | Showing reminders and upload-failure alerts |
+| `sidePanel` | Showing Markwise in Chrome's side panel when you click its icon, so it stays open while you switch tabs. It shows only Markwise's own data |
 | Access to `https://app.crowdmark.com/*` | Reading the Crowdmark pages you open, collecting your own results and submission logs on a course page, and opening your own graded assessments for an Archive course download, as described above. No other site except the optional one below |
 | Optional: "scripting" and access to `https://claude.ai/*` and `https://chatgpt.com/*` | Not granted when you install. Chrome asks you when you turn on **Attach my pages and send it for me**; Markwise uses them only in the chat tab it opens when you click Ask, to type your question, attach its pages and press Send. Turning the switch off removes them |
 | Optional: access to `https://outline.uwaterloo.ca/*` | Not granted when you install. Chrome asks you the first time you click **Read outline**; it lets Markwise load the outline page you pasted. You can remove it in `chrome://extensions` → Markwise → Details → Site access |
 
-Versions 1.0 and 1.1 add no required permissions; 1.1 adds the optional ones above.
+Version 1.0 adds no required permissions. 1.1 adds `sidePanel` (no warning when installing) and the optional ones above.
 
 Saving files uses an ordinary browser download link, so Markwise doesn't need the `downloads` permission. Fetching page images from `assets.crowdmark.com` works
 because Crowdmark already allows it from `app.crowdmark.com`; it needs no permission either.

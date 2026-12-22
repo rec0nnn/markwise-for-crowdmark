@@ -8,7 +8,7 @@
 
 import { useMemo, useState } from 'preact/hooks';
 import { openStudyPage } from '../../shared/pages';
-import { setItem } from '../../shared/storage';
+import { askAiAbout, assessmentOptionText } from '../../shared/study/actions';
 import {
   courseName,
   coursesWithGrades,
@@ -21,18 +21,7 @@ import { useStudyData } from '../../shared/study/useStudyData';
 import type { GradedAssessment } from '../../shared/types';
 import './study.css';
 
-/** "W2 · 18/30 · 2 wrong" for the assessment menu. */
-export function assessmentOptionText(g: GradedAssessment): string {
-  const wrong = mistakesIn(g).length;
-  return `${g.title} · ${formatScore(g.score, g.outOf)} · ${wrong === 0 ? 'all correct' : `${wrong} wrong`}`;
-}
-
-
-/** Opens the graded page with Ask AI ready for this question. */
-export async function askAiAbout(assessmentId: string, url: string, label: string): Promise<void> {
-  await setItem('askAiPending', { assessmentId, label, at: new Date().toISOString() });
-  await chrome.tabs.create({ url });
-}
+export { assessmentOptionText, askAiAbout };
 
 export function StudyTab() {
   const data = useStudyData();

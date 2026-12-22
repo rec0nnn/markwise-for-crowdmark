@@ -93,6 +93,12 @@ async function notify(alarmName: string): Promise<void> {
   });
 }
 
+// The toolbar icon opens Markwise in Chrome's side panel, which stays open while the student
+// switches tabs (a popup would close). Set on every wake; Chrome keeps it, so this is idempotent.
+void chrome.sidePanel?.setPanelBehavior({ openPanelOnActionClick: true }).catch((err: unknown) => {
+  console.warn('[Markwise] could not set the side panel behaviour', err);
+});
+
 // Storage migrations run before anything else reads storage. Safe to run on every wake.
 const migrated = runMigrations().catch((err: unknown) => console.warn('[Markwise] migration failed', err));
 
