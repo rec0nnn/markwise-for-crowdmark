@@ -72,21 +72,26 @@ async function main() {
     );
     const qp = new URLSearchParams(location.search);
     if (qp.has('modal')) {
-      const { showModal } = await import('../../src/content/guard/modal');
+      const { issueCountTitle, showModal } = await import('../../src/content/guard/modal');
       void showModal({
-        title: 'Before you submit',
-        intro: 'Markwise found 3 things to check. You can still submit.',
+        title: issueCountTitle(3),
+        intro: 'You can still submit.',
         issues: [
           { kind: 'empty-question', question: 'Q4' },
           { kind: 'blank-page', file: 'w10.pdf', page: 3, pages: 6, question: 'Q2' },
-          { kind: 'heic', file: 'IMG_2231.HEIC', question: 'Q5' },
+          { kind: 'rotated-page', file: 'w10.pdf', page: 5, pages: 6, question: 'Q3', orientation: 'sideways' },
         ],
-        note: 'Checked on this computer. Nothing was uploaded.',
+        note: 'Page checks cover files you added on this page. If you already removed or replaced one, skip it.',
         buttons: [
-          { value: 'back', label: 'Go back and fix' },
-          { value: 'submit', label: 'Submit anyway', primary: true },
+          { value: 'back', label: 'Go back and fix', primary: true },
+          { value: 'submit', label: 'Submit anyway' },
         ],
+        cancelValue: 'back',
       });
+    }
+    if (qp.has('checking')) {
+      const { waitForChecks } = await import('../../src/content/guard/modal');
+      void waitForChecks([Promise.resolve(), new Promise(() => {}), new Promise(() => {})]);
     }
     if (qp.has('upload')) {
       document.querySelectorAll('#markwise-archive-host,#markwise-ask-ai-host').forEach((e) => e.remove());

@@ -73,12 +73,12 @@ describe('Submit', () => {
     expect(modal()).toBeNull();
   });
 
-  it('holds the click for an empty question; "Go back" cancels', async () => {
+  it('holds the click for an empty question; "Go back and fix" cancels', async () => {
     document.getElementById('submit')!.click();
     expect(submitted).toBe(0);
     await tick();
-    expect(modal()!.textContent).toContain('Q1(b) has no pages');
-    clickModal('Go back');
+    expect(modal()!.textContent).toContain('Q1(b) is empty');
+    clickModal('Go back and fix');
     await tick();
     expect(submitted).toBe(0);
     expect(modal()).toBeNull();

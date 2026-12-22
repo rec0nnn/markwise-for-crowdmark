@@ -5,13 +5,14 @@
 //    offering a fix before Crowdmark sees them; other files are checked in the background for
 //    blank and rotated pages.
 //  - When Submit is clicked: if anything is flagged (empty questions, blank/rotated pages), the
-//    click is held and a dialog offers "Go back" or "Submit anyway". If nothing is flagged the
-//    click passes through untouched. The student can always submit.
+//    click is held and a dialog offers "Go back and fix" or "Submit anyway". If nothing is flagged
+//    the click passes through untouched. Checks still running after 300 ms show progress and can be
+//    skipped. The student can always submit.
 
 import { fileProblems, formatBytes } from './checks';
 import { analyzeFile, previewThumb } from './analyze';
 import { downloadFiles, fixFiles, setInputFiles } from './convert';
-import { showModal } from './modal';
+import { issueCountTitle, showModal, waitForChecks } from './modal';
 import type { Issue } from './types';
 import { findEmptyQuestions, questionLabelFor, submitControlFrom, uploadInputFor } from '../crowdmark/upload-page';
 import { showBanner } from '../ui/banner';
@@ -84,9 +85,10 @@ export function startGuard(): GuardHandle {
     const hasHeic = issues.some((i) => i.kind === 'heic');
     const hasBig = issues.some((i) => i.kind !== 'heic');
     const fixLabel = hasHeic && hasBig ? 'Convert and shrink' : hasHeic ? 'Convert to JPG' : 'Compress';
+    const n = new Set(issues.map((i) => ('file' in i ? i.file : ''))).size;
     return showModal({
-      title: 'Crowdmark may reject these files',
-      intro: 'Markwise can fix them on your computer before they are uploaded.',
+      title: `${n} ${n === 1 ? 'file' : 'files'} Crowdmark may reject`,
+      intro: 'Markwise can fix them on this computer before they upload.',
       issues,
       note: hasBig
         ? `Compressing re-saves pages as images (PDFs at 150 DPI). Sizes: ${files.map((f) => `${f.name} ${formatBytes(f.size)}`).join(', ')}.`
@@ -205,7 +207,13 @@ export function startGuard(): GuardHandle {
     e.preventDefault();
     e.stopImmediatePropagation();
     void (async () => {
-      await Promise.allSettled([...pending]);
+      // Quick checks finish unseen; slow ones show progress and a way to skip them.
+      const waited = await waitForChecks([...pending]);
+      if (waited === 'back') return;
+      if (waited === 'skip') {
+        resubmit(control);
+        return;
+      }
       const issues = currentIssues();
       if (issues.length === 0) {
         resubmit(control);
@@ -213,14 +221,14 @@ export function startGuard(): GuardHandle {
       }
       const fileIssues = issues.some((i) => i.kind !== 'empty-question');
       const choice = await showModal({
-        title: 'Before you submit',
-        intro: 'Markwise found something worth a second look. You can still submit.',
+        title: issueCountTitle(issues.length),
+        intro: 'You can still submit.',
         issues,
         note: fileIssues
-          ? 'Page checks cover files you added on this page. If you already removed or replaced one, ignore it.'
+          ? 'Page checks cover files you added on this page. If you already removed or replaced one, skip it.'
           : undefined,
         buttons: [
-          { value: 'back', label: 'Go back', primary: true },
+          { value: 'back', label: 'Go back and fix', primary: true },
           { value: 'submit', label: 'Submit anyway' },
         ],
         cancelValue: 'back',
