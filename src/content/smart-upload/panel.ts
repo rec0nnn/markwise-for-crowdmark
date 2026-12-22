@@ -93,7 +93,7 @@ export function mountPanel(): Panel {
   const result = h('div', { class: 'result', 'aria-live': 'polite', hidden: '' });
   const downloadBtn = h('button', { type: 'button' }, 'Download parts');
   const placeBtn = h('button', { type: 'button', class: 'primary' }, 'Place in questions');
-  const actions = h('footer', { hidden: '' }, h('span', { class: 'brand' }, 'Markwise · not affiliated with Crowdmark'), h('div', { class: 'buttons' }, downloadBtn, placeBtn));
+  const actions = h('footer', { hidden: '' }, h('span', { class: 'brand mw-label' }, 'Markwise (not affiliated with Crowdmark)'), h('div', { class: 'buttons' }, downloadBtn, placeBtn));
   const panel = h(
     'aside',
     { class: 'panel', role: 'dialog', 'aria-label': 'Smart Upload', hidden: '' },

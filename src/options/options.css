@@ -1,81 +1,205 @@
-:root {
-  color-scheme: light dark;
-  --fg: #1d1d1f;
-  --muted: #6b6b70;
-  --bg: #f6f7f9;
-  --card: #ffffff;
-  --border: #e3e3e6;
-  --accent: #157080;
-  --danger: #b42318;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fg: #f2f2f4;
-    --muted: #a0a0a6;
-    --bg: #121214;
-    --card: #1c1c1e;
-    --border: #38383c;
-    --accent: #5fc3d1;
-    --danger: #f97066;
-  }
-}
-* { box-sizing: border-box; }
+/* Hallmark · shape: app screen (settings) · genre: modern-minimal · theme: Wayfind (deal 3/3, seed deadline-submission-tool-stressed-a6e5·3cc25f7d·2026-12-22·r0) · redesign: full
+ * nav: none, one column · signature: none, the quiet page · states: saved, permission refused, cleared · v2.0.0 */
+
+/* The settings page: one column, grouped, each setting one line of description. Tokens and
+   components come from src/shared/ui. */
+
 body {
   margin: 0;
-  font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
-  color: var(--fg);
   background: var(--bg);
 }
-main { max-width: 640px; margin: 0 auto; padding: 32px 20px 48px; }
-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-h1 { margin: 0; font-size: 22px; }
-.saved { margin-left: auto; color: var(--accent); font-weight: 600; opacity: 0; transition: opacity 0.2s; }
-.saved.show { opacity: 1; }
 
-section {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 18px 20px;
-  margin-bottom: 16px;
+.options {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4) var(--space-5);
 }
-h2 { margin: 0 0 12px; font-size: 16px; }
-p { margin: 0 0 10px; }
 
-.row { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
-.row input { margin-top: 3px; }
-.row > span { display: flex; flex-direction: column; }
-.hint { color: var(--muted); font-size: 13px; }
-input[type='checkbox'] { accent-color: var(--accent); width: 16px; height: 16px; }
+/* Sticky, so the quiet "Saved" stays in view wherever the change was made. */
+.options__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  background: var(--bg);
+}
+.options__head h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.options__saved {
+  margin: 0;
+  min-height: 1lh;
+}
+.options__intro,
+.options__note,
+.data__intro {
+  margin: var(--space-2) 0 0;
+  color: var(--text-2);
+}
+.options__note {
+  margin-top: var(--space-3);
+}
 
-fieldset { border: 0; margin: 14px 0 0 26px; padding: 0; }
-fieldset:disabled { opacity: 0.5; }
-legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.group .mw-section-heading {
+  margin: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.setting {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+}
+.setting + .setting {
+  border-top: var(--rule-hair) solid var(--border);
+}
+.setting__text {
+  min-width: 0;
+}
+.setting__title {
+  display: block;
+  font-weight: var(--weight-strong);
+  cursor: pointer;
+}
+.setting__desc {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.setting__note {
+  margin: var(--space-2) 0 0;
+}
+.setting .mw-switch {
+  margin-top: var(--space-1);
+}
+.setting .mw-select {
+  flex: none;
+}
+
+.offsets {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.offsets:disabled .chip,
+.offsets:disabled .setting__desc {
+  border-color: var(--border);
+  background: var(--raised);
+  color: var(--text-2);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
 .chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: var(--rule-hair) solid var(--border-control);
+  border-radius: var(--radius-control);
+  font-size: var(--text-sm);
   cursor: pointer;
 }
-.chip:has(input:checked) { border-color: var(--accent); }
-
-.data { margin: 0 0 14px; padding-left: 18px; color: var(--muted); }
-button {
-  font: inherit;
-  font-weight: 600;
-  padding: 7px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  color: var(--fg);
+.chip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
   cursor: pointer;
 }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-button.danger { background: var(--danger); border-color: var(--danger); color: #fff; margin-right: 8px; }
-.confirm { border: 1px solid var(--danger); border-radius: 8px; padding: 12px; }
+.chip:hover {
+  border-color: var(--text);
+}
+.chip:active {
+  background: var(--press);
+}
+.chip:has(input:checked) {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--on-primary);
+}
+.chip:has(input:focus-visible) {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: var(--rule-bar);
+}
+.offsets:disabled .chip,
+.offsets:disabled .chip input {
+  cursor: not-allowed;
+}
+.offsets:disabled .setting__desc {
+  background: none;
+}
 
-footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 24px; }
+.data {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-3) 0 0;
+}
+.data dt {
+  color: var(--text-2);
+}
+.data dd {
+  margin: 0;
+}
+
+/* Apart from everything else, and asks before it acts. */
+.danger-zone {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: var(--rule-hair) solid var(--border-control);
+  border-radius: var(--radius-panel);
+}
+.danger-zone__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+}
+.danger-zone .mw-btn {
+  flex: none;
+}
+.confirm-body {
+  margin: var(--space-3) 0;
+}
+
+.options__foot {
+  margin-top: var(--space-5);
+  padding-top: var(--space-3);
+  border-top: var(--rule-hair) solid var(--border);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 420px) {
+  .danger-zone {
+    flex-direction: column;
+  }
+}
+
+/* Reminders off: the chosen times stay readable, greyed. */
+.offsets:disabled .chip:has(input:checked) {
+  border-color: var(--text-2);
+  font-weight: var(--weight-strong);
+}

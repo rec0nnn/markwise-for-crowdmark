@@ -141,3 +141,17 @@ export function whenUploadBoxAppears(root: ParentNode & Node = document): { read
   });
   return { ready, cancel: () => cancel() };
 }
+
+/**
+ * Where the receipt notice goes on an assessment page: the top of `section.main-content`, after the
+ * title when the title sits inside it. Real on both graded pages in fixtures/ (there the title is in a
+ * header above the section); the open-assignment layout is assumed (fixtures/assumed/).
+ * Returns null until Crowdmark has rendered the section.
+ */
+export function receiptNoticeAnchor(root: ParentNode = document): { parent: Element; before: Element | null } | null {
+  const main = root.querySelector('section.main-content');
+  if (!main) return null;
+  const first = main.firstElementChild;
+  if (first && /^H[12]$/.test(first.tagName)) return { parent: main, before: first.nextElementSibling };
+  return { parent: main, before: first };
+}

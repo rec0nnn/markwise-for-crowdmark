@@ -156,7 +156,7 @@ export function startAssessmentArchive(page: PageContext): FeatureHandle {
 
     if (jobId) {
       // A tab the background worker opened for a course archive.
-      panel = createArchivePanel({ title: 'Markwise Archive', onAction: () => {} });
+      panel = createArchivePanel({ title: 'Markwise Archive', onAction: () => {}, collapsed: false });
       panel.busy('Saving this graded assessment for your course archive. This tab closes by itself.', null, false);
       const found = await waitFor(read, { timeoutMs: JOB_RENDER_WAIT_MS, signal: life.signal });
       if (life.signal.aborted) return;

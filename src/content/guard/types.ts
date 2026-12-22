@@ -19,7 +19,7 @@ export function describeIssue(i: Issue): { title: string; detail: string } {
   const pageOf = (p: number, n: number) => (n > 1 ? `Page ${p} of ` : '');
   switch (i.kind) {
     case 'empty-question':
-      return { title: `${i.question} has no pages`, detail: 'Nothing is uploaded to this question.' };
+      return { title: `${i.question} is empty`, detail: 'Nothing is uploaded to this question.' };
     case 'blank-page':
       return { title: `${pageOf(i.page, i.pages)}${i.file}${where} looks blank`, detail: 'Over 99% of the page is white.' };
     case 'rotated-page':
@@ -33,5 +33,22 @@ export function describeIssue(i: Issue): { title: string; detail: string } {
       return { title: `${i.file}${where} is over 12 MB`, detail: 'Crowdmark rejects images over 12 MB.' };
     case 'pdf-too-large':
       return { title: `${i.file}${where} is over 25 MB`, detail: 'Crowdmark rejects PDFs over 25 MB.' };
+  }
+}
+
+/** What fixes an issue, shown beside it in the dialog. */
+export function fixFor(i: Issue): string {
+  switch (i.kind) {
+    case 'empty-question':
+      return 'Add its pages, or leave it empty if that is on purpose.';
+    case 'blank-page':
+      return 'Remove the page, or rescan it if it should not be blank.';
+    case 'rotated-page':
+      return 'Rotate the page upright, then upload the file again.';
+    case 'heic':
+      return 'Converting it to JPG fixes this.';
+    case 'image-too-large':
+    case 'pdf-too-large':
+      return 'Compressing it fixes this.';
   }
 }

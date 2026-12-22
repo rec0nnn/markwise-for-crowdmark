@@ -163,7 +163,7 @@ export function SyllabusPage() {
         {courses && courses.length === 0 ? (
           <em>No courses yet. Open your course list on Crowdmark first.</em>
         ) : (
-          <select value={course} onChange={(e) => setCourse(e.currentTarget.value)} aria-label="Course">
+          <select class="mw-select" value={course} onChange={(e) => setCourse(e.currentTarget.value)} aria-label="Course">
             {(courses ?? []).map((c) => (
               <option key={c.slug} value={c.slug}>
                 {c.name}
@@ -199,6 +199,7 @@ export function SyllabusPage() {
       <p class="sy-or">or paste the link to your course outline</p>
       <div class="sy-field sy-link">
         <input
+          class="mw-input"
           type="url"
           aria-label="Course outline link"
           placeholder="https://outline.uwaterloo.ca/viewer/view/…"

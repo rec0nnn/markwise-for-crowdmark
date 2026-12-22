@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { getItem, getSettings, onItemChanged, setItem } from '../shared/storage';
 import { REMINDER_CHOICES, reminderSummary, shortOffset } from '../shared/settings';
 import { DEFAULT_SETTINGS, type Settings } from '../shared/types';
 import { AI_ATTACH_PERMISSIONS } from '../content/ask-ai/prompt';
+import { Button, Figure, Modal, StatusLabel } from '../shared/ui/components';
 
 interface DataSummary {
   assessments: number;
@@ -32,11 +34,69 @@ async function loadSummary(): Promise<DataSummary> {
   };
 }
 
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** One setting: its name and a one-line description on the left, the switch on the right. */
+function Setting({
+  id,
+  title,
+  description,
+  checked,
+  disabled,
+  onChange,
+  children,
+}: {
+  id: string;
+  title: string;
+  description: ComponentChildren;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: () => void;
+  children?: ComponentChildren;
+}) {
+  return (
+    <div class="setting">
+      <div class="setting__text">
+        <label class="setting__title" for={id}>
+          {title}
+        </label>
+        <p class="setting__desc" id={`${id}-desc`}>
+          {description}
+        </p>
+        {children}
+      </div>
+      <input
+        id={id}
+        class="mw-switch"
+        type="checkbox"
+        role="switch"
+        checked={checked}
+        disabled={disabled}
+        aria-describedby={`${id}-desc`}
+        onChange={onChange}
+      />
+    </div>
+  );
+}
+
+function Group({ id, title, children }: { id: string; title: string; children: ComponentChildren }) {
+  return (
+    <section class="group" aria-labelledby={id}>
+      <h2 class="mw-section-heading" id={id}>
+        {title}
+      </h2>
+      <div class="group__body">{children}</div>
+    </section>
+  );
+}
+
 export function Options() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [summary, setSummary] = useState<DataSummary | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [cleared, setCleared] = useState(false);
   const [saved, setSaved] = useState(false);
+  const savedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     const reload = () => {
@@ -54,9 +114,11 @@ export function Options() {
     setSettings(next);
     void setItem('settings', next).then(() => {
       setSaved(true);
-      setTimeout(() => setSaved(false), 1500);
+      clearTimeout(savedTimer.current);
+      savedTimer.current = setTimeout(() => setSaved(false), 2000);
     });
   };
+  const flip = (key: keyof Settings) => () => save({ ...settings, [key]: !settings[key] });
 
   // "Attach my pages for me" needs claude.ai/chatgpt.com access; Chrome asks for it here, in the click.
   const [attachNote, setAttachNote] = useState('');
@@ -67,15 +129,13 @@ export function Options() {
       setAttachNote('');
       return;
     }
-    chrome.permissions.request(AI_ATTACH_PERMISSIONS).then(
-      (granted) => {
-        if (granted) {
-          save({ ...settings, askAiAttach: true });
-          setAttachNote('');
-        } else setAttachNote("Chrome didn't allow it, so Markwise will keep copying your pages for you to paste.");
-      },
-      () => setAttachNote("Chrome didn't allow it, so Markwise will keep copying your pages for you to paste."),
-    );
+    const refused = () => setAttachNote("Chrome didn't allow it, so Markwise will keep copying your pages for you to paste.");
+    chrome.permissions.request(AI_ATTACH_PERMISSIONS).then((granted) => {
+      if (granted) {
+        save({ ...settings, askAiAttach: true });
+        setAttachNote('');
+      } else refused();
+    }, refused);
   };
   // The permission can be taken away in Chrome's settings: then the switch shows off.
   useEffect(() => {
@@ -97,223 +157,200 @@ export function Options() {
   const deleteAll = async () => {
     await chrome.storage.local.clear();
     setConfirmDelete(false);
+    setCleared(true);
   };
 
   return (
-    <main>
-      <header>
-        <img src="/icons/icon-48.png" alt="" width={32} height={32} />
+    <main class="options mw-root">
+      <header class="options__head">
         <h1>Markwise settings</h1>
-        <span class={`saved ${saved ? 'show' : ''}`} role="status">
-          {saved ? 'Saved' : ''}
-        </span>
-      </header>
-
-      <section>
-        <h2>Deadline reminders</h2>
-        <label class="row">
-          <input
-            type="checkbox"
-            checked={settings.remindersEnabled}
-            onChange={() => save({ ...settings, remindersEnabled: !settings.remindersEnabled })}
-          />
-          <span>
-            <strong>Remind me before deadlines</strong>
-            <span class="hint">Only for work Markwise has seen and that isn't submitted yet.</span>
-          </span>
-        </label>
-        <fieldset disabled={!settings.remindersEnabled}>
-          <legend>Remind me this long before the deadline</legend>
-          <div class="chips">
-            {REMINDER_CHOICES.map((min) => (
-              <label class="chip" key={min}>
-                <input
-                  type="checkbox"
-                  checked={settings.reminderOffsetsMinutes.includes(min)}
-                  onChange={() => toggleOffset(min)}
-                />
-                {shortOffset(min)}
-              </label>
-            ))}
-          </div>
-          <p class="hint">
-            {settings.reminderOffsetsMinutes.length
-              ? `You'll get a notification ${reminderSummary(settings.reminderOffsetsMinutes)} before each deadline.`
-              : 'No times chosen, so no reminders will be sent.'}
-          </p>
-        </fieldset>
-      </section>
-
-      <section>
-        <h2>Submission Guard</h2>
-        <label class="row">
-          <input
-            type="checkbox"
-            checked={settings.guardEnabled}
-            onChange={() => save({ ...settings, guardEnabled: !settings.guardEnabled })}
-          />
-          <span>
-            <strong>Check my work before I submit</strong>
-            <span class="hint">
-              Looks for questions with no pages, blank or sideways pages, and files Crowdmark may reject
-              (HEIC photos, images over 12 MB, PDFs over 25 MB). You can always submit anyway. Never runs on
-              timed assessments.
-            </span>
-          </span>
-        </label>
-      </section>
-
-      <section>
-        <h2>Grades, Smart Upload and Archive</h2>
-        <label class="row">
-          <input
-            type="checkbox"
-            checked={settings.gradesEnabled}
-            onChange={() => save({ ...settings, gradesEnabled: !settings.gradesEnabled })}
-          />
-          <span>
-            <strong>Record my grades</strong>
-            <span class="hint">
-              When you open one of your graded assessments, saves your score, the marks per question and the grader's
-              comments in this browser, for the Grades and Study tabs. Turning this off keeps what's already saved.
-            </span>
-          </span>
-        </label>
-        <label class="row">
-          <input
-            type="checkbox"
-            checked={settings.smartUploadEnabled}
-            onChange={() => save({ ...settings, smartUploadEnabled: !settings.smartUploadEnabled })}
-          />
-          <span>
-            <strong>Smart Upload: split one PDF across questions</strong>
-            <span class="hint">
-              On upload pages, choose your whole PDF and which pages go to each question. Each part goes through the
-              Submission Guard like any file you add.
-            </span>
-          </span>
-        </label>
-        <label class="row">
-          <input
-            type="checkbox"
-            checked={settings.archiveEnabled}
-            onChange={() => save({ ...settings, archiveEnabled: !settings.archiveEnabled })}
-          />
-          <span>
-            <strong>Archive: download my graded work</strong>
-            <span class="hint">
-              Adds "Download PDF" to graded assessments and "Download all graded work" to course pages. Only runs when
-              you click.
-            </span>
-          </span>
-        </label>
-        <label class="row">
-          <input
-            type="checkbox"
-            checked={settings.autoCollectEnabled}
-            onChange={() => save({ ...settings, autoCollectEnabled: !settings.autoCollectEnabled })}
-          />
-          <span>
-            <strong>Collect my grades and receipts when I open a course</strong>
-            <span class="hint">
-              On a course page, Markwise asks Crowdmark for each graded result and submission log it doesn't have yet,
-              a few at a time, so you don't have to open every assessment. It stops when you leave the
-              page. Off: grades and receipts are saved only from the pages you open yourself.
-            </span>
-          </span>
-        </label>
-        <label class="row">
-          <input
-            type="checkbox"
-            checked={settings.askAiEnabled}
-            onChange={() => save({ ...settings, askAiEnabled: !settings.askAiEnabled })}
-          />
-          <span>
-            <strong>Ask AI about my graded work</strong>
-            <span class="hint">
-              An "Ask AI" button on your graded assessments. It opens the chatbot below with your question, score and the
-              grader's comments typed in, and copies your pages for you to paste (or attaches them, with the switch
-              below). You're signed in there with your own account.
-            </span>
-          </span>
-        </label>
-        <label class="row ai-provider">
-          <span>
-            <strong>Chatbot</strong>{' '}
-            <select
-              value={settings.aiProvider}
-              disabled={!settings.askAiEnabled}
-              onChange={(e) => save({ ...settings, aiProvider: e.currentTarget.value === 'chatgpt' ? 'chatgpt' : 'claude' })}
-            >
-              <option value="claude">Claude (claude.ai)</option>
-              <option value="chatgpt">ChatGPT (chatgpt.com)</option>
-            </select>
-          </span>
-        </label>
-        <label class="row">
-          <input type="checkbox" checked={settings.askAiAttach} disabled={!settings.askAiEnabled} onChange={toggleAttach} />
-          <span>
-            <strong>Attach my pages and send it for me</strong>
-            <span class="hint">
-              Markwise types your question into the chatbot, attaches your marked pages and presses Send, so you don't
-              have to paste. Chrome asks you to let Markwise use claude.ai and chatgpt.com: it acts only in the chat tab
-              it opens for you, and only when you press Ask. Off: it copies the pages for you to paste.
-            </span>
-            {attachNote && <span class="hint warn">{attachNote}</span>}
-          </span>
-        </label>
-        <p class="hint">None of these run on timed assessments.</p>
-      </section>
-
-      <section>
-        <h2>Your data</h2>
-        <p>
-          Everything Markwise knows is stored only in this browser, on this computer. Nothing is sent anywhere.
+        <p class="options__saved" role="status">
+          {saved && <StatusLabel tone="success">Saved</StatusLabel>}
         </p>
-        {summary && (
-          <ul class="data">
-            <li>
-              {summary.assessments} assessment{summary.assessments === 1 ? '' : 's'} from {summary.courses} course
-              {summary.courses === 1 ? '' : 's'}
-            </li>
-            <li>
-              {summary.receipts} submission receipt{summary.receipts === 1 ? '' : 's'}
-            </li>
-            <li>
-              {summary.grades} graded assessment{summary.grades === 1 ? '' : 's'} with {summary.comments} grader comment
-              {summary.comments === 1 ? '' : 's'}
-            </li>
-            <li>
-              Last synced:{' '}
-              {summary.lastSyncedAt ? new Date(summary.lastSyncedAt).toLocaleString() : 'never (open Crowdmark)'}
-            </li>
-          </ul>
-        )}
-        {confirmDelete ? (
-          <div class="confirm" role="alert">
-            <p>
-              Delete all deadlines, receipts, recorded grades and grader comments, your course weights and edited
-              marks, and settings? This can't be undone. Markwise picks deadlines up again next time you browse
-              Crowdmark, and grades when you reopen each graded assessment; old receipts and your course setup are gone
-              for good.
+      </header>
+      <p class="options__intro">Changes save as you make them.</p>
+
+      <Group id="g-deadlines" title="Deadlines">
+        <Setting
+          id="s-reminders"
+          title="Remind me before deadlines"
+          description="Only for work Markwise has seen that isn't submitted yet."
+          checked={settings.remindersEnabled}
+          onChange={flip('remindersEnabled')}
+        >
+          <fieldset class="offsets" disabled={!settings.remindersEnabled}>
+            <legend class="mw-visually-hidden">How long before the deadline</legend>
+            <div class="chips">
+              {REMINDER_CHOICES.map((min) => (
+                <label class="chip" key={min}>
+                  <input
+                    type="checkbox"
+                    checked={settings.reminderOffsetsMinutes.includes(min)}
+                    onChange={() => toggleOffset(min)}
+                  />
+                  <span class="mw-figure">{shortOffset(min)}</span>
+                </label>
+              ))}
+            </div>
+            <p class="setting__desc">
+              {settings.reminderOffsetsMinutes.length
+                ? `A notification ${reminderSummary(settings.reminderOffsetsMinutes)} before each deadline.`
+                : 'No times chosen, so no reminders.'}
             </p>
-            <button type="button" class="danger" onClick={() => void deleteAll()}>
-              Delete everything
-            </button>
-            <button type="button" onClick={() => setConfirmDelete(false)}>
-              Cancel
-            </button>
+          </fieldset>
+        </Setting>
+      </Group>
+
+      <Group id="g-submit" title="Before you submit">
+        <Setting
+          id="s-guard"
+          title="Check my work before I submit"
+          description="Empty questions, blank or sideways pages, and files Crowdmark may reject. You can always submit anyway."
+          checked={settings.guardEnabled}
+          onChange={flip('guardEnabled')}
+        />
+        <Setting
+          id="s-smart-upload"
+          title="Split one PDF across questions"
+          description="On upload pages, choose your whole PDF and which pages go to each question."
+          checked={settings.smartUploadEnabled}
+          onChange={flip('smartUploadEnabled')}
+        />
+      </Group>
+
+      <Group id="g-graded" title="Graded work">
+        <Setting
+          id="s-grades"
+          title="Record my grades"
+          description="Saves your scores and grader comments when you open graded work. Off keeps what's saved."
+          checked={settings.gradesEnabled}
+          onChange={flip('gradesEnabled')}
+        />
+        <Setting
+          id="s-collect"
+          title="Collect grades and receipts when I open a course"
+          description="Asks Crowdmark for the ones Markwise is missing, a few at a time, while you're on the course page."
+          checked={settings.autoCollectEnabled}
+          onChange={flip('autoCollectEnabled')}
+        />
+        <Setting
+          id="s-archive"
+          title="Download my graded work"
+          description='Adds "Download PDF" to graded assessments and course pages. Runs only when you click.'
+          checked={settings.archiveEnabled}
+          onChange={flip('archiveEnabled')}
+        />
+      </Group>
+
+      <Group id="g-ai" title="Ask AI">
+        <Setting
+          id="s-ask-ai"
+          title="Ask AI about my graded work"
+          description="Opens the chatbot you choose with your question, score and grader comments typed in."
+          checked={settings.askAiEnabled}
+          onChange={flip('askAiEnabled')}
+        />
+        <div class="setting">
+          <div class="setting__text">
+            <label class="setting__title" for="s-provider">
+              Chatbot
+            </label>
+            <p class="setting__desc">You're signed in there with your own account.</p>
           </div>
-        ) : (
-          <button type="button" onClick={() => setConfirmDelete(true)}>
-            Delete all Markwise data…
-          </button>
+          <select
+            id="s-provider"
+            class="mw-select"
+            value={settings.aiProvider}
+            disabled={!settings.askAiEnabled}
+            onChange={(e) => save({ ...settings, aiProvider: e.currentTarget.value === 'chatgpt' ? 'chatgpt' : 'claude' })}
+          >
+            <option value="claude">Claude</option>
+            <option value="chatgpt">ChatGPT</option>
+          </select>
+        </div>
+        <Setting
+          id="s-attach"
+          title="Attach my pages and send it for me"
+          description="Chrome asks to let Markwise use claude.ai and chatgpt.com, only in the chat tab it opens. Off: it copies them to paste."
+          checked={settings.askAiAttach}
+          disabled={!settings.askAiEnabled}
+          onChange={toggleAttach}
+        >
+          {attachNote && (
+            <p class="setting__note" role="status">
+              <StatusLabel tone="warning">{attachNote}</StatusLabel>
+            </p>
+          )}
+        </Setting>
+      </Group>
+      <p class="options__note">None of these run on timed assessments.</p>
+
+      <Group id="g-data" title="Your data">
+        <p class="data__intro">Stored only in this browser, on this computer. Nothing is sent anywhere.</p>
+        {summary && (
+          <dl class="data">
+            <dt>Deadlines</dt>
+            <dd>
+              <Figure>{plural(summary.assessments, 'assessment')}</Figure> from <Figure>{plural(summary.courses, 'course')}</Figure>
+            </dd>
+            <dt>Receipts</dt>
+            <dd>
+              <Figure>{plural(summary.receipts, 'submission')}</Figure>
+            </dd>
+            <dt>Grades</dt>
+            <dd>
+              <Figure>{plural(summary.grades, 'assessment')}</Figure>, <Figure>{plural(summary.comments, 'comment')}</Figure>
+            </dd>
+            <dt>Last synced</dt>
+            <dd>
+              {summary.lastSyncedAt ? <Figure>{new Date(summary.lastSyncedAt).toLocaleString()}</Figure> : 'Not yet. Open Crowdmark.'}
+            </dd>
+          </dl>
         )}
+      </Group>
+
+      <section class="danger-zone" aria-labelledby="g-clear">
+        <div>
+          <h2 id="g-clear" class="danger-zone__title">
+            Clear all data
+          </h2>
+          <p class="setting__desc">Deadlines, receipts, grades, comments, course setup and settings.</p>
+          {cleared && (
+            <p class="setting__note" role="status">
+              <StatusLabel tone="success">All Markwise data is cleared</StatusLabel>
+            </p>
+          )}
+        </div>
+        <Button class="mw-btn--danger" onClick={() => setConfirmDelete(true)}>
+          Clear all data
+        </Button>
       </section>
 
-      <footer>
-        Markwise is an independent student tool. Not affiliated with, endorsed by, or connected to Crowdmark.
+      <footer class="options__foot">
+        Markwise is an independent student tool. Not affiliated with, endorsed by or connected to Crowdmark.
       </footer>
+
+      {confirmDelete && (
+        <Modal
+          title="Clear all Markwise data?"
+          intro="This can't be undone."
+          label={false}
+          onClose={() => setConfirmDelete(false)}
+          footer={
+            <>
+              <Button onClick={() => setConfirmDelete(false)}>Cancel</Button>
+              <Button class="mw-btn--danger" onClick={() => void deleteAll()}>
+                Clear all data
+              </Button>
+            </>
+          }
+        >
+          <p class="confirm-body">
+            Deadlines come back the next time you browse Crowdmark, and grades when you reopen each graded assessment.
+            Old receipts, your course weights and edited marks are gone for good.
+          </p>
+        </Modal>
+      )}
     </main>
   );
 }

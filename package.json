@@ -9,7 +9,8 @@
     "build": "vite build && vite build -c vite.guard.config.ts && vite build -c vite.lazy.config.ts --mode smart-upload && vite build -c vite.lazy.config.ts --mode archive && vite build -c vite.lazy.config.ts --mode ask-ai && vite build -c vite.sandbox.config.ts && node scripts/finalize-manifest.mjs && node scripts/zip.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "preview:ui": "vite -c scripts/preview/vite.preview.config.ts"
   },
   "dependencies": {
     "heic2any": "^0.0.4",

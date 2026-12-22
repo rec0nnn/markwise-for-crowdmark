@@ -1,0 +1,121 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Wayfind (deal 3/3, seed deadline-submission-tool-stressed-a6e5·3cc25f7d·2026-12-22·r0) · redesign: full · the dev-only component sheet · v2.0.0 */
+
+/* Layout of the dev preview only. Tokens from src/shared/ui/tokens.css. */
+body {
+  margin: 0;
+  background: var(--border-control);
+}
+.pv-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--rule-hair);
+}
+.pv-col {
+  min-width: 0;
+  padding: var(--space-5);
+}
+.pv-col > h1,
+.pv-col > h2 {
+  text-wrap: balance;
+}
+.pv-col > h1 {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+}
+.pv-col > h2 {
+  margin: var(--space-5) 0 var(--space-3);
+  padding-top: var(--space-5);
+  border-top: var(--rule-hair) solid var(--border);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+}
+.pv-panel {
+  width: 360px;
+  max-width: 100%;
+  border: var(--rule-hair) solid var(--border);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  background: var(--bg);
+}
+.pv-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) 0;
+}
+.pv-wordmark {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+}
+.pv-sync {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.pv-plate {
+  padding: 0 var(--space-4);
+}
+.pv-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--rule-hair) solid var(--border);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.pv-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.pv-stack {
+  display: grid;
+  gap: var(--space-3);
+}
+.pv-state {
+  margin: 0;
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+.pv-state figcaption {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.pv-modal-frame {
+  position: relative;
+  height: 380px;
+  transform: translateZ(0);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+.pv-modal-frame .mw-scrim {
+  position: absolute;
+}
+.pv-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+.pv-swatches figure {
+  margin: 0;
+}
+.pv-swatches i {
+  display: block;
+  height: 32px;
+  border: var(--rule-hair) solid var(--border);
+  border-radius: var(--radius-control);
+}
+.pv-swatches figcaption {
+  margin-top: var(--space-1);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
