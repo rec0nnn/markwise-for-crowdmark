@@ -1,0 +1,125 @@
+/* Hallmark · checked · tokens for app screen · genre: modern-minimal · theme: Wayfind (deal 3/3, seed deadline-submission-tool-stressed-a6e5·3cc25f7d·2026-12-22·r0) · redesign: full · modes: light+dark · contrast: pass · v2.0.0 */
+
+/*
+ * Markwise design tokens: the only place colours, fonts and sizes are defined.
+ *
+ * Wayfind, held to the product's spec: cool grey paper and blue-black ink, 2px ink borders on
+ * controls and plates, figures in the system mono. System fonts only, weights 400 and 500, sizes
+ * 12/14/16/24, spacing 4 to 24, radius 8 on controls and 12 on panels. Colour means status and
+ * nothing else: danger = overdue or due within 24 h, warning = within 48 h, success = submitted,
+ * always beside a word or an icon.
+ *
+ * Modes: extension pages follow the system setting; data-mode="light" | "dark" forces one on any
+ * element (the dev preview uses it, and the plate uses dark as its ink field). Shadow roots on
+ * Crowdmark resolve on :host and stay light, because Crowdmark's pages are light only.
+ *
+ * Contrast (WCAG), checked numerically in both modes against --bg and --raised:
+ *   text 15.9:1 or more, secondary 6.2:1, danger 5.7:1, warning 5.4:1, success 5.4:1,
+ *   control edges and focus ring 3.4:1.
+ */
+
+:root,
+:host,
+[data-mode='light'] {
+  color-scheme: light;
+
+  /* paper and ink */
+  --bg: oklch(99.5% 0.004 250);
+  --raised: oklch(95.5% 0.006 250);
+  --text: oklch(18% 0.014 262);
+  --text-2: oklch(46% 0.016 260);
+  --border: oklch(89% 0.009 250);
+  --border-control: oklch(60% 0.014 255);
+  --on-primary: oklch(99.5% 0.004 250);
+  --hover: oklch(18% 0.014 262 / 0.05);
+  --press: oklch(18% 0.014 262 / 0.1);
+  --scrim: oklch(18% 0.014 262 / 0.5);
+  --focus: oklch(18% 0.014 262);
+
+  /* status */
+  --danger: oklch(50% 0.18 27);
+  --warning: oklch(50% 0.11 65);
+  --success: oklch(48% 0.11 150);
+
+  /* type: the system's own faces, two weights, four sizes */
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-figure: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Segoe UI Mono', Consolas, monospace;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 24px;
+  --weight: 400;
+  --weight-strong: 500;
+  --leading: 1.5;
+  --leading-tight: 1.2;
+
+  /* space, rules, shape */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --rule-hair: 1px;
+  --rule-bar: 2px;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --control-height: 36px;
+  --hit-slop: -4px;
+  --shadow-panel: 0 24px 40px -24px oklch(8% 0.01 260 / 0.6);
+
+  /* motion and layers */
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --z-panel: 2147483646;
+  --z-modal: 2147483647;
+
+  /* the plate's edge reads the surrounding ink: invisible on light paper, a light rule on dark */
+  --plate-edge: var(--text);
+}
+
+/* Night: re-derived, never inverted. Elevation is lightness; shadows are off. */
+[data-mode='dark'] {
+  color-scheme: dark;
+  --bg: oklch(17% 0.012 262);
+  --raised: oklch(21% 0.013 262);
+  --text: oklch(95.5% 0.005 250);
+  --text-2: oklch(74% 0.012 255);
+  --border: oklch(31% 0.014 262);
+  --border-control: oklch(58% 0.014 258);
+  --on-primary: oklch(17% 0.012 262);
+  --hover: oklch(95.5% 0.005 250 / 0.06);
+  --press: oklch(95.5% 0.005 250 / 0.12);
+  --scrim: oklch(8% 0.01 262 / 0.6);
+  --focus: oklch(95.5% 0.005 250);
+  --danger: oklch(76% 0.13 25);
+  --warning: oklch(82% 0.12 78);
+  --success: oklch(79% 0.12 150);
+  --shadow-panel: none;
+}
+/* A dark region passes its light ink to plates inside it; the plate itself (dark too) must not. */
+[data-mode='dark']:not(.mw-plate) {
+  --plate-edge: var(--text);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) {
+    color-scheme: dark;
+    --bg: oklch(17% 0.012 262);
+    --raised: oklch(21% 0.013 262);
+    --text: oklch(95.5% 0.005 250);
+    --text-2: oklch(74% 0.012 255);
+    --border: oklch(31% 0.014 262);
+    --border-control: oklch(58% 0.014 258);
+    --on-primary: oklch(17% 0.012 262);
+    --hover: oklch(95.5% 0.005 250 / 0.06);
+    --press: oklch(95.5% 0.005 250 / 0.12);
+    --scrim: oklch(8% 0.01 262 / 0.6);
+    --focus: oklch(95.5% 0.005 250);
+    --danger: oklch(76% 0.13 25);
+    --warning: oklch(82% 0.12 78);
+    --success: oklch(79% 0.12 150);
+    --shadow-panel: none;
+    --plate-edge: var(--text);
+  }
+}

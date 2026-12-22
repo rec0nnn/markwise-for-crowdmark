@@ -1,0 +1,594 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Wayfind (deal 3/3, seed deadline-submission-tool-stressed-a6e5·3cc25f7d·2026-12-22·r0) · redesign: full
+ * nav: the panel's own top bar, a segmented tab strip · signature: the next-deadline plate, an ink field holding the countdown · states: first use, nothing due, out of date, couldn't read, loading, error · wayfind: platform by day, night by system setting
+ * axes: light/sans+mono figures/cool · posture: restrained (colour is status only) · modes: light+dark · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: S, a list of rows could be any to-do app; the deadline plate and ink-ruled group heads make it a departure board for coursework */
+
+/*
+ * Markwise components. Every value comes from tokens.css.
+ * Used by the Preact components in this folder and, as plain classes, by the panels injected into
+ * Crowdmark (shadow.ts puts this file in their shadow roots).
+ */
+
+html,
+body {
+  overflow-x: clip;
+}
+
+.mw-root,
+.mw-root *,
+.mw-root *::before,
+.mw-root *::after {
+  box-sizing: border-box;
+}
+.mw-root {
+  font: var(--weight) var(--text-md) / var(--leading) var(--font);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+.mw-root ::selection {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* Figures: times, counts and grades line up in tabular numbers. The mono is kept for the plate,
+   where the figure stands alone like a departure board; beside words it spaces them apart. */
+.mw-figure {
+  font-variant-numeric: tabular-nums;
+}
+.mw-plate .mw-figure {
+  font-family: var(--font-figure);
+}
+.mw-num {
+  font-variant-numeric: tabular-nums;
+}
+.mw-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Button: 2px ink edge, filled ink for the one primary ---------- */
+.mw-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: var(--rule-bar) solid var(--text);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font: var(--weight-strong) var(--text-md) / var(--leading-tight) var(--font);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* 44px hit target around a 36px control. The is-* classes force a state in the dev preview. */
+.mw-btn::after {
+  content: '';
+  position: absolute;
+  inset: var(--hit-slop);
+}
+.mw-btn:hover,
+.mw-btn.is-hover {
+  background: var(--hover);
+}
+.mw-btn:active,
+.mw-btn.is-active {
+  background: var(--press);
+  transform: translateY(1px);
+}
+.mw-btn:focus-visible,
+.mw-btn.is-focus {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: var(--rule-bar);
+}
+.mw-btn:disabled,
+.mw-btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+.mw-btn[aria-busy='true'] {
+  cursor: progress;
+}
+.mw-btn--primary {
+  background: var(--text);
+  color: var(--on-primary);
+}
+.mw-btn--primary:hover,
+.mw-btn--primary.is-hover {
+  background: color-mix(in oklab, var(--text) 86%, var(--bg));
+}
+.mw-btn--primary:active,
+.mw-btn--primary.is-active {
+  background: color-mix(in oklab, var(--text) 78%, var(--bg));
+}
+.mw-btn--quiet {
+  border-color: transparent;
+  padding: 0 var(--space-2);
+  text-decoration: underline;
+  text-decoration-thickness: var(--rule-hair);
+  text-underline-offset: 0.2em;
+}
+.mw-btn--block {
+  width: 100%;
+}
+
+/* ---------- Plate: the next deadline, an ink field holding one figure ---------- */
+.mw-plate {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: var(--rule-bar) solid var(--plate-edge);
+  border-radius: var(--radius-panel);
+  background: var(--bg);
+  color: var(--text);
+  text-decoration: none;
+}
+a.mw-plate:hover {
+  background: var(--raised);
+}
+a.mw-plate:active {
+  background: var(--press);
+}
+a.mw-plate:focus-visible {
+  outline: var(--rule-bar) solid var(--plate-edge);
+  outline-offset: var(--rule-bar);
+}
+.mw-plate__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+.mw-plate__figure {
+  margin: 0;
+  font: var(--weight-strong) var(--text-xl) / var(--leading-tight) var(--font-figure);
+  font-variant-numeric: tabular-nums;
+}
+.mw-plate__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.mw-plate__sub {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Row: one line of a list, hairlines between ---------- */
+.mw-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* Hairlines inset to the same edge as the group heads, so the rules line up. */
+.mw-row + .mw-row {
+  background: linear-gradient(var(--border), var(--border)) var(--space-4) 0 / calc(100% - var(--space-4) * 2) var(--rule-hair) no-repeat;
+}
+.mw-modal__body .mw-row + .mw-row {
+  background-position: 0 0;
+  background-size: 100% var(--rule-hair);
+}
+.mw-row__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
+  color: inherit;
+  text-decoration: none;
+}
+button.mw-row__link {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+a.mw-row__link:hover,
+button.mw-row__link:hover {
+  background: var(--hover);
+}
+a.mw-row__link:active,
+button.mw-row__link:active {
+  background: var(--press);
+}
+a.mw-row__link:focus-visible,
+button.mw-row__link:focus-visible {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: calc(var(--rule-bar) * -1);
+}
+.mw-row__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mw-row__title {
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+  overflow-wrap: break-word;
+}
+.mw-row__sub {
+  margin-top: var(--space-1);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+  overflow-wrap: break-word;
+}
+.mw-row__end {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  text-align: right;
+}
+.mw-row--muted .mw-row__title {
+  color: var(--text-2);
+  font-weight: var(--weight);
+}
+
+/* ---------- StatusLabel: icon and word, coloured by status ---------- */
+.mw-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+}
+.mw-status svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+.mw-status--danger {
+  color: var(--danger);
+}
+.mw-status--warning {
+  color: var(--warning);
+}
+.mw-status--success {
+  color: var(--success);
+}
+
+/* ---------- SectionHeading: a board's head, ruled in ink ---------- */
+.mw-section-heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 var(--space-4);
+  padding: var(--space-5) 0 var(--space-2);
+  border-bottom: var(--rule-bar) solid var(--text);
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+}
+.mw-section-heading__count {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight);
+}
+.mw-section-heading__action {
+  margin-left: auto;
+}
+.mw-section-heading--danger {
+  color: var(--danger);
+}
+/* A collapsed group: nothing hangs under it, so the ink rule steps down to a hairline. */
+.mw-section-heading--collapsed {
+  padding-bottom: var(--space-3);
+  border-bottom: var(--rule-hair) solid var(--border);
+}
+
+/* ---------- Tabs: cells sharing one ink edge; the chosen one fills ---------- */
+.mw-tabs {
+  display: flex;
+  margin: var(--space-3) var(--space-4);
+  border: var(--rule-bar) solid var(--text);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+.mw-tab {
+  flex: 1;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: var(--weight-strong) var(--text-md) / var(--leading-tight) var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mw-tab + .mw-tab {
+  border-left: var(--rule-bar) solid var(--text);
+}
+.mw-tab:hover {
+  background: var(--hover);
+}
+.mw-tab:active {
+  background: var(--press);
+}
+.mw-tab[aria-selected='true'] {
+  background: var(--text);
+  color: var(--on-primary);
+}
+.mw-tab:focus-visible {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: calc(var(--rule-bar) * -2);
+}
+.mw-tab[aria-selected='true']:focus-visible {
+  outline-color: var(--on-primary);
+}
+
+/* ---------- Modal ---------- */
+.mw-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: var(--scrim);
+}
+.mw-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 100%);
+  max-height: min(85dvh, 720px);
+  border: var(--rule-bar) solid var(--text);
+  border-radius: var(--radius-panel);
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: var(--shadow-panel);
+}
+.mw-modal__head {
+  padding: var(--space-5) var(--space-5) var(--space-3);
+}
+.mw-modal__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.mw-modal__intro {
+  margin: var(--space-1) 0 0;
+  color: var(--text-2);
+}
+.mw-modal__body {
+  flex: 1;
+  overflow-y: auto;
+  margin: 0 var(--space-5);
+  border-top: var(--rule-bar) solid var(--text);
+}
+.mw-modal__body .mw-row__link {
+  padding-inline: 0;
+}
+.mw-modal__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border-top: var(--rule-hair) solid var(--border);
+}
+.mw-modal__foot .mw-label {
+  margin-right: auto;
+}
+
+/* ---------- EmptyState ---------- */
+.mw-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4);
+}
+.mw-empty__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+}
+.mw-empty__body {
+  margin: 0;
+  max-width: 45ch;
+  color: var(--text-2);
+}
+.mw-empty .mw-btn {
+  margin-top: var(--space-2);
+}
+
+/* ---------- Notice: a quiet well; the title carries the status ---------- */
+.mw-notice {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  color: var(--text);
+}
+.mw-notice__icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: var(--space-1);
+  color: var(--text-2);
+}
+.mw-notice__main {
+  flex: 1;
+  min-width: 0;
+}
+.mw-notice__title {
+  margin: 0;
+  font-weight: var(--weight-strong);
+}
+.mw-notice__body {
+  margin: 0;
+  max-width: 65ch;
+  color: var(--text-2);
+}
+.mw-notice__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.mw-notice--danger .mw-notice__icon,
+.mw-notice--danger .mw-notice__title {
+  color: var(--danger);
+}
+.mw-notice--warning .mw-notice__icon,
+.mw-notice--warning .mw-notice__title {
+  color: var(--warning);
+}
+.mw-notice--success .mw-notice__icon,
+.mw-notice--success .mw-notice__title {
+  color: var(--success);
+}
+
+/* ---------- Form controls ---------- */
+.mw-switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border: var(--rule-bar) solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  cursor: pointer;
+}
+.mw-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--space-1);
+  background: var(--border-control);
+}
+.mw-switch:hover {
+  border-color: var(--text);
+}
+.mw-switch:active::after {
+  opacity: 0.7;
+}
+.mw-switch:checked {
+  border-color: var(--text);
+  background: var(--text);
+}
+.mw-switch:checked::after {
+  transform: translateX(16px);
+  background: var(--on-primary);
+}
+.mw-switch:focus-visible {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: var(--rule-bar);
+}
+.mw-switch:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.mw-input,
+.mw-select {
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: var(--rule-bar) solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  color: var(--text);
+  font: var(--weight) var(--text-md) / var(--leading-tight) var(--font);
+}
+.mw-input::placeholder {
+  color: var(--text-2);
+}
+.mw-input:hover,
+.mw-input.is-hover,
+.mw-select:hover {
+  border-color: var(--text);
+}
+.mw-input:focus-visible,
+.mw-input.is-focus,
+.mw-select:focus-visible {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: 0;
+  border-color: var(--text);
+}
+.mw-input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.mw-input:disabled,
+.mw-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- "Markwise" label on injected UI, so it never passes for Crowdmark ---------- */
+.mw-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+}
+
+/* ---------- Motion: state only, and none under reduced motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .mw-btn,
+  .mw-row__link,
+  .mw-tab,
+  .mw-plate,
+  .mw-input,
+  .mw-select {
+    transition:
+      background-color var(--dur-micro) var(--ease-out),
+      border-color var(--dur-micro) var(--ease-out),
+      transform var(--dur-micro) var(--ease-out);
+  }
+  .mw-switch::after {
+    transition:
+      transform var(--dur-short) var(--ease-out),
+      opacity var(--dur-micro) var(--ease-out);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mw-btn,
+  .mw-row__link,
+  .mw-tab,
+  .mw-plate,
+  .mw-input,
+  .mw-select,
+  .mw-switch::after {
+    transition: none;
+  }
+  .mw-btn:active {
+    transform: none;
+  }
+}
