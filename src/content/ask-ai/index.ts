@@ -10,7 +10,7 @@ import { loadLazyBundle, type ContentFeature, type FeatureHandle, type PageConte
 import { readGradedPage, waitFor, type GradedPage } from '../archive/collect';
 import { getMultipleChoiceResults, type GradedPageImage, type MultipleChoiceResult } from '../crowdmark/graded';
 import { getItem, getSettings, setItem } from '../../shared/storage';
-import type { AiProvider, QuestionResult } from '../../shared/types';
+import type { AiProvider, GradedAssessment, QuestionResult } from '../../shared/types';
 import {
   AI_PROVIDERS,
   MAX_ATTACH_IMAGES,
@@ -90,13 +90,49 @@ export function mcOptionText(r: MultipleChoiceResult): string {
   return `${mcLabel(r.number)} · you chose ${chose}, answer ${r.answer.join('/')}`;
 }
 
-/** Questions that are only the bubble sheet (all their pages are multiple-choice scans). */
+/**
+ * Questions that are only the bubble sheet: every page they own is a multiple-choice scan. A
+ * question with no pages isn't one (nothing to show either way). No guessing from labels: they
+ * differ by school and instructor.
+ */
 export function bubbleSheetQuestions(questions: QuestionResult[], images: GradedPageImage[]): Set<string> {
   return new Set(
-    questions
-      .filter((q) => q.pageRefs.length > 0 && q.pageRefs.every((p) => images[p - 1]?.multipleChoice))
-      .map((q) => q.label),
+    questions.filter((q) => q.pageRefs.length > 0 && q.pageRefs.every((p) => images[p - 1]?.multipleChoice)).map((q) => q.label),
   );
+}
+
+/**
+ * The page's grade, filled in from what Markwise saved from Crowdmark's result data, question by
+ * question (matched by label). On scanned tests the page shows no maximum per question ("SA1 ·
+ * 0 pts"); the saved data has it. Which picture belongs to which question comes from the page
+ * itself whenever it says (it is what the student sees); saved page positions only fill gaps.
+ * Saved questions the page doesn't show are added at the end.
+ */
+export function preferStored(page: GradedPage, stored: GradedAssessment | undefined): GradedPage {
+  if (!stored || stored.assessmentId !== page.assessment.assessmentId || !stored.questions.length) return page;
+  const saved = new Map(stored.questions.map((q) => [q.label, q]));
+  const pageCount = page.images.length;
+  const inRange = (refs: number[]) => refs.filter((p) => p >= 1 && p <= pageCount);
+  let changed = false;
+  const questions = page.assessment.questions.map((q) => {
+    const s = saved.get(q.label);
+    saved.delete(q.label);
+    if (!s) return q;
+    const merged: QuestionResult = {
+      ...q,
+      score: q.score ?? s.score,
+      outOf: q.outOf > 0 ? q.outOf : s.outOf,
+      comments: q.comments.length ? q.comments : s.comments,
+      pageRefs: q.pageRefs.length ? q.pageRefs : inRange(s.pageRefs),
+    };
+    if (merged.outOf !== q.outOf || merged.score !== q.score || merged.comments !== q.comments || merged.pageRefs !== q.pageRefs) changed = true;
+    return merged;
+  });
+  for (const s of saved.values()) {
+    questions.push({ ...s, pageRefs: inRange(s.pageRefs) });
+    changed = true;
+  }
+  return changed ? { ...page, assessment: { ...page.assessment, questions } } : page;
 }
 
 /**
@@ -157,7 +193,9 @@ export function startAskAi(page: PageContext): FeatureHandle {
     const read = () => readGradedPage(document, location.href);
     const found = await waitFor(read, { timeoutMs: RENDER_WAIT_MS, signal: life.signal });
     if (life.signal.aborted || !found?.ok || !found.value) return;
-    const first: GradedPage = found.value;
+    const stored = (await getItem('grades'))?.[slug];
+    if (life.signal.aborted) return;
+    const first: GradedPage = preferStored(found.value, stored);
     const mcAll = getMultipleChoiceResults(document);
     const sheets = mcAll.length ? bubbleSheetQuestions(first.assessment.questions, first.images) : new Set<string>();
     const written = orderQuestions(first.assessment.questions.filter((q) => !sheets.has(q.label)));
@@ -202,7 +240,7 @@ export function startAskAi(page: PageContext): FeatureHandle {
       if (!q) return;
       // Read the page again: image links are signed and expire.
       const now = read();
-      const graded = now.ok && now.value ? now.value : first;
+      const graded = now.ok && now.value ? preferStored(now.value, stored) : first;
       const mcPage = mc ? mcPageFor(mc) : undefined;
       const refs = mc ? (mcPage ? [mcPage] : []) : pagesFor(q, graded.images.length);
       if (!refs.length) {

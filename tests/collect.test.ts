@@ -67,9 +67,12 @@ describe('parseCourseTimed', () => {
   it('reads timed fields per exam master; leaves out those without them', () => {
     const body = structuredClone(math135) as { included: { type: string; id: string; attributes: Record<string, unknown> }[] };
     const w3m = body.included.find((x) => x.id === 'w3-13afe')!;
-    Object.assign(w3m.attributes, { 'is-timed-enabled': false, 'timed-hours': null, 'timed-minutes': 30 });
+    Object.assign(w3m.attributes, { 'is-timed-enabled': null, 'timed-hours': null, 'timed-minutes': 30 });
     const t = parseCourseTimed(body);
     expect(t.get('w3-13afe')).toBe(true);
+    // Timing switched off wins over a leftover limit (real W1: is-timed-enabled false, timed-hours 1).
+    Object.assign(w3m.attributes, { 'is-timed-enabled': false, 'timed-hours': 1, 'timed-minutes': null });
+    expect(parseCourseTimed(body).get('w3-13afe')).toBe(false);
     expect(t.has('w2-42c4b')).toBe(false);
     expect(parseCourseTimed(null).size).toBe(0);
   });
@@ -122,6 +125,8 @@ describe('what needs fetching', () => {
     const one = [w3];
     expect(planCollection(one, { grades: {}, receipts: {}, collectGrades: true })).toEqual({ grades: one, receipts: one });
     expect(planCollection(one, { grades: {}, receipts: {}, collectGrades: false }).grades).toEqual([]);
+    // Already found timed while this page is open (real case: W1 has a leftover 1-hour limit): not checked again.
+    expect(planCollection(one, { grades: {}, receipts: {}, collectGrades: true }, new Set([one[0]!.slug]))).toEqual({ grades: [], receipts: [] });
   });
 });
 

@@ -23,6 +23,7 @@ import {
   questionOptionText,
   startAskAi,
   filledStatus,
+  preferStored,
 } from '../src/content/ask-ai/index';
 import { ASK_AI_HOST_ID } from '../src/content/ask-ai/ui';
 import type { AiProvider, QuestionResult } from '../src/shared/types';
@@ -187,6 +188,52 @@ describe('multiple choice on a scanned test (CS 135 Midterm)', () => {
     expect(c.likely).toEqual([2, 3, 4, 5, 6]); // after the cover, before Q2
     expect(guessMcPage(1, 17, c.likely)).toBe(2);
     expect(guessMcPage(17, 17, c.likely)).toBe(6);
+  });
+
+  it('a question with no pages is never taken for the bubble sheet, whatever its label', () => {
+    const imgs = [
+      { questionLabel: 'LA6', url: 'a', width: 0, height: 0 },
+      { questionLabel: 'LA6', url: 'b', width: 0, height: 0, multipleChoice: true },
+    ];
+    const qs = [
+      { label: 'LA6', score: 3, outOf: 3, comments: [], pageRefs: [1] },
+      { label: 'MC p1', score: 15, outOf: 21, comments: [], pageRefs: [] },
+      { label: 'Part A', score: 15, outOf: 21, comments: [], pageRefs: [2] },
+    ];
+    expect([...bubbleSheetQuestions(qs, imgs)]).toEqual(['Part A']);
+  });
+
+  it('fills in saved result data question by question; the page decides which picture is which', () => {
+    const imgs = [
+      { questionLabel: 'SA1', url: 'a', width: 0, height: 0 },
+      { questionLabel: 'MC p1', url: 'b', width: 0, height: 0, multipleChoice: true },
+    ];
+    const fromPage = [
+      { label: 'SA1', score: 0, outOf: 0, comments: [], pageRefs: [1] },
+      { label: 'MC p1', score: 15, outOf: 0, comments: [], pageRefs: [2] },
+    ];
+    const page = { assessment: { ...a, questions: fromPage }, images: imgs } as unknown as Parameters<typeof preferStored>[0];
+    const saved = {
+      ...a,
+      questions: [
+        // Saved with no page for the sheet, and a stale position for SA1: the page wins.
+        { label: 'MC p1', score: 15, outOf: 21, comments: [], pageRefs: [] },
+        { label: 'SA1', score: 0, outOf: 2, comments: ['Wrong sign.'], pageRefs: [5] },
+        { label: 'SA2', score: 1, outOf: 2, comments: [], pageRefs: [1, 9] },
+      ],
+    };
+    const merged = preferStored(page, saved).assessment.questions;
+    expect(merged).toEqual([
+      { label: 'SA1', score: 0, outOf: 2, comments: ['Wrong sign.'], pageRefs: [1] },
+      { label: 'MC p1', score: 15, outOf: 21, comments: [], pageRefs: [2] },
+      { label: 'SA2', score: 1, outOf: 2, comments: [], pageRefs: [1] },
+    ]);
+    expect([...bubbleSheetQuestions(merged, imgs)]).toEqual(['MC p1']);
+    expect(preferStored(page, undefined)).toBe(page);
+    expect(preferStored(page, { ...saved, assessmentId: 'other' })).toBe(page);
+    // Nothing to add: the same object back.
+    const full = { ...page, assessment: { ...page.assessment, questions: merged } } as typeof page;
+    expect(preferStored(full, saved)).toBe(full);
   });
 
   it('offers every page when multiple choice shares pages with written questions (real MATH 137 Midterm layout)', () => {

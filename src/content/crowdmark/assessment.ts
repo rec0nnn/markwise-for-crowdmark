@@ -45,12 +45,24 @@ export function parseAssessmentInfo(body: unknown, slug: string): AssessmentInfo
   // These fields are present (null when off) on real pages. If they're missing, the API changed:
   // treat as timed so Markwise stays out of the way.
   if (!('is-timed-enabled' in a) || !('timed-hours' in a) || !('timed-minutes' in a)) return fail();
-  const hours = Number(a['timed-hours'] ?? 0);
-  const minutes = Number(a['timed-minutes'] ?? 0);
-  const timed = a['is-timed-enabled'] === true || hours > 0 || minutes > 0 || Number.isNaN(hours + minutes);
+  const timed = isTimed(a);
   const assignment = body.data.find((d) => isObj(d) && d.type === 'assignments');
   const submitted = isObj(assignment) && isObj(assignment.attributes) && !!assignment.attributes['submitted-at'];
   return { slug, type: a.type, timed, submitted };
+}
+
+/**
+ * The timed rule, given an exam master's attributes (with the three timed fields present).
+ * Crowdmark's switch decides when it's set: `is-timed-enabled: false` is untimed even with a
+ * leftover time limit (real case: W1, "timed-hours": 1 with timing off). When the switch isn't set
+ * (null), any time limit counts as timed, and an unreadable one does too.
+ */
+export function isTimed(a: Record<string, unknown>): boolean {
+  if (a['is-timed-enabled'] === true) return true;
+  if (a['is-timed-enabled'] === false) return false;
+  const hours = Number(a['timed-hours'] ?? 0);
+  const minutes = Number(a['timed-minutes'] ?? 0);
+  return hours > 0 || minutes > 0 || Number.isNaN(hours + minutes);
 }
 
 /** The Guard runs only on untimed, student-uploaded assignments. */

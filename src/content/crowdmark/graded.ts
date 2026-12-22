@@ -363,9 +363,21 @@ export function parseStudentResult(body: unknown, url: string): GradedAssessment
       return null;
     }
 
-    // Each page's 1-based position on the graded page.
+    // Each page record's 1-based slot in display order. Crowdmark's own numbers only set the order:
+    // they can start at 2 (a test's cover page isn't shown) or skip. Ownership is worked out over
+    // every slot, then turned into picture positions (see shownAt) so blank pages shift nothing.
     const pages = sortedPages(included);
     const position = new Map(pages.map((p, i) => [p.id, i + 1]));
+    // pageRefs count only pages with a picture, exactly as the graded page (and getGradedPageImages)
+    // shows them. A page with no scan (an unanswered question, W1/W2-style) has no position.
+    const shownAt = new Map<number, number>();
+    pages.forEach((p, i) => {
+      if (str(p.attributes?.url)) shownAt.set(i + 1, shownAt.size + 1);
+    });
+    // Scanned bubble sheets ("is-omr"). The MATH 137 Midterm links its multiple-choice question to
+    // no page at all, so this is how that question gets its sheet.
+    const omrPages = pages.map((p, i) => (p.attributes?.['is-omr'] === true ? i + 1 : null)).filter((n): n is number => n !== null);
+    const toShown = (slots: number[]) => slots.map((s) => shownAt.get(s)).filter((n): n is number => n !== undefined);
     const pageByMasterPage = new Map<string, string>();
     for (const p of pages) {
       const mp = relId(p, 'exam-master-page');
@@ -414,7 +426,8 @@ export function parseStudentResult(body: unknown, url: string): GradedAssessment
       if (start != null) {
         const next = startPages.find((s) => s > start) ?? pages.length + 1;
         for (let p = start; p < next; p++) pageRefs.push(p);
-      }
+      } else if (mc) pageRefs.push(...omrPages);
+      const shown = toShown(pageRefs);
 
       const text = comments
         .filter((c) => relId(c, 'exam-question') === q.id)
@@ -430,7 +443,7 @@ export function parseStudentResult(body: unknown, url: string): GradedAssessment
         .sort((a, b) => a.page - b.page || a.y - b.y)
         .map((c) => c.text);
 
-      questions.push({ label, score: earned, outOf: max, comments: text, pageRefs });
+      questions.push({ label, score: earned, outOf: max, comments: text, pageRefs: shown });
     });
 
     return {
