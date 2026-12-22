@@ -19,8 +19,9 @@ import {
 } from './crowdmark/api';
 import { onParseFailure } from './crowdmark/index';
 import { parseSubmissionLog } from './crowdmark/submission-log';
-import { whenUploadBoxAppears } from './crowdmark/upload-page';
+import { receiptNoticeAnchor, whenUploadBoxAppears } from './crowdmark/upload-page';
 import { showBanner } from './ui/banner';
+import { hideReceiptNotice, receiptNotice, showReceiptNotice } from './ui/receipt';
 import { assessmentInfoSlug, guardEligible, parseAssessmentInfo, type AssessmentInfo } from './crowdmark/assessment';
 import type { GuardHandle } from './guard/guard';
 import { FEATURES } from './features/index';
@@ -125,7 +126,7 @@ function warnUploadFailed(r: Receipt): void {
     showBanner({
       tone: 'error',
       title: `Upload failed: ${name}`,
-      body: `Crowdmark's submission log shows a failed upload (${when}) with no successful processing after it. Open the assessment and check every question has your pages, then submit again.`,
+      body: `Crowdmark's log shows a failed upload at ${when} and nothing processed after it. Open the assessment, check every question has your pages, then submit again.`,
     });
   }
   const msg: UploadFailedMessage = { type: MSG_UPLOAD_FAILED, assignmentId: r.assignmentId };
@@ -277,9 +278,48 @@ async function updateFeatures(): Promise<void> {
   features.update(page, await getSettings());
 }
 
+// ---- Submission receipt (an inline notice on untimed assessment pages) ----
+// Same gate as the Guard: nothing until the metadata says untimed. Waits up to 15 s for Crowdmark
+// to render the page before placing it, and updates in place as receipts arrive.
+let receiptWait: ReturnType<typeof setInterval> | null = null;
+
+async function updateReceipt(): Promise<void> {
+  if (receiptWait) clearInterval(receiptWait);
+  receiptWait = null;
+  const slug = currentAssessmentSlug();
+  const info = slug ? assessmentInfo.get(slug) : undefined;
+  if (!slug || !info || info.timed) {
+    hideReceiptNotice();
+    return;
+  }
+  const records = (await getItem('assessments')) ?? {};
+  const record = Object.values(records).find((r) => r.slug === slug);
+  const receipt = record ? (await getItem('receipts'))?.[record.id] : undefined;
+  if (currentAssessmentSlug() !== slug) return; // the student moved on meanwhile
+  const notice = receiptNotice(info.submitted, receipt, record, new Date(), localTimeZone());
+  if (!notice) {
+    hideReceiptNotice();
+    return;
+  }
+  const place = () => {
+    const anchor = receiptNoticeAnchor();
+    if (anchor) showReceiptNotice(notice, anchor);
+    return !!anchor;
+  };
+  if (place()) return;
+  const started = Date.now();
+  receiptWait = setInterval(() => {
+    if (place() || Date.now() - started > ROUTE_WAIT_MS || currentAssessmentSlug() !== slug) {
+      clearInterval(receiptWait!);
+      receiptWait = null;
+    }
+  }, 250);
+}
+
 /** Re-evaluates everything that depends on the current page. */
 function updatePage(): void {
   void updateGuard();
+  void updateReceipt().catch(reportUpdateError);
   void updateFeatures().catch((err: unknown) => console.warn('[Markwise] features update failed', err));
 }
 
@@ -356,6 +396,7 @@ try {
       updatePage();
     }
   }, 500);
+  const offReceipts = onItemChanged('receipts', () => void updateReceipt().catch(reportUpdateError));
   onItemChanged('settings', () => {
     void getSettings().then((s) => {
       collectAllowed = s.autoCollectEnabled;
@@ -368,6 +409,8 @@ try {
     window.removeEventListener('message', onMessage);
     clearInterval(routeTimer);
     stopCollecting();
+    offReceipts();
+    if (receiptWait) clearInterval(receiptWait);
   };
 } catch (err) {
   // Never break the host page.

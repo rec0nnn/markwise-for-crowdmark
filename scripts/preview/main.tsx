@@ -45,7 +45,7 @@ async function main() {
     document.body.style.cssText = 'margin:0;background:#f4f5f7;font-family:Helvetica,Arial,sans-serif';
     app.innerHTML = `<div style="max-width:780px;margin:40px auto;background:#fff;padding:40px;box-shadow:0 1px 3px rgba(0,0,0,.1)">
       <h1 style="margin:0 0 8px">W3</h1><p style="color:#555">My score <b style="color:#0a7d3b;font-size:28px">98.3%</b> (29.5/30)</p>
-      <div style="height:900px;margin-top:24px;background:repeating-linear-gradient(#fff 0 28px,#e8eef7 28px 29px);border:1px solid #ddd"></div></div>`;
+      <section class="main-content"><div style="height:900px;margin-top:24px;background:repeating-linear-gradient(#fff 0 28px,#e8eef7 28px 29px);border:1px solid #ddd"></div></section></div>`;
     const { createAskAiPanel } = await import('../../src/content/ask-ai/ui');
     const p = createAskAiPanel({
       providerName: 'Claude',
@@ -100,8 +100,28 @@ async function main() {
       if (qp.get('upload') === 'open') p.open();
     }
     const { showBanner } = await import('../../src/content/ui/banner');
-    if (new URLSearchParams(location.search).has('banner'))
-      showBanner({ tone: 'error', title: 'An upload failed', body: 'W8 Q2: IMG_2231.HEIC did not upload. Check the submission log.' });
+    if (qp.has('banner'))
+      showBanner({
+        tone: 'error',
+        title: 'Upload failed: W8',
+        body: "Crowdmark's log shows a failed upload at Mon, Dec 21, 10:40 PM and nothing processed after it. Open the assessment, check every question has your pages, then submit again.",
+      });
+    const receipt = qp.get('receipt');
+    if (receipt) {
+      const { receiptNotice, showReceiptNotice } = await import('../../src/content/ui/receipt');
+      const { receiptNoticeAnchor } = await import('../../src/content/crowdmark/upload-page');
+      const now = new Date();
+      const ago = (min: number) => new Date(now.getTime() - min * 60_000).toISOString();
+      const rec = { id: 'a', slug: 'w3', title: 'W3', due: new Date(now.getTime() + 86_400_000).toISOString() } as never;
+      const base = { assignmentId: 'a', submittedAt: ago(8), processedAt: null, files: [], failures: [], savedAt: ago(1) };
+      const r =
+        receipt === 'processed' ? { ...base, status: 'processed' as const, processedAt: ago(6) }
+        : receipt === 'processing' ? { ...base, status: 'processing' as const }
+        : receipt === 'failed' ? { ...base, status: 'failed' as const, failures: [{ at: ago(7), note: 'Upload failed' }] }
+        : undefined;
+      const n = receiptNotice(true, r, rec, now, Intl.DateTimeFormat().resolvedOptions().timeZone);
+      if (n) showReceiptNotice(n, receiptNoticeAnchor()!);
+    }
   }
 }
 void main();
