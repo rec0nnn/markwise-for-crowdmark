@@ -2,30 +2,30 @@
 // reach it), fixed to the bottom-left corner. It uses no Crowdmark selectors. Light: no pdf-lib.
 // Owner: Agent D.
 
+import { SHADOW_CSS } from '../../shared/ui/shadow';
+import { ICONS } from '../../shared/ui/icons';
+
 const HOST_ID = 'markwise-archive-host';
 
-const CSS = `
-  .p { position: fixed; z-index: 2147483646; left: 16px; bottom: 16px; width: 280px;
-       font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #1d2939;
-       background: #fff; border: 1px solid #d0d5dd; border-radius: 8px; padding: 10px 12px;
-       box-shadow: 0 6px 24px rgba(16,24,40,.18); }
-  .h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 6px; }
-  .t { font-weight: 600; margin: 0; }
-  .x { border: 0; background: transparent; color: #667085; font-size: 16px; line-height: 1;
-       cursor: pointer; padding: 2px 4px; border-radius: 4px; }
-  .m { margin: 0 0 8px; color: #475467; font-size: 12px; white-space: pre-line; }
+const CSS = `${SHADOW_CSS}
+  .p { position: fixed; z-index: var(--z-panel); left: var(--space-4); bottom: var(--space-4);
+       width: min(300px, calc(100vw - var(--space-5))); padding: var(--space-3) var(--space-4);
+       border: var(--rule-bar) solid var(--text); border-radius: var(--radius-panel);
+       box-shadow: var(--shadow-panel); }
+  .h { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-1); }
+  .t { margin: 0; font-weight: var(--weight-strong); }
+  .x { min-width: 32px; min-height: 32px; padding: 0; margin-right: calc(var(--space-2) * -1); }
+  .x svg { width: 16px; height: 16px; }
+  .m { margin: 0 0 var(--space-3); color: var(--text-2); font-size: var(--text-sm); white-space: pre-line; }
   .m:empty { display: none; }
-  .bar { height: 6px; background: #eaecf0; border-radius: 3px; overflow: hidden; margin: 0 0 8px; }
+  .bar { height: var(--space-1); margin: 0 0 var(--space-3); overflow: hidden; border-radius: var(--space-1); background: var(--border); }
   .bar[hidden] { display: none; }
-  .fill { height: 100%; width: 0; background: #2e6fd8; transition: width .2s; }
-  .row { display: flex; gap: 8px; }
-  button.b { font: inherit; border-radius: 6px; padding: 5px 10px; cursor: pointer;
-             border: 1px solid #2e6fd8; background: #2e6fd8; color: #fff; }
-  button.b.secondary { background: #fff; color: #344054; border-color: #d0d5dd; }
-  button.b[hidden] { display: none; }
-  button:disabled { opacity: .6; cursor: default; }
-  button:focus-visible { outline: 2px solid #2e6fd8; outline-offset: 1px; }
-  .note { margin: 8px 0 0; font-size: 11px; color: #667085; }
+  .fill { height: 100%; background: var(--text); transform-origin: left; transform: scaleX(0); }
+  @media (prefers-reduced-motion: no-preference) { .fill { transition: transform var(--dur-short) var(--ease-out); } }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .mw-btn[hidden] { display: none; }
+  .foot { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin: var(--space-3) 0 0; }
+  .note { margin: 0; color: var(--text-2); font-size: var(--text-sm); }
   @media print { .p { display: none; } }
 `;
 
@@ -55,7 +55,7 @@ export function createArchivePanel(opts: PanelOptions): ArchivePanel {
   style.textContent = CSS;
 
   const box = document.createElement('div');
-  box.className = 'p';
+  box.className = 'mw-root p';
   box.setAttribute('role', 'region');
   box.setAttribute('aria-label', 'Markwise Archive');
 
@@ -65,10 +65,10 @@ export function createArchivePanel(opts: PanelOptions): ArchivePanel {
   title.className = 't';
   title.textContent = opts.title;
   const close = document.createElement('button');
-  close.className = 'x';
+  close.className = 'mw-btn mw-btn--quiet x';
   close.type = 'button';
   close.setAttribute('aria-label', 'Hide');
-  close.textContent = '×';
+  close.innerHTML = ICONS.close; // static SVG
   head.append(title, close);
 
   const msg = document.createElement('p');
@@ -89,10 +89,10 @@ export function createArchivePanel(opts: PanelOptions): ArchivePanel {
   const row = document.createElement('div');
   row.className = 'row';
   const action = document.createElement('button');
-  action.className = 'b';
+  action.className = 'mw-btn mw-btn--primary b';
   action.type = 'button';
   const cancel = document.createElement('button');
-  cancel.className = 'b secondary';
+  cancel.className = 'mw-btn mw-btn--secondary b secondary';
   cancel.type = 'button';
   cancel.textContent = 'Cancel';
   cancel.hidden = true;
@@ -101,8 +101,14 @@ export function createArchivePanel(opts: PanelOptions): ArchivePanel {
   const note = document.createElement('p');
   note.className = 'note';
   note.textContent = 'Made on this computer. Nothing is uploaded.';
+  const foot = document.createElement('div');
+  foot.className = 'foot';
+  const label = document.createElement('span');
+  label.className = 'mw-label';
+  label.textContent = 'Markwise';
+  foot.append(label, note);
 
-  box.append(head, msg, bar, row, note);
+  box.append(head, msg, bar, row, foot);
   root.append(style, box);
   document.documentElement.append(host);
 
@@ -122,7 +128,7 @@ export function createArchivePanel(opts: PanelOptions): ArchivePanel {
   const setProgress = (p: number | null) => {
     bar.hidden = p === null;
     const pct = Math.round(Math.max(0, Math.min(1, p ?? 0)) * 100);
-    fill.style.width = `${pct}%`;
+    fill.style.transform = `scaleX(${pct / 100})`;
     bar.setAttribute('aria-valuenow', String(pct));
   };
 

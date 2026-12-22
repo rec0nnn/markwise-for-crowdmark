@@ -204,9 +204,6 @@ button.link:focus-visible {
   @page {
     margin: 16mm 14mm;
   }
-  body {
-    font-size: 11pt;
-  }
   .study {
     max-width: none;
     padding: 0;
@@ -222,7 +219,7 @@ button.link:focus-visible {
   }
   .nb-link::after {
     content: ' ' attr(href);
-    font-size: 8pt;
+    font-size: var(--text-sm);
     word-break: break-all;
   }
   .nb-course {

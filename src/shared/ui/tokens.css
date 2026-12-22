@@ -132,15 +132,20 @@
     color-scheme: light;
     --bg: oklch(100% 0 0);
     --raised: oklch(100% 0 0);
-    --text: oklch(0% 0 0);
-    --text-2: oklch(0% 0 0);
+    --text: oklch(14% 0.012 262);
+    --text-2: oklch(14% 0.012 262);
     --border: oklch(70% 0 0);
     --border-control: oklch(40% 0 0);
     --on-primary: oklch(100% 0 0);
-    --focus: oklch(0% 0 0);
-    --danger: oklch(0% 0 0);
-    --warning: oklch(0% 0 0);
-    --success: oklch(0% 0 0);
+    --focus: oklch(14% 0.012 262);
+    --danger: oklch(14% 0.012 262);
+    --warning: oklch(14% 0.012 262);
+    --success: oklch(14% 0.012 262);
     --shadow-panel: none;
+    /* Print sizes in points, the paper's own unit. */
+    --text-sm: 9pt;
+    --text-md: 11pt;
+    --text-lg: 13pt;
+    --text-xl: 18pt;
   }
 }

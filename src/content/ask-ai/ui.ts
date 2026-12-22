@@ -1,48 +1,55 @@
 // "Ask AI" on-page panel: a small button in the bottom-right corner that opens a panel, in a
 // shadow root so Crowdmark's CSS can't reach it. No Crowdmark selectors. Light.
 
+import { SHADOW_CSS } from '../../shared/ui/shadow';
+import { ICONS } from '../../shared/ui/icons';
+
 export const ASK_AI_HOST_ID = 'markwise-ask-ai-host';
 
-const CSS = `
-  :host { all: initial; }
-  .wrap { position: fixed; z-index: 2147483645; right: 16px; bottom: 16px;
-          font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #1d2939; }
-  .pill { font: inherit; font-weight: 600; border: 1px solid #2e6fd8; background: #2e6fd8; color: #fff;
-          border-radius: 999px; padding: 7px 14px; cursor: pointer; box-shadow: 0 4px 14px rgba(16,24,40,.2); }
-  .p { width: 330px; background: #fff; border: 1px solid #d0d5dd; border-radius: 8px; padding: 10px 12px;
-       box-shadow: 0 6px 24px rgba(16,24,40,.18); }
+const CSS = `${SHADOW_CSS}
+  .wrap { position: fixed; z-index: var(--z-panel); right: var(--space-4); bottom: var(--space-4);
+          background: transparent; font-size: var(--text-sm); }
+  .pill { box-shadow: var(--shadow-panel); }
+  .p { width: min(340px, calc(100vw - var(--space-5))); max-height: calc(100dvh - var(--space-5) * 2); overflow-y: auto;
+       padding: var(--space-3) var(--space-4); border: var(--rule-bar) solid var(--text);
+       border-radius: var(--radius-panel); background: var(--bg); box-shadow: var(--shadow-panel); }
   .p[hidden], .pill[hidden] { display: none; }
-  .h { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; }
-  .t { font-weight: 600; margin: 0; }
-  .x { border: 0; background: transparent; color: #667085; font-size: 16px; line-height: 1; cursor: pointer; padding: 2px 4px; }
-  label { display: block; margin: 0 0 8px; font-size: 12px; color: #344054; }
-  label > span { display: block; margin-bottom: 3px; font-weight: 600; }
+  .h { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-2); }
+  .t { margin: 0; font-size: var(--text-md); font-weight: var(--weight-strong); }
+  .x { min-width: 32px; min-height: 32px; padding: 0; margin-right: calc(var(--space-2) * -1); }
+  .x svg { width: 16px; height: 16px; }
+  label { display: block; margin: 0 0 var(--space-3); }
+  label > span { display: block; margin-bottom: var(--space-1); font-weight: var(--weight-strong); }
   label[hidden] { display: none; }
-  label > small { display: block; margin-top: 3px; color: #667085; font-size: 11px; }
-  select, textarea { width: 100%; box-sizing: border-box; font: inherit; color: inherit; border: 1px solid #d0d5dd;
-                     border-radius: 6px; padding: 5px 6px; background: #fff; }
-  textarea { min-height: 72px; max-height: 180px; resize: vertical; font-size: 12px; }
-  .file { font-size: 12px; }
-  .file input { font-size: 11px; margin-top: 3px; max-width: 100%; }
-  .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  button.b { font: inherit; border-radius: 6px; padding: 5px 10px; cursor: pointer; border: 1px solid #2e6fd8;
-             background: #2e6fd8; color: #fff; }
-  button.b.secondary { background: #fff; color: #344054; border-color: #d0d5dd; }
-  button:disabled { opacity: .6; cursor: default; }
-  button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #2e6fd8; outline-offset: 1px; }
-  .m { margin: 8px 0 0; font-size: 12px; color: #475467; white-space: pre-line; }
+  label > small, .pages > small { display: block; margin-top: var(--space-1); color: var(--text-2); font-size: var(--text-sm); }
+  select { width: 100%; }
+  textarea { width: 100%; min-height: 72px; max-height: 180px; padding: var(--space-2); resize: vertical;
+             border: var(--rule-bar) solid var(--border-control); border-radius: var(--radius-control);
+             background: var(--bg); color: var(--text); font: inherit; }
+  textarea:hover { border-color: var(--text); }
+  textarea:focus-visible { outline: var(--rule-bar) solid var(--focus); outline-offset: var(--rule-hair); }
+  .file input { max-width: 100%; margin-top: var(--space-1); font: inherit; }
+  .file input:focus-visible { outline: var(--rule-bar) solid var(--focus); outline-offset: var(--rule-hair); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+  .row:empty { display: none; }
+  .m { margin: var(--space-3) 0 0; white-space: pre-line; }
   .m:empty { display: none; }
-  .m.err { color: #b42318; }
-  .note { margin: 8px 0 0; font-size: 11px; color: #667085; }
-  .pages { margin: 0 0 8px; font-size: 12px; color: #344054; border: 0; padding: 0; }
+  .m.err { color: var(--danger); font-weight: var(--weight-strong); }
+  .foot { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); margin: var(--space-3) 0 0; padding-top: var(--space-2);
+          border-top: var(--rule-hair) solid var(--border); }
+  .note { margin: 0; color: var(--text-2); font-size: var(--text-sm); }
+  .pages { margin: 0 0 var(--space-3); padding: 0; border: 0; min-width: 0; }
   .pages[hidden] { display: none; }
-  .pages > legend { font-weight: 600; margin-bottom: 3px; padding: 0; }
-  .pages > small { display: block; margin-top: 3px; color: #667085; font-size: 11px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 4px; max-height: 84px; overflow-y: auto; }
-  .chip { display: inline-flex; align-items: center; gap: 3px; margin: 0; padding: 2px 7px 2px 4px; border: 1px solid #d0d5dd;
-          border-radius: 999px; font-size: 12px; cursor: pointer; color: #344054; background: #fff; }
-  .chip:has(input:checked) { border-color: #2e6fd8; background: #eaf1fd; color: #1849a9; }
-  .chip input { margin: 0; accent-color: #2e6fd8; }
+  .pages > legend { margin-bottom: var(--space-1); padding: 0; font-weight: var(--weight-strong); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-1); max-height: 96px; overflow-y: auto; padding: var(--rule-bar); }
+  .chip { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 28px;
+          margin: 0; padding: 0 var(--space-2); border: var(--rule-hair) solid var(--border-control); border-radius: var(--radius-control);
+          background: var(--bg); color: var(--text); font-variant-numeric: tabular-nums; cursor: pointer; }
+  .chip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .chip:hover { border-color: var(--text); }
+  .chip:active { background: var(--press); }
+  .chip:has(input:checked) { border-color: var(--text); background: var(--text); color: var(--on-primary); }
+  .chip:has(input:focus-visible) { outline: var(--rule-bar) solid var(--focus); outline-offset: var(--rule-hair); }
   @media print { .wrap { display: none; } }
 `;
 
@@ -98,19 +105,19 @@ export function createAskAiPanel(o: AskAiPanelOptions): AskAiPanel {
   document.getElementById(ASK_AI_HOST_ID)?.remove();
   const host = el('div', { id: ASK_AI_HOST_ID });
   const root = host.attachShadow({ mode: 'open' });
-  const wrap = el('div', { className: 'wrap' });
+  const wrap = el('div', { className: 'mw-root wrap' });
 
-  const pill = el('button', { className: 'pill', type: 'button', textContent: 'Ask AI' });
+  const pill = el('button', { className: 'mw-btn mw-btn--primary pill', type: 'button', textContent: 'Ask AI' });
   pill.setAttribute('aria-label', 'Ask AI about a question');
   const panel = el('div', { className: 'p', hidden: true });
   panel.setAttribute('role', 'region');
   panel.setAttribute('aria-label', 'Markwise Ask AI');
 
-  const close = el('button', { className: 'x', type: 'button', textContent: '×' });
+  const close = el('button', { className: 'mw-btn mw-btn--quiet x', type: 'button', innerHTML: ICONS.close });
   close.setAttribute('aria-label', 'Hide');
   const head = el('div', { className: 'h' }, el('p', { className: 't', textContent: 'Ask AI about a question' }), close);
 
-  const select = el('select');
+  const select = el('select', { className: 'mw-select' });
   for (const q of o.questions) select.append(el('option', { value: q.label, textContent: q.text }));
   const pickLabel = el('label', {}, el('span', { textContent: 'Question' }), select);
 
@@ -137,7 +144,7 @@ export function createAskAiPanel(o: AskAiPanelOptions): AskAiPanel {
   file.setAttribute('aria-label', 'Assignment PDF');
   const fileLabel = el('label', { className: 'file' }, el('span', { textContent: 'Assignment PDF (fills in the question text)' }), file);
 
-  const ask = el('button', { className: 'b', type: 'button', textContent: `Ask ${o.providerName}` });
+  const ask = el('button', { className: 'mw-btn mw-btn--primary b', type: 'button', textContent: `Ask ${o.providerName}` });
   const copies = el('div', { className: 'row' });
   const msg = el('p', { className: 'm' });
   msg.setAttribute('role', 'status');
@@ -147,7 +154,8 @@ export function createAskAiPanel(o: AskAiPanelOptions): AskAiPanel {
     textContent: `Opens ${o.providerName} with your question and copies your pages (with the grader's marks) for you to paste. Markwise sends nothing itself.`,
   });
 
-  panel.append(head, pickLabel, pageLabel, textLabel, ...(o.offerPdf ? [fileLabel] : []), el('div', { className: 'row' }, ask), copies, msg, note);
+  const foot = el('div', { className: 'foot' }, el('span', { className: 'mw-label', textContent: 'Markwise' }), note);
+  panel.append(head, pickLabel, pageLabel, textLabel, ...(o.offerPdf ? [fileLabel] : []), el('div', { className: 'row' }, ask), copies, msg, foot);
   wrap.append(pill, panel);
   root.append(el('style', { textContent: CSS }), wrap);
   document.body.append(host);
@@ -210,7 +218,7 @@ export function createAskAiPanel(o: AskAiPanelOptions): AskAiPanel {
       copies.replaceChildren();
       if (count < 2) return;
       for (let i = 0; i < count; i++) {
-        const b = el('button', { className: 'b secondary', type: 'button', textContent: `Copy page ${i + 1} of ${count}` });
+        const b = el('button', { className: 'mw-btn mw-btn--secondary b secondary', type: 'button', textContent: `Copy page ${i + 1} of ${count}` });
         b.addEventListener('click', () => o.onCopyPage(i));
         copies.append(b);
       }
