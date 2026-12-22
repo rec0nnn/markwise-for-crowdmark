@@ -120,7 +120,19 @@ body {
 .mw-btn--block {
   width: 100%;
 }
-
+/* Destructive: only for deleting data. Never primary, so a confirming dialog opens on Cancel. */
+.mw-btn--danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.mw-btn--danger:hover,
+.mw-btn--danger.is-hover {
+  background: color-mix(in oklab, var(--danger) 10%, var(--bg));
+}
+.mw-btn--danger:active,
+.mw-btn--danger.is-active {
+  background: color-mix(in oklab, var(--danger) 18%, var(--bg));
+}
 /* ---------- Plate: the next deadline, an ink field holding one figure ---------- */
 .mw-plate {
   display: grid;
