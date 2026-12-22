@@ -13,11 +13,17 @@ export default defineManifest<string>({
   manifest_version: 3,
   name: 'Markwise for Crowdmark',
   description:
-    'Deadlines, submission receipts and pre-submit checks for Crowdmark. Not affiliated with Crowdmark.',
+    'Deadlines, receipts, pre-submit checks, grades and study tools for Crowdmark. Not affiliated with Crowdmark.',
   version: pkg.version,
   icons,
   permissions: ['storage', 'alarms', 'notifications'],
   host_permissions: ['https://app.crowdmark.com/*'],
+  // Asked for only when the student pastes a course outline link in the syllabus import
+  // (src/syllabus/outline.ts). Not granted at install, so no install-time warning.
+  // claude.ai and chatgpt.com (+ scripting): asked for only when the student turns on "Attach my
+  // pages for me" for Ask AI on the options page (src/background/attach.ts).
+  optional_permissions: ['scripting'],
+  optional_host_permissions: ['https://outline.uwaterloo.ca/*', 'https://claude.ai/*', 'https://chatgpt.com/*'],
   background: {
     service_worker: 'src/background/index.ts',
     type: 'module',
@@ -47,11 +53,16 @@ export default defineManifest<string>({
   ],
 });
 
+/** Lazily loaded v1 feature bundles (vite.lazy.config.ts). Agents never edit this list. */
+export const LAZY_BUNDLES = ['smart-upload', 'archive', 'ask-ai'] as const;
+
 /**
  * Added to dist/manifest.json by scripts/finalize-manifest.mjs after all bundles are built
  * (CRXJS would otherwise try to compile these files itself).
  *  - guard/guard.js: the Submission Guard (pdf.js, pdf-lib), loaded on demand by the content
  *    script on untimed upload pages only.
+ *  - smart-upload/smart-upload.js, archive/archive.js: v1 feature bundles, loaded on demand by
+ *    the content script (see src/content/features/registry.ts loadLazyBundle).
  *  - sandbox/heic.html: HEIC -> JPG converter. heic2any needs eval, which MV3 allows only in
  *    sandboxed pages.
  */
@@ -59,7 +70,12 @@ export const LATE_MANIFEST_FIELDS = {
   web_accessible_resources: [
     {
       matches: ['https://app.crowdmark.com/*'],
-      resources: ['guard/guard.js', 'sandbox/heic.html', 'sandbox/heic.js'],
+      resources: [
+        'guard/guard.js',
+        ...LAZY_BUNDLES.map((b) => `${b}/${b}.js`),
+        'sandbox/heic.html',
+        'sandbox/heic.js',
+      ],
     },
   ],
   sandbox: { pages: ['sandbox/heic.html'] },

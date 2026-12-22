@@ -1,0 +1,62 @@
+:root {
+  color-scheme: light dark;
+  --fg: #1d1d1f;
+  --muted: #6b6b70;
+  --bg: #ffffff;
+  --border: #e3e3e6;
+  --soft: #f6f6f8;
+  --accent: #157080;
+  --warn: #9a6700;
+  --bad: #b42318;
+  --good: #1a7f37;
+  /* used by the shared weights editor (src/popup/grades/grades.css) */
+  --normal: #157080;
+  --overdue: #b42318;
+  --soon: #dc8a00;
+  --row-hover: #f3f4f6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #f2f2f4;
+    --muted: #a0a0a6;
+    --bg: #1c1c1e;
+    --border: #38383c;
+    --soft: #242427;
+    --accent: #5fc3d1;
+    --warn: #e3b341;
+    --bad: #f97066;
+    --good: #57ab5a;
+    --normal: #5fc3d1;
+    --overdue: #f97066;
+    --soon: #fdb022;
+    --row-hover: #2a2a2d;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--fg); background: var(--bg); }
+.sy { max-width: 640px; margin: 0 auto; padding: 24px; }
+.sy h1 { margin: 0 0 4px; font-size: 22px; }
+.sy-lede { margin: 0 0 20px; color: var(--muted); }
+.sy-field { display: block; margin: 0 0 16px; }
+.sy-field > span { display: block; font-weight: 600; margin-bottom: 4px; }
+.sy select, .sy textarea { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+.sy textarea { min-height: 120px; resize: vertical; }
+.sy-drop { display: block; border: 2px dashed var(--border); border-radius: 8px; padding: 20px; text-align: center; cursor: pointer; }
+.sy-drop.over, .sy-drop:focus-within { border-color: var(--accent); }
+.sy-drop input { display: block; margin: 8px auto 0; }
+.sy-or { text-align: center; color: var(--muted); margin: 12px 0; }
+.sy-status { margin: 12px 0; }
+.sy-warn { color: var(--warn); }
+.sy-error { color: var(--bad); }
+.sy-done { color: var(--good); font-weight: 600; }
+.sy-schemes { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+.sy-schemes button { font: inherit; padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+.sy-schemes button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.sy-sources { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
+.sy-sources summary { cursor: pointer; }
+.sy-sources li { font-family: ui-monospace, monospace; }
+.sy-review { border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin-top: 16px; }
+.sy-review h2 { margin: 0 0 8px; font-size: 16px; }
+.sy-link { display: flex; gap: 8px; }
+.sy-link input { flex: 1; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+.sy-hint { margin: -8px 0 16px; color: var(--muted); font-size: 12px; }

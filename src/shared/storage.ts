@@ -1,9 +1,23 @@
 // Typed wrapper around chrome.storage.local. All Markwise data lives here and nowhere else.
 
-import type { AssessmentRecord, CourseInfo, ParseHealth, Receipt, Settings } from './types';
+import type {
+  AssessmentId,
+  AssessmentRecord,
+  CourseConfig,
+  CourseInfo,
+  GradedAssessment,
+  ParseHealth,
+  Receipt,
+  Settings,
+} from './types';
 import { normalizeSettings } from './settings';
 
 export interface StorageSchema {
+  /**
+   * Version of this layout. Missing = the MVP layout (version 1). Bumped only by
+   * src/shared/migrations.ts, which upgrades older data without losing any of it.
+   */
+  schemaVersion?: number;
   /** ISO timestamp of the last time the content script ran on a Crowdmark page. */
   lastVisitAt?: string;
   /** ISO timestamp of the last time assessment data was read from Crowdmark. */
@@ -16,6 +30,22 @@ export interface StorageSchema {
   receipts?: Record<string, Receipt>;
   settings?: Settings;
   parseHealth?: ParseHealth;
+  /** v1. The student's own graded assessments, keyed by assessment id (exam-master slug). */
+  grades?: Record<AssessmentId, GradedAssessment>;
+  /** v1. The student's grading scheme per course, keyed by course slug. */
+  courseConfigs?: Record<string, CourseConfig>;
+  /**
+   * v1.1. Question text for "Ask AI", per assessment then question label: read from the
+   * assignment PDF the student chose, or typed by them. Course material, no grades.
+   */
+  questionTexts?: Record<AssessmentId, Record<string, string>>;
+  /**
+   * v1.1. For "Ask AI" on a scanned test's multiple-choice questions: the page (1-based, as in
+   * QuestionResult.pageRefs) the student said question N is printed on, per assessment.
+   */
+  mcPages?: Record<AssessmentId, Record<string, number>>;
+  /** v1.1. Set by the Study tab's "Ask AI" link just before it opens the graded page. */
+  askAiPending?: { assessmentId: AssessmentId; label: string; at: string };
 }
 
 export type StorageKey = keyof StorageSchema;

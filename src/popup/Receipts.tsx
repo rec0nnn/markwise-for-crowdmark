@@ -27,8 +27,7 @@ export function Receipts({
   if (receipts.length === 0) {
     return (
       <p class="muted receipts-empty">
-        No receipts yet. On a Crowdmark course page, click "Show submission log" next to an assignment to save
-        one.
+        No receipts yet. Open a course on Crowdmark: Markwise saves a receipt for each submitted assignment.
       </p>
     );
   }

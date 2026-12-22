@@ -5,6 +5,10 @@
 // responses, posts a *copy* of the body to the isolated content script. Requests and responses
 // are passed through untouched.
 //
+// Graded results (/api/v1/student/results/<uuid>) are different: this hook only HOLDS a copy, and
+// posts it only when the grades recorder asks ({kind: 'request-results'}). The recorder runs only
+// after the timed check has cleared the page, so nothing about a timed assessment is passed on.
+//
 // Self-contained on purpose (no imports): page-world scripts can't use extension APIs.
 // The allowlist here is a cheap pre-filter; the content script re-checks every URL with
 // classifyApiUrl() before reading anything.
@@ -16,6 +20,48 @@
 
   const TAG = '__markwise';
   const MAX_BODY = 2_000_000;
+  const RESULT_PATH = /^\/api\/v1\/student\/results\/[0-9a-f-]{36}$/i;
+  const ASSESSMENT_PAGE = /^\/student\/assessments\/[^/]+\/?$/;
+
+  // Held result responses, with the assessment page they were loaded on. Only the latest few.
+  const held: { page: string; url: string; body: string }[] = [];
+  // The assessment page whose recorder asked for results: later results there are posted directly.
+  let requestedPage: string | null = null;
+
+  function isResult(rawUrl: string): string | null {
+    try {
+      const url = new URL(rawUrl, location.href);
+      return url.origin === location.origin && RESULT_PATH.test(url.pathname) && ASSESSMENT_PAGE.test(location.pathname)
+        ? url.href
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function hold(url: string, body: string): void {
+    if (body.length > MAX_BODY) return;
+    const page = location.pathname;
+    if (requestedPage === page) {
+      post(url, body);
+      return;
+    }
+    held.push({ page, url, body });
+    if (held.length > 3) held.shift();
+  }
+
+  window.addEventListener('message', (event: MessageEvent) => {
+    try {
+      const d = event.data as { [TAG]?: unknown; kind?: unknown } | null;
+      if (event.source !== window || !d || d[TAG] !== 1 || d.kind !== 'request-results') return;
+      const page = location.pathname;
+      if (!ASSESSMENT_PAGE.test(page)) return;
+      requestedPage = page;
+      for (const h of held.filter((x) => x.page === page)) post(h.url, h.body);
+    } catch {
+      // ignore
+    }
+  });
 
   function wanted(rawUrl: string): string | null {
     try {
@@ -49,9 +95,10 @@
       const input = args[0];
       const rawUrl = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
       const url = wanted(rawUrl);
-      if (url) {
+      const result = url ? null : isResult(rawUrl);
+      if (url || result) {
         p.then((res) => {
-          if (res.ok) res.clone().text().then((t) => post(url, t), () => {});
+          if (res.ok) res.clone().text().then((t) => (url ? post(url, t) : hold(result!, t)), () => {});
         }, () => {});
       }
     } catch {
@@ -64,11 +111,13 @@
   XMLHttpRequest.prototype.open = function (this: XMLHttpRequest, method: string, url: string | URL, ...rest: unknown[]) {
     try {
       const u = wanted(String(url));
-      if (u) {
+      const result = u ? null : isResult(String(url));
+      if (u || result) {
         this.addEventListener('load', () => {
           try {
             if (this.status >= 200 && this.status < 300 && (this.responseType === '' || this.responseType === 'text')) {
-              post(u, this.responseText);
+              if (u) post(u, this.responseText);
+              else hold(result!, this.responseText);
             }
           } catch {
             // ignore

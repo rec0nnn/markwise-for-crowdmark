@@ -1,18 +1,19 @@
 {
   "name": "markwise-for-crowdmark",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.1.0",
   "description": "Markwise: a privacy-first Chrome extension that makes Crowdmark safer and faster for students. Not affiliated with Crowdmark.",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build -c vite.guard.config.ts && vite build -c vite.sandbox.config.ts && node scripts/finalize-manifest.mjs && node scripts/zip.mjs",
+    "build": "vite build && vite build -c vite.guard.config.ts && vite build -c vite.lazy.config.ts --mode smart-upload && vite build -c vite.lazy.config.ts --mode archive && vite build -c vite.lazy.config.ts --mode ask-ai && vite build -c vite.sandbox.config.ts && node scripts/finalize-manifest.mjs && node scripts/zip.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
     "heic2any": "^0.0.4",
+    "jszip": "^3.10.2",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "preact": "^11.3.0"

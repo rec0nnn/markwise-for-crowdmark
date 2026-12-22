@@ -1,0 +1,90 @@
+/* Mistake notebook. Owner: Agent E. */
+:root {
+  color-scheme: light dark;
+  --fg: #1d1d1f;
+  --muted: #6b6b70;
+  --bg: #ffffff;
+  --border: #e3e3e6;
+  --soft: #f6f6f8;
+  --accent: #157080;
+  --lost: #b42318;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #f2f2f4;
+    --muted: #a0a0a6;
+    --bg: #1c1c1e;
+    --border: #38383c;
+    --soft: #242427;
+    --accent: #5fc3d1;
+    --lost: #f97066;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--fg); background: var(--bg); }
+a { color: var(--accent); }
+
+.study { max-width: 760px; margin: 0 auto; padding: 24px; }
+.nb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.nb-head h1 { margin: 0; font-size: 24px; }
+.nb-subtitle { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+.nb-tools { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
+.nb-tools button {
+  padding: 6px 14px; border: 1px solid var(--accent); border-radius: 6px; background: none;
+  color: var(--accent); font: inherit; font-weight: 600; cursor: pointer;
+}
+.nb-tools button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.nb-course-title { margin: 28px 0 0; font-size: 20px; border-bottom: 2px solid var(--fg); padding-bottom: 4px; }
+.nb-summary { margin: 8px 0 0; color: var(--muted); }
+.nb-empty { color: var(--muted); }
+
+.nb-assessment { margin-top: 24px; }
+.nb-assessment-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px;
+  border-bottom: 1px solid var(--border); padding-bottom: 4px;
+}
+.nb-assessment-head h3 { margin: 0; font-size: 17px; }
+.nb-total { font-weight: 600; font-variant-numeric: tabular-nums; }
+.nb-date { color: var(--muted); font-size: 13px; }
+.nb-link { margin-left: auto; font-size: 13px; }
+
+.nb-question { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.nb-question:last-child { border-bottom: 0; }
+.nb-q-head { display: flex; align-items: baseline; gap: 10px; }
+.nb-label { font-weight: 700; }
+.nb-score { font-variant-numeric: tabular-nums; font-weight: 600; }
+.nb-lost { color: var(--lost); font-size: 13px; font-weight: 600; }
+.nb-pages { margin-left: auto; color: var(--muted); font-size: 13px; }
+.nb-caption { display: block; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.nb-comments { margin-top: 6px; padding: 6px 10px; background: var(--soft); border-left: 3px solid var(--accent); border-radius: 0 4px 4px 0; }
+.nb-comments ul { margin: 2px 0 0; padding-left: 18px; }
+.nb-comments li { white-space: pre-wrap; }
+.nb-no-comment { margin: 6px 0 0; color: var(--muted); font-style: italic; }
+.nb-notes { display: none; }
+
+.study footer { margin-top: 32px; color: var(--muted); font-size: 12px; }
+
+@media print {
+  :root { --fg: #000; --muted: #444; --bg: #fff; --border: #bbb; --soft: #f2f2f2; --accent: #000; --lost: #000; }
+  @page { margin: 16mm 14mm; }
+  body { font-size: 11pt; }
+  .study { max-width: none; padding: 0; }
+  .nb-tools, .study footer { display: none; }
+  a { color: inherit; text-decoration: none; }
+  .nb-link::after { content: ' ' attr(href); font-size: 8pt; word-break: break-all; }
+  .nb-course { break-before: page; }
+  .nb-course:first-of-type { break-before: auto; }
+  .nb-course-title, .nb-assessment-head { break-after: avoid; }
+  .nb-question { break-inside: avoid; }
+  .nb-comments { border-left-color: #888; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* Ruled space to write the fix by hand. */
+  .nb-notes {
+    display: block;
+    margin-top: 6px;
+    height: 22mm;
+    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 6.6mm, #bbb 6.6mm, #bbb 6.9mm);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

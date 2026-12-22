@@ -1,5 +1,7 @@
-// Service worker: badge, reminder alarms and notifications.
-// Reads storage only; never contacts Crowdmark.
+// Service worker: badge, reminder alarms and notifications, and the Archive tab runner.
+// Never contacts Crowdmark itself. The only Crowdmark pages it opens are the student's own graded
+// assessments, one at a time in a background tab, when they click "Download all graded work"
+// (src/content/archive/tab-runner.ts).
 
 import { getItem, getSettings } from '../shared/storage';
 import {
@@ -12,6 +14,17 @@ import {
 } from '../shared/deadlines';
 import { formatDue, localTimeZone } from '../shared/time';
 import type { AssessmentRecord } from '../shared/types';
+import { isFromCrowdmarkContentScript, isUploadFailedMessage } from '../shared/messages';
+import { runMigrations } from '../shared/migrations';
+import { registerArchiveTabRunner } from '../content/archive/tab-runner';
+import {
+  AI_ATTACH_PERMISSIONS,
+  chatbotUrl,
+  isOpenChatbotMessage,
+  type OpenChatbotMessage,
+  type OpenChatbotResponse,
+} from '../content/ask-ai/prompt';
+import { attachToChat } from './attach';
 
 const TICK = 'markwise:tick';
 const TICK_MINUTES = 10;
@@ -80,11 +93,14 @@ async function notify(alarmName: string): Promise<void> {
   });
 }
 
+// Storage migrations run before anything else reads storage. Safe to run on every wake.
+const migrated = runMigrations().catch((err: unknown) => console.warn('[Markwise] migration failed', err));
+
 chrome.runtime.onInstalled.addListener(() => {
-  void ensureTick().then(refresh);
+  void migrated.then(ensureTick).then(refresh);
 });
 chrome.runtime.onStartup.addListener(() => {
-  void ensureTick().then(refresh);
+  void migrated.then(ensureTick).then(refresh);
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -98,11 +114,61 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 
 // Content script reports a newly seen upload failure; the receipt itself is already in storage.
 const FAIL_PREFIX = 'failed|';
+// "Ask AI": open the student's chosen chatbot next to the Crowdmark tab, with the prompt typed in.
+// Only claude.ai or chatgpt.com (the address is built here, not taken from the message).
+chrome.runtime.onMessage.addListener((msg: unknown, sender, sendResponse) => {
+  if (!isFromCrowdmarkContentScript(sender) || !isOpenChatbotMessage(msg)) return;
+  openChatbot(msg, sender.tab).then(sendResponse, () =>
+    sendResponse({ ok: false, filled: false, text: false, attached: 0, sent: false } satisfies OpenChatbotResponse),
+  );
+  return true;
+});
+
+/** Resolves when the tab has finished loading (or after `ms`). */
+function tabLoaded(tabId: number, ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    const done = () => {
+      chrome.tabs.onUpdated.removeListener(onUpdated);
+      clearTimeout(timer);
+      resolve();
+    };
+    const onUpdated = (id: number, info: { status?: string }) => {
+      if (id === tabId && info.status === 'complete') done();
+    };
+    const timer = setTimeout(done, ms);
+    chrome.tabs.onUpdated.addListener(onUpdated);
+    void chrome.tabs.get(tabId).then((t) => t.status === 'complete' && done(), done);
+  });
+}
+
+async function openChatbot(msg: OpenChatbotMessage, from: chrome.tabs.Tab | undefined): Promise<OpenChatbotResponse> {
+  const settings = await getSettings();
+  const fill =
+    settings.askAiAttach && (msg.images?.length ?? 0) > 0 && (await chrome.permissions.contains(AI_ATTACH_PERMISSIONS).catch(() => false));
+  const tab = await chrome.tabs.create({
+    // Filling in ourselves: open a blank chat, so the address doesn't start a chat without the pages.
+    url: chatbotUrl(msg.provider, fill ? '' : msg.prompt),
+    active: true,
+    ...(from?.index !== undefined ? { index: from.index + 1 } : {}),
+    ...(from?.id !== undefined ? { openerTabId: from.id } : {}),
+  });
+  const none = { ok: true, filled: false, text: false, attached: 0, sent: false };
+  if (!fill || tab.id === undefined) return none;
+  await tabLoaded(tab.id, 30_000);
+  const runs = await chrome.scripting
+    .executeScript({ target: { tabId: tab.id }, func: attachToChat, args: [msg.prompt, msg.images ?? [], true] })
+    .catch(() => []);
+  const run = runs[0];
+  const r = run?.result;
+  if (r?.text) return { ok: true, filled: true, ...r };
+  // Couldn't type into the page (signed out, or the page changed): fall back to the prompt in the address.
+  await chrome.tabs.update(tab.id, { url: chatbotUrl(msg.provider, msg.prompt) }).catch(() => {});
+  return none;
+}
+
 chrome.runtime.onMessage.addListener((msg: unknown, sender) => {
-  if (sender.id !== chrome.runtime.id || !sender.url?.startsWith('https://app.crowdmark.com/')) return;
-  const m = msg as { type?: unknown; assignmentId?: unknown };
-  if (m?.type !== 'markwise:upload-failed' || typeof m.assignmentId !== 'string') return;
-  const id = m.assignmentId;
+  if (!isFromCrowdmarkContentScript(sender) || !isUploadFailedMessage(msg)) return;
+  const id = msg.assignmentId;
   void getItem('receipts').then((all) => {
     const r = all?.[id];
     if (!r || r.status !== 'failed') return;
@@ -116,6 +182,9 @@ chrome.runtime.onMessage.addListener((msg: unknown, sender) => {
     });
   });
 });
+
+// Archive: opens one graded assessment at a time in a background tab for a course download.
+registerArchiveTabRunner();
 
 chrome.notifications.onClicked.addListener((id) => {
   if (id.startsWith(FAIL_PREFIX)) {
@@ -136,4 +205,4 @@ chrome.notifications.onClicked.addListener((id) => {
 });
 
 // The worker can be restarted at any time; make sure state is current when it wakes.
-void ensureTick().then(refresh);
+void migrated.then(ensureTick).then(refresh);
