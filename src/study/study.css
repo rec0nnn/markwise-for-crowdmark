@@ -1,107 +1,249 @@
-/* Mistake notebook. Owner: Agent E. Looks like the Study tab (src/popup/study/study.css, popup.css):
-   same colours, menus, headings and rows, on a full page. */
-:root {
-  color-scheme: light dark;
-  --fg: #1d1d1f;
-  --muted: #6b6b70;
-  --bg: #ffffff;
-  --row-hover: #f3f4f6;
-  --border: #e3e3e6;
-  --overdue: #b42318;
-  --normal: #157080;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fg: #f2f2f4;
-    --muted: #a0a0a6;
-    --bg: #1c1c1e;
-    --row-hover: #2a2a2d;
-    --border: #38383c;
-    --overdue: #f97066;
-    --normal: #5fc3d1;
-  }
-}
-* { box-sizing: border-box; }
-body { margin: 0; font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--fg); background: var(--bg); }
-a { color: inherit; }
-ul { list-style: none; margin: 0; padding: 0; }
+/* Hallmark · shape: app screen (mistake notebook) · genre: modern-minimal · theme: Wayfind (deal 3/3, seed deadline-submission-tool-stressed-a6e5·3cc25f7d·2026-12-22·r0) · redesign: tokens
+ * nav: none, one column · signature: none, the printable list · states: empty, print · v2.0.0 */
 
-.study { max-width: 720px; margin: 0 auto; padding: 20px 10px 24px; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Mistake notebook. Owner: Agent E. Looks like the Study tab, on a full page, and prints
+   cleanly in black on white. Tokens and components from src/shared/ui. */
+html,
+body {
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+}
+a {
+  color: inherit;
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
-/* Header, like the Markwise panel's. */
+.study {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-3);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 .nb-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 0 14px 12px; border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 var(--space-4) var(--space-3);
+  border-bottom: var(--rule-hair) solid var(--border);
 }
-.nb-head h1 { margin: 0; font-size: 20px; font-weight: 600; }
-.nb-subtitle { margin: 2px 0 0; color: var(--muted); }
-.study-button {
-  padding: 6px 16px; border: 1px solid var(--normal); border-radius: 6px; background: none;
-  color: var(--normal); font: inherit; font-weight: 600; cursor: pointer;
+.nb-head h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
-.study-button:hover { background: var(--row-hover); }
-.study-button:focus-visible { outline: 2px solid var(--normal); outline-offset: 1px; }
+.nb-subtitle {
+  margin: var(--space-1) 0 0;
+  color: var(--text-2);
+}
 
-/* Menus, as in the Study tab (side by side when there is room). */
-.study-controls { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px 4px; }
-.study-course { flex: 1 1 260px; }
+.study-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-1);
+}
+.study-course {
+  flex: 1 1 260px;
+}
 .study-course select {
-  width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px;
-  background: var(--bg); color: var(--fg); font: inherit;
+  width: 100%;
 }
-.study-course select:focus-visible { outline: 2px solid var(--normal); outline-offset: -1px; }
 
-.empty { padding: 16px 14px; margin: 0; color: var(--muted); }
-.nb-course-title { margin: 22px 14px 0; font-size: 16px; font-weight: 600; }
-.nb-summary { margin: 6px 14px 0; color: var(--muted); font-size: 13px; }
+.empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--text-2);
+}
+.nb-course-title {
+  margin: var(--space-5) var(--space-4) 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+}
+.nb-summary {
+  margin: var(--space-2) var(--space-4) 0;
+  color: var(--text-2);
+}
 
 /* Assessment headings, as the Study tab's groups. */
 .group h3 {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px;
-  margin: 18px 14px 4px; font-size: 12px; font-weight: 600; text-transform: uppercase;
-  letter-spacing: 0.04em; color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  margin: 0 var(--space-4);
+  padding: var(--space-5) 0 var(--space-2);
+  border-bottom: var(--rule-bar) solid var(--text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
 }
-.group h3 a { color: inherit; text-decoration: none; }
-.group h3 a:hover { text-decoration: underline; }
-.count { font-weight: 400; }
-.nb-date { margin-left: auto; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.group h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.group h3 a:hover {
+  text-decoration: underline;
+}
+.group h3 a:focus-visible {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: var(--rule-hair);
+}
+.count {
+  color: var(--text-2);
+  font-weight: var(--weight);
+  font-variant-numeric: tabular-nums;
+}
+.nb-date {
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight);
+}
 
 /* Question rows, as in the Study tab; comments shown in full. */
-.study-mistake { padding: 8px 14px; border-bottom: 1px solid var(--border); }
-.study-mistake:last-child { border-bottom: 0; }
-.study-line { display: flex; align-items: baseline; gap: 8px; }
-.study-label { font-weight: 600; }
-.study-score { font-variant-numeric: tabular-nums; }
-.nb-pages { color: var(--muted); font-size: 12px; }
-.study-lost { margin-left: auto; color: var(--overdue); font-size: 12px; font-weight: 600; }
-.study-comment { margin: 3px 0 0; color: var(--muted); font-size: 13px; white-space: pre-wrap; }
-.nb-no-comment { font-style: italic; }
-button.link { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; }
-.study-ask { display: inline-block; margin-top: 4px; font-size: 12px; color: var(--normal); }
-.nb-notes { display: none; }
-.nb-caption { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+.study-mistake {
+  padding: var(--space-3) var(--space-4);
+}
+.study-mistake + .study-mistake {
+  background: linear-gradient(var(--border), var(--border)) var(--space-4) 0 / calc(100% - 2 * var(--space-4)) var(--rule-hair) no-repeat;
+}
+.study-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.study-label {
+  font-weight: var(--weight-strong);
+}
+.study-score {
+  font-variant-numeric: tabular-nums;
+}
+.nb-pages {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.study-lost {
+  margin-left: auto;
+  color: var(--danger);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+.study-comment {
+  margin: var(--space-1) 0 0;
+  color: var(--text-2);
+  white-space: pre-wrap;
+}
+.nb-no-comment {
+  color: var(--text-2);
+}
+button.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-decoration-thickness: var(--rule-hair);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+button.link:hover {
+  text-decoration-thickness: var(--rule-bar);
+}
+button.link:active {
+  color: var(--text-2);
+}
+button.link:focus-visible {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: var(--rule-hair);
+}
+.study-ask {
+  display: inline-block;
+  margin-top: var(--space-1);
+}
+.nb-notes {
+  display: none;
+}
+.nb-caption {
+  display: block;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
 
-.study footer { margin: 28px 14px 0; color: var(--muted); font-size: 12px; }
+.study footer {
+  margin: var(--space-5) var(--space-4) 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
 
 @media print {
-  :root { --fg: #000; --muted: #444; --bg: #fff; --border: #bbb; --overdue: #000; --normal: #000; }
-  @page { margin: 16mm 14mm; }
-  body { font-size: 11pt; }
-  .study { max-width: none; padding: 0; }
-  .nb-print, .study-controls, .study-ask, .study footer { display: none; }
-  a { text-decoration: none; }
-  .nb-link::after { content: ' ' attr(href); font-size: 8pt; word-break: break-all; text-transform: none; letter-spacing: 0; }
-  .nb-course { break-before: page; }
-  .nb-course:first-of-type { break-before: auto; }
-  .nb-course-title, .group h3 { break-after: avoid; }
-  .study-mistake { break-inside: avoid; }
+  @page {
+    margin: 16mm 14mm;
+  }
+  body {
+    font-size: 11pt;
+  }
+  .study {
+    max-width: none;
+    padding: 0;
+  }
+  .nb-print,
+  .study-controls,
+  .study-ask,
+  .study footer {
+    display: none;
+  }
+  a {
+    text-decoration: none;
+  }
+  .nb-link::after {
+    content: ' ' attr(href);
+    font-size: 8pt;
+    word-break: break-all;
+  }
+  .nb-course {
+    break-before: page;
+  }
+  .nb-course:first-of-type {
+    break-before: auto;
+  }
+  .nb-course-title,
+  .group h3 {
+    break-after: avoid;
+  }
+  .study-mistake {
+    break-inside: avoid;
+  }
   /* Ruled space to write the fix by hand. */
   .nb-notes {
     display: block;
-    margin-top: 6px;
+    margin-top: var(--space-2);
     height: 22mm;
-    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 6.6mm, #bbb 6.6mm, #bbb 6.9mm);
+    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 6.6mm, var(--border) 6.6mm, var(--border) 6.9mm);
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

@@ -123,3 +123,24 @@
     --plate-edge: var(--text);
   }
 }
+
+/* Print: black ink on white paper, whatever the screen mode. Status stays in words and icons. */
+@media print {
+  :root,
+  :root[data-mode],
+  [data-mode] {
+    color-scheme: light;
+    --bg: oklch(100% 0 0);
+    --raised: oklch(100% 0 0);
+    --text: oklch(0% 0 0);
+    --text-2: oklch(0% 0 0);
+    --border: oklch(70% 0 0);
+    --border-control: oklch(40% 0 0);
+    --on-primary: oklch(100% 0 0);
+    --focus: oklch(0% 0 0);
+    --danger: oklch(0% 0 0);
+    --warning: oklch(0% 0 0);
+    --success: oklch(0% 0 0);
+    --shadow-panel: none;
+  }
+}

@@ -29,6 +29,7 @@ async function main() {
     app.style.cssText = 'width:380px;height:640px;border-right:1px dashed #888';
     render(<App />, app);
   } else if (view === 'notebook') {
+    document.body.classList.add('mw-root'); // as src/study/index.html
     await import('../../src/study/study.css');
     const { StudyPage } = await import('../../src/study/StudyPage');
     render(<StudyPage search="?course=math-135-fall-2026" />, app);
@@ -37,6 +38,7 @@ async function main() {
     const { Options } = await import('../../src/options/Options');
     render(<Options />, app);
   } else if (view === 'syllabus') {
+    document.body.classList.add('mw-root'); // as src/syllabus/index.html
     await import('../../src/popup/grades/grades.css');
     await import('../../src/syllabus/syllabus.css');
     const { SyllabusPage } = await import('../../src/syllabus/SyllabusPage');

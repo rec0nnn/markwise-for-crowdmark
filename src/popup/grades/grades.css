@@ -1,108 +1,489 @@
-/* Grade Tracker (popup Grades tab). Owner: Agent C. Uses the variables from popup.css. */
-.gt { padding: 6px 0 4px; }
-.gt-hint { color: var(--muted); font-size: 11px; margin: 0; }
-.gt-warn { color: var(--overdue); }
-.gt-good { color: #067647; }
-@media (prefers-color-scheme: dark) { .gt-good { color: #75e0a7; } }
+/* Hallmark · shape: app screen (Grades tab) · genre: modern-minimal · theme: Wayfind (deal 3/3, seed deadline-submission-tool-stressed-a6e5·3cc25f7d·2026-12-22·r0) · redesign: tokens
+ * nav: the popup's tabs · signature: none, the course average · states: empty, edited, problems, confirm · v2.0.0 */
 
-.gt-card { margin: 6px 10px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+/* Grade Tracker (popup Grades tab; the weights editor is also used on the syllabus page).
+   Owner: Agent C. Tokens and components from src/shared/ui. Edited marks are amber with a
+   label, so they are never mistaken for Crowdmark's mark. */
+.gt {
+  padding: var(--space-2) 0 var(--space-1);
+}
+.gt-hint {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.gt-warn {
+  color: var(--danger);
+}
+.gt-good {
+  color: var(--success);
+}
+
+.gt-card {
+  margin: var(--space-2) var(--space-4);
+  border: var(--rule-hair) solid var(--border-control);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
 .gt-card-head {
-  display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 8px;
-  padding: 8px 10px 4px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left;
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-1);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
-.gt-card-head:hover { background: var(--row-hover); }
-.gt-card-head:focus-visible { outline: 2px solid var(--normal); outline-offset: -2px; }
-.gt-card-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gt-card-avg { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; flex: none; }
-.gt-note { margin: 0 10px 6px; font-size: 11px; color: var(--muted); }
-.gt-note-edited { color: var(--soon); }
-.gt-card-body { padding: 0 10px 8px; border-top: 1px solid var(--border); }
+.gt-card-head:hover {
+  background: var(--hover);
+}
+.gt-card-head:active {
+  background: var(--press);
+}
+.gt-card-head:focus-visible {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: calc(var(--rule-bar) * -1);
+}
+.gt-card-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--weight-strong);
+}
+.gt-card-avg {
+  flex: none;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+.gt-note {
+  margin: 0 var(--space-3) var(--space-2);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.gt-note-edited {
+  color: var(--warning);
+}
+.gt-card-body {
+  padding: 0 var(--space-3) var(--space-2);
+  border-top: var(--rule-hair) solid var(--border);
+}
 
-.gt-cats, .gt-items { list-style: none; margin: 6px 0; padding: 0; }
-.gt-cats li { display: flex; justify-content: space-between; font-size: 12px; padding: 2px 0; font-variant-numeric: tabular-nums; }
+.gt-cats,
+.gt-items {
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+.gt-cats li {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-1) 0;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
 
-.gt-item { padding: 4px 0; border-top: 1px solid var(--border); }
-.gt-item:first-child { border-top: 0; }
-.gt-item-line { display: flex; align-items: center; gap: 6px; }
-.gt-item-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; font-weight: 500; }
-.gt-item-title:hover { text-decoration: underline; }
-.gt-muted .gt-item-title, .gt-muted .gt-score span { color: var(--muted); }
-.gt-muted .gt-score span:not(.gt-pct) { text-decoration: line-through; }
-.gt-cat { max-width: 104px; font: inherit; font-size: 11px; }
-.gt-cat-auto { font-style: italic; color: var(--muted); }
+.gt-item {
+  padding: var(--space-1) 0;
+  border-top: var(--rule-hair) solid var(--border);
+}
+.gt-item:first-child {
+  border-top: 0;
+}
+.gt-item-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.gt-item-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+  font-weight: var(--weight-strong);
+}
+.gt-item-title:hover {
+  text-decoration: underline;
+}
+.gt-item-title:focus-visible {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: var(--rule-hair);
+}
+.gt-muted .gt-item-title,
+.gt-muted .gt-score span {
+  color: var(--text-2);
+}
+.gt-muted .gt-score span:not(.gt-pct) {
+  text-decoration: line-through;
+}
+.gt-cat {
+  max-width: 104px;
+  font: inherit;
+  font-size: var(--text-sm);
+}
+.gt-cat-auto {
+  color: var(--text-2);
+}
 .gt-score {
-  display: flex; gap: 6px; align-items: baseline; flex: none; padding: 2px 4px; border: 0; border-radius: 4px;
-  background: none; color: inherit; font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; cursor: pointer;
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--space-1);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
 }
-.gt-score:hover { background: var(--row-hover); }
-.gt-pct { color: var(--muted); min-width: 44px; text-align: right; }
-.gt-recorded { color: var(--muted); font-size: 11px; }
-/* Edited marks: amber bar and label so they are never mistaken for Crowdmark's mark. */
-.gt-edited { box-shadow: inset 3px 0 0 var(--soon); padding-left: 6px; }
-.gt-edited .gt-score span:not(.gt-pct) { color: var(--soon); font-weight: 600; }
-.gt-chips { display: flex; gap: 4px; margin-top: 2px; }
-.gt-chip { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: var(--row-hover); color: var(--muted); }
-.gt-chip-edited { color: var(--soon); font-weight: 600; }
-
-.gt-override { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 6px 0 2px; font-size: 12px; }
-.gt-override input[type='number'] { width: 56px; }
-.gt-check { display: flex; align-items: center; gap: 4px; }
-
-.gt input[type='number'], .gt input[type='text'], .gt select {
-  font: inherit; font-size: 12px; padding: 2px 4px; color: var(--fg); background: var(--bg);
-  border: 1px solid var(--border); border-radius: 4px;
+.gt-score:hover {
+  background: var(--hover);
+}
+.gt-score:active {
+  background: var(--press);
+}
+.gt-score:focus-visible {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: 0;
+}
+.gt-pct {
+  min-width: 44px;
+  color: var(--text-2);
+  text-align: right;
+}
+.gt-recorded {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.gt-edited {
+  padding-left: var(--space-2);
+  box-shadow: inset 3px 0 0 var(--warning);
+}
+.gt-edited .gt-score span:not(.gt-pct) {
+  color: var(--warning);
+  font-weight: var(--weight-strong);
+}
+.gt-chips {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+.gt-chip {
+  padding: 0 var(--space-2);
+  border-radius: var(--space-1);
+  background: var(--raised);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.gt-chip-edited {
+  color: var(--warning);
+  font-weight: var(--weight-strong);
 }
 
-.gt-weights { padding: 6px 10px 8px; border-top: 1px solid var(--border); }
-.gt-weights table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 12px; }
-.gt-weights th { font-size: 11px; font-weight: 500; color: var(--muted); text-align: left; padding: 0 4px 2px 0; }
-.gt-weights td { padding: 2px 4px 2px 0; }
-.gt-weights input[type='text'] { width: 100%; }
-.gt-weights .gt-num input { width: 58px; }
-.gt-total { margin: 6px 0; font-size: 12px; font-variant-numeric: tabular-nums; }
-.gt-problems { margin: 4px 0; padding-left: 16px; color: var(--overdue); font-size: 11px; list-style: disc; }
-.gt-icon { border: 0; background: none; color: var(--muted); font-size: 15px; cursor: pointer; padding: 0 4px; }
-.gt-icon:hover { color: var(--overdue); }
+.gt-override {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+.gt-override input[type='number'] {
+  width: 56px;
+}
+.gt-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
 
-.gt-calc { margin: 8px 0; padding: 6px 8px; border-radius: 6px; background: var(--row-hover); font-size: 12px; }
-.gt-calc-inputs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.gt-calc input[type='number'] { width: 52px; }
-.gt-calc-result { margin: 4px 0 0; font-weight: 600; }
+.gt input[type='number'],
+.gt input[type='text'],
+.gt select {
+  min-height: 28px;
+  padding: 0 var(--space-1);
+  border: var(--rule-hair) solid var(--border-control);
+  border-radius: var(--space-1);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+.gt input:hover,
+.gt select:hover {
+  border-color: var(--text);
+}
+.gt input:focus-visible,
+.gt select:focus-visible {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: 0;
+}
+.gt input:disabled,
+.gt select:disabled {
+  border-color: var(--border);
+  background: var(--raised);
+  color: var(--text-2);
+  cursor: not-allowed;
+}
 
-.gt-confirm { padding: 6px 10px 8px; border-top: 1px solid var(--border); font-size: 12px; }
-.gt-confirm p { margin: 0 0 6px; }
+.gt-weights {
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--rule-hair) solid var(--border);
+}
+.gt-weights table {
+  width: 100%;
+  margin: var(--space-2) 0;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.gt-weights th {
+  padding: 0 var(--space-1) var(--space-1) 0;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  text-align: left;
+}
+.gt-weights td {
+  padding: var(--space-1) var(--space-1) var(--space-1) 0;
+}
+.gt-weights input[type='text'] {
+  width: 100%;
+}
+.gt-weights .gt-num input {
+  width: 58px;
+}
+.gt-total {
+  margin: var(--space-2) 0;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.gt-problems {
+  margin: var(--space-1) 0;
+  padding-left: var(--space-4);
+  color: var(--danger);
+  font-size: var(--text-sm);
+  list-style: disc;
+}
+.gt-icon {
+  position: relative;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--space-1);
+  background: none;
+  color: var(--text-2);
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+.gt-icon:hover {
+  color: var(--danger);
+}
+.gt-icon:active {
+  background: var(--press);
+}
+.gt-icon:focus-visible {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: 0;
+}
 
-.gt-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.gt-calc {
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  font-size: var(--text-sm);
+}
+.gt-calc-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+.gt-calc input[type='number'] {
+  width: 52px;
+}
+.gt-calc-result {
+  margin: var(--space-1) 0 0;
+  font-weight: var(--weight-strong);
+}
+
+.gt-confirm {
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--rule-hair) solid var(--border);
+  font-size: var(--text-sm);
+}
+.gt-confirm p {
+  margin: 0 0 var(--space-2);
+}
+
+/* Buttons: the shared button, a size down to fit inside a card. */
+.gt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
 .gt-btn {
-  font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; cursor: pointer;
-  border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+  position: relative;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: var(--rule-bar) solid var(--text);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  cursor: pointer;
 }
-.gt-btn:hover:not(:disabled) { background: var(--row-hover); }
-.gt-btn:disabled { opacity: 0.5; cursor: default; }
-.gt-btn:focus-visible { outline: 2px solid var(--normal); outline-offset: 1px; }
-.gt-primary { background: var(--normal); border-color: var(--normal); color: #fff; }
-.gt-primary:hover:not(:disabled) { background: var(--normal); filter: brightness(1.1); }
-.gt-danger { background: var(--overdue); border-color: var(--overdue); color: #fff; }
+.gt-btn:hover:not(:disabled) {
+  background: var(--hover);
+}
+.gt-btn:active:not(:disabled) {
+  background: var(--press);
+}
+.gt-btn:focus-visible {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: var(--rule-bar);
+}
+.gt-btn:disabled {
+  border-color: var(--border);
+  background: var(--raised);
+  color: var(--text-2);
+  cursor: not-allowed;
+}
+.gt-primary {
+  background: var(--text);
+  color: var(--on-primary);
+}
+.gt-primary:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--text) 86%, var(--bg));
+}
+.gt-primary:active:not(:disabled) {
+  background: color-mix(in oklab, var(--text) 78%, var(--bg));
+}
+.gt-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.gt-danger:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--danger) 10%, var(--bg));
+}
 
-.gt-add { display: flex; gap: 6px; margin: 8px 10px; }
-.gt-add select { flex: 1; }
-.gt-export { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 10px 4px; }
-.gt-foot { margin: 4px 10px 0; }
+.gt-add {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-2) var(--space-4);
+}
+.gt-add select {
+  flex: 1;
+}
+.gt-export {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) var(--space-4) var(--space-1);
+}
+.gt-foot {
+  margin: var(--space-1) var(--space-4) 0;
+}
 
 /* Sorting several assessments at once (SortPanel). */
-.gt-sort { padding: 6px 10px 8px; border-top: 1px solid var(--border); font-size: 12px; }
-.gt-picks { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.gt-pick {
-  font: inherit; font-size: 11px; padding: 2px 8px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+.gt-sort {
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--rule-hair) solid var(--border);
+  font-size: var(--text-sm);
 }
-.gt-pick:hover { background: var(--row-hover); }
-.gt-pick-on { border-color: var(--normal); background: var(--row-hover); font-weight: 600; }
-.gt-sort-list { list-style: none; margin: 6px 0 2px; padding: 0; max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; }
-.gt-sort-list li + li { border-top: 1px solid var(--border); }
-.gt-sort-row { display: flex; align-items: center; gap: 6px; padding: 3px 6px; cursor: pointer; user-select: none; }
-.gt-sort-row:hover { background: var(--row-hover); }
-.gt-sort-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gt-sort-cat { flex: none; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
-.gt-sort-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
-.gt-sort-bar select { max-width: 150px; }
+.gt-picks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+.gt-pick {
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  border: var(--rule-hair) solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.gt-pick:hover {
+  border-color: var(--text);
+}
+.gt-pick:active {
+  background: var(--press);
+}
+.gt-pick:focus-visible {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: var(--rule-hair);
+}
+.gt-pick-on {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--on-primary);
+}
+.gt-sort-list {
+  max-height: 220px;
+  margin: var(--space-2) 0 var(--space-1);
+  padding: 0;
+  overflow-y: auto;
+  border: var(--rule-hair) solid var(--border);
+  border-radius: var(--radius-control);
+  list-style: none;
+}
+.gt-sort-list li + li {
+  border-top: var(--rule-hair) solid var(--border);
+}
+.gt-sort-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+  user-select: none;
+}
+.gt-sort-row:hover {
+  background: var(--hover);
+}
+.gt-sort-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gt-sort-cat {
+  flex: none;
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+}
+.gt-sort-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.gt-sort-bar select {
+  max-width: 150px;
+}

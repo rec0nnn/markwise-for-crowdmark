@@ -1,52 +1,77 @@
-/* Popup Study tab. Owner: Agent E. Uses the popup's CSS variables from popup.css. */
+/* Hallmark · shape: app screen (Study tab) · genre: modern-minimal · theme: Wayfind (deal 3/3, seed deadline-submission-tool-stressed-a6e5·3cc25f7d·2026-12-22·r0) · redesign: tokens
+ * nav: the popup's tabs · signature: none, the lost marks · states: empty, one course · v2.0.0 */
+
+/* Popup Study tab. Owner: Agent E. Tokens and components from src/shared/ui; group headings,
+   empty text and link buttons from popup.css (shared with the Grades tab). */
 .study-tab .visually-hidden {
-  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
-.study-controls { display: flex; flex-direction: column; gap: 6px; padding: 8px 14px 2px; }
+.study-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) 0;
+}
 .study-course select {
   width: 100%;
-  padding: 5px 8px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--fg);
-  font: inherit;
 }
-.study-course select:focus-visible { outline: 2px solid var(--normal); outline-offset: -1px; }
-.study-course-name { margin: 0; font-weight: 600; }
+.study-course-name {
+  margin: 0;
+  font-weight: var(--weight-strong);
+}
 
-.study-tab .group h2 a { color: inherit; text-decoration: none; }
-.study-tab .group h2 a:hover { text-decoration: underline; }
-
-.study-mistake { padding: 6px 14px; border-bottom: 1px solid var(--border); }
-.study-mistake:last-child { border-bottom: 0; }
-.study-line { display: flex; align-items: baseline; gap: 8px; }
-.study-label { font-weight: 600; }
-.study-score { font-variant-numeric: tabular-nums; }
-.study-lost { margin-left: auto; color: var(--overdue); font-size: 12px; font-weight: 600; }
+.study-mistake {
+  padding: var(--space-2) var(--space-4);
+}
+.study-mistake + .study-mistake {
+  background: linear-gradient(var(--border), var(--border)) var(--space-4) 0 / calc(100% - 2 * var(--space-4)) var(--rule-hair) no-repeat;
+}
+.study-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.study-label {
+  font-weight: var(--weight-strong);
+}
+.study-score {
+  font-variant-numeric: tabular-nums;
+}
+.study-lost {
+  margin-left: auto;
+  color: var(--danger);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  font-variant-numeric: tabular-nums;
+}
 .study-comment {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 12px;
   display: -webkit-box;
+  margin: var(--space-1) 0 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: var(--text-sm);
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
-
-.study-open { margin: 10px 14px 4px; }
-.study-button {
-  width: 100%;
-  padding: 7px 10px;
-  border: 1px solid var(--normal);
-  border-radius: 6px;
-  background: none;
-  color: var(--normal);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+/* The menus are .mw-select; the open-notebook button is .mw-btn. Group links are styled in popup.css. */
+.study-mistake:has(.study-ask:focus-visible) {
+  background-color: var(--hover);
 }
-.study-button:hover { background: var(--row-hover); }
-.study-button:focus-visible { outline: 2px solid var(--normal); outline-offset: 1px; }
-.study-ask { display: inline-block; margin-top: 3px; font-size: 12px; color: var(--normal); }
+.study-mistake:has(.study-ask:active) {
+  background-color: var(--press);
+}
+
+.study-open {
+  margin: var(--space-4) var(--space-4) var(--space-1);
+}
+.study-ask {
+  display: inline-block;
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+}

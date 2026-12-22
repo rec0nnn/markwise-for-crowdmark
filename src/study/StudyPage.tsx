@@ -127,7 +127,7 @@ export function StudyPage({ search = location.search }: { search?: string }) {
           {courses.length > 0 && <p class="nb-subtitle">{subtitle}</p>}
         </div>
         {courses.length > 0 && (
-          <button type="button" class="study-button nb-print" onClick={() => window.print()}>
+          <button type="button" class="study-button nb-print mw-btn mw-btn--primary" onClick={() => window.print()}>
             Print
           </button>
         )}
@@ -149,6 +149,7 @@ export function StudyPage({ search = location.search }: { search?: string }) {
               <label class="study-course">
                 <span class="visually-hidden">Course</span>
                 <select
+                  class="mw-select"
                   aria-label="Course"
                   value={course}
                   onChange={(e) => {
@@ -171,7 +172,7 @@ export function StudyPage({ search = location.search }: { search?: string }) {
               <label class="study-course">
                 <span class="visually-hidden">Assessment</span>
                 <select
-                  class="study-assessment"
+                  class="mw-select study-assessment"
                   aria-label={`Assessment in ${courseName(course, data.courses)}`}
                   value={assessmentId}
                   onChange={(e) => {

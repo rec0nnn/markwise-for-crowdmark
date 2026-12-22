@@ -67,7 +67,7 @@ export function StudyTab() {
         {courses.length > 1 ? (
           <label class="study-course">
             <span class="visually-hidden">Course</span>
-            <select value={course} onChange={(e) => setPicked((e.currentTarget as HTMLSelectElement).value)}>
+            <select class="mw-select" value={course} onChange={(e) => setPicked((e.currentTarget as HTMLSelectElement).value)}>
               {courses.map((c) => (
                 <option value={c.slug} key={c.slug}>
                   {c.name}
@@ -81,7 +81,7 @@ export function StudyTab() {
         <label class="study-course">
           <span class="visually-hidden">Assessment</span>
           <select
-            class="study-assessment"
+            class="mw-select study-assessment"
             aria-label={`Assessment in ${name}`}
             value={assessmentId}
             onChange={(e) => setPickedAssessment((e.currentTarget as HTMLSelectElement).value)}
@@ -131,7 +131,7 @@ export function StudyTab() {
       )}
 
       <p class="study-open">
-        <button type="button" class="study-button" onClick={() => openStudyPage({ course })}>
+        <button type="button" class="study-button mw-btn mw-btn--primary mw-btn--block" onClick={() => openStudyPage({ course })}>
           Open mistake notebook
         </button>
       </p>

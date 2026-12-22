@@ -6,19 +6,6 @@
  * Chrome's side panel is 320px or wider: the panel fills its height and the tab body scrolls.
  */
 
-/* Older names the Grades and Study tabs still read, mapped onto the tokens until they move over. */
-:root {
-  --fg: var(--text);
-  --muted: var(--text-2);
-  --row-hover: var(--hover);
-  --normal: var(--text);
-  --overdue: var(--danger);
-  --critical: var(--danger);
-  --soon: var(--warning);
-  --done: var(--text-2);
-  --warn-bg: var(--raised);
-}
-
 html,
 body,
 #app {
@@ -158,4 +145,71 @@ body {
 .receipt-body .mw-btn--quiet {
   justify-self: start;
   margin-left: calc(var(--space-2) * -1);
+}
+
+/* ---------- Shared by the Grades and Study tabs ---------- */
+.body .empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--text-2);
+}
+/* A group heading, as .mw-section-heading. */
+.body .group h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  margin: 0 var(--space-4);
+  padding: var(--space-5) 0 var(--space-2);
+  border-bottom: var(--rule-bar) solid var(--text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-tight);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.body .group h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+.body .group h2 a:hover {
+  text-decoration: underline;
+}
+.body .group h2 a:focus-visible {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: var(--rule-hair);
+}
+.body .count {
+  color: var(--text-2);
+  font-weight: var(--weight);
+  font-variant-numeric: tabular-nums;
+}
+.body ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A button that reads as a link, for small actions inside rows. */
+.body button.link {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-decoration-thickness: var(--rule-hair);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.body button.link:hover {
+  text-decoration-thickness: var(--rule-bar);
+}
+.body button.link:active {
+  color: var(--text-2);
+}
+.body button.link:focus-visible {
+  outline: var(--rule-bar) solid var(--focus);
+  outline-offset: var(--rule-hair);
 }
