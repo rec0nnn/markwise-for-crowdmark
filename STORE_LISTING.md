@@ -9,82 +9,66 @@ Copy these into the Chrome Web Store Developer Dashboard. Upload
 Markwise for Crowdmark
 
 **Summary** (132 characters max)
-> Deadlines, receipts, pre-submit checks, grade tracking and study tools for Crowdmark. All your data stays on your computer.
+> Deadlines, reminders, grades and study tools for Crowdmark. Stored on your computer, no account, no tracking.
 
 **Category:** Productivity (alternative: Education)
 **Language:** English
 
-**Description**
+**Description** (also in `store-assets/description.txt`; paste that file as is)
 
-> Markwise helps students hand in Crowdmark work on time and without surprises, then keep track
-> of their grades and learn from the feedback. Everything stays on your computer.
+> Markwise keeps your Crowdmark deadlines, grades and feedback in one side panel, so you can see what is due, how you are doing and what to study next.
 >
-> **Markwise is an independent student tool. It is not affiliated with, endorsed by, or connected
-> to Crowdmark.**
+> Markwise is an independent student tool. It is not affiliated with, endorsed by or connected to Crowdmark.
 >
-> DEADLINE HUB
-> • Every deadline from every course you've opened, in one list: Overdue, Today, This week, Later
-> • Colour-coded by time left; submitted work greyed out
-> • Toolbar badge: how many unsubmitted items are due in the next 7 days
-> • Reminders before a deadline (24 h, 3 h and 1 h by default; choose your own), only if you
->   haven't submitted yet
+> DEADLINES
+> • See deadlines from every course you've opened in one list: overdue, today, this week and later
+> • Get reminders 24 hours, 3 hours and 1 hour before unsubmitted work is due, or pick your own times
+> • Check the toolbar badge for how much is due in the next 7 days
+> • Export your deadlines to your calendar (.ics)
 >
-> SUBMISSION RECEIPTS
-> • When you open a submission log, Markwise saves a receipt: submission and processing times,
->   the files you submitted and their MD5 fingerprints
-> • A clear red warning if the log shows a failed upload
->
-> SUBMISSION GUARD (beta)
-> • Before you submit: questions with no pages, pages that look blank, and PDF pages that look
->   sideways or upside down, each with a thumbnail
-> • Before you upload: converts iPhone HEIC photos to JPG and shrinks files that are too big
-> • You can always "Submit anyway". Markwise never blocks you
->
-> SMART UPLOAD
-> • One PDF for the whole assignment? Type which pages go to each question (Q1: 1-2, Q2: 3…),
->   check the thumbnails, rotate any sideways page, and Markwise places each part for you
-> • Every part goes through the Submission Guard, like any file you add
->
-> GRADE TRACKER
-> • Open a course and Markwise collects all your marks: totals, marks per question and grader comments
-> • Import your syllabus PDF, or paste your Waterloo course outline link, and Markwise fills in the
->   weights and drop-lowest rules (or enter them yourself)
+> GRADES
+> • Open a course and Markwise collects your marks, scores per question and grader comments
+> • Import weights and drop-lowest rules from your syllabus PDF or a University of Waterloo course outline link, or type them in
 > • Try "what if" marks and see what you need on the final
-> • Export your grades to CSV and your upcoming deadlines to your calendar (.ics)
+> • Export your grades to a spreadsheet (.csv)
 >
-> STUDY TOOLS
-> • Every question where you lost marks, with the grader's comments, in one place
-> • Pick any assessment and see the questions you got wrong, with the grader's comments
-> • A printable mistake notebook
-> • Ask AI: lost marks on a question? One click opens Claude or ChatGPT (your own account) with the
->   question, your score and the grader's comments, and your pages copied to paste (or attached
->   and sent for you, if you turn that on), so it can
->   explain the mistake and walk you through a correct solution. Graded, released work only
+> STUDY
+> • See every question where you lost marks, with the grader's comments
+> • Print a mistake notebook for any course
+> • Ask AI about a mistake: Markwise opens Claude or ChatGPT, in your own account, with your question, score and grader comments filled in. It copies your marked pages for you to paste. This works on graded, untimed work only
 >
-> ARCHIVE
-> • Save any graded assessment as one PDF: your pages, the grader's marks, and a cover with your
->   score and comments
-> • Or download all graded work for a course as a ZIP, at the end of term
+> RECEIPTS
+> • Keep a record of each submission: when it was submitted and processed, which files, and their MD5 fingerprints
+> • Get a warning if the submission log shows a failed upload
 >
-> PRIVATE BY DESIGN
-> • No account, no server, no analytics. Nothing leaves your computer unless you click Ask AI
-> • Works only on app.crowdmark.com, only on your own data. When you open a course, it fetches
->   your own results and submission logs, a few at a time (you can turn this off); Archive downloads
->   only when you click
-> • Only your own grades: never other students' work, class averages or statistics
-> • Does nothing on timed assessments, tests or exams
-> • Never answers, fills in or changes your work. Ask AI only explains work that's already graded
+> DOWNLOADS
+> • Save a graded assessment as one PDF, with your pages, the grader's marks and a cover page showing your score
+> • Download all your graded work for a course as a ZIP
 >
-> Markwise reads what Crowdmark has already shown you, so open your Crowdmark courses now and
-> then to keep the list up to date.
+> UPLOAD HELPERS (BETA)
+> • Before you submit, check for questions with no pages, blank pages and sideways PDF pages. You can always submit anyway
+> • Convert iPhone HEIC photos to JPG and shrink files that are too big
+> • Split one PDF across questions by typing the page numbers for each
+>
+> PRIVACY
+> • Your data is stored on your computer. Markwise has no account, no server and no analytics
+> • Your work goes to an AI chatbot only when you click Ask AI
+> • Markwise reads only your own work and grades, never other students' work or class averages
+> • It does nothing on timed assessments, tests or exams
+> • It never answers questions or changes your answers
+>
+> GETTING STARTED
+> 1. Click the Markwise icon to open the side panel.
+> 2. Open your Crowdmark courses once. Your deadlines and grades appear in Markwise.
+> 3. Visit your courses now and then to keep everything up to date.
 
 ## Graphics (required)
 
 | Asset | Size | Status |
 |-------|------|--------|
-| Store icon | 128×128 PNG | `public/icons/icon-128.png` |
-| Screenshot(s), 1 to 5 | 1280×800 or 640×400 | **TODO**: see `docs/screenshots/README.md` |
-| Small promo tile | 440×280 | **TODO** |
+| Store icon | 128×128 PNG | `public/icons/icon-128.png` (96 px artwork, 16 px transparent margin) |
+| Screenshots | 1280×800 | `store-assets/1-deadlines.png` … `5-receipts.png` (demo data, upload in this order) |
+| Small promo tile | 440×280 | `store-assets/promo-tile-440x280.png` |
 
 Don't use Crowdmark's logo or make the screenshots look like Crowdmark's own branding.
 
@@ -135,11 +119,9 @@ that link.
 ## Before you submit
 
 - [ ] Add a contact to `PRIVACY.md` and host it publicly
-- [ ] Screenshots and the small promo tile
+- [x] Screenshots and the small promo tile (`store-assets/`)
 - [x] Version 1.1.0 (`package.json`; the manifest takes it from there)
 - [ ] Run `docs/manual-test-checklist.md` on real Crowdmark
-- [ ] Screenshots of the Grades and Study tabs and an Archive PDF (no real grader names or other
-      students in them)
-- [ ] Verify the Submission Guard and Smart Upload on a real open Crowdmark assignment (the
-      upload-page selectors are still assumed), or describe them as beta
+- [x] Submission Guard and Smart Upload described as beta (their upload-page selectors are
+      still assumed; verify on the first open assignment)
 - [ ] Check whether the university or Crowdmark has rules about third-party extensions

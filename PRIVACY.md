@@ -1,6 +1,6 @@
 # Markwise for Crowdmark: Privacy Policy
 
-_Last updated: 21 December 2026 (version 1.1.0)_
+_Last updated: 23 December 2026 (version 1.1.0)_
 
 Markwise is an independent tool for students. It is **not affiliated with, endorsed by, or
 connected to Crowdmark**.
@@ -9,7 +9,8 @@ connected to Crowdmark**.
 
 - Everything Markwise knows stays **on your computer**, in your browser's extension storage. Since
   version 1.0 that includes **your grades and your graders' comments** on your own work.
-- Markwise has **no server**. It sends nothing anywhere: no analytics, no tracking, no ads.
+- Markwise has **no server**. It sends nothing to us or to anyone else on its own: no analytics,
+  no tracking, no ads. The only way your work leaves your computer is **Ask AI**, when you click it.
 - It only looks at **your own** Crowdmark data. Since 1.1, when you open a course page it also
   asks Crowdmark for your own results and submission logs in that course that it doesn't have
   yet, a few at a time (see "Requests Markwise makes"). You can turn that off in Settings.
@@ -145,7 +146,8 @@ work. Turn it off in **Settings → Ask AI about my graded work**.
 
 ## What Markwise never does
 
-- Send your data to any server, including our own (there isn't one).
+- Send your data to any server, including our own (there isn't one). The only exception is Ask AI,
+  described above, and only when you click it.
 - Use analytics, crash reporting, advertising or tracking of any kind.
 - Make requests to Crowdmark other than the ones described above: collecting your own results and
   logs on a course page you open (which you can turn off), and the Archive downloads you start.
@@ -176,7 +178,7 @@ because Crowdmark already allows it from `app.crowdmark.com`; it needs no permis
 ## One thing Crowdmark could notice
 
 To keep Crowdmark pages fast, the bigger parts of Markwise (the file checker, the HEIC converter,
-Smart Upload and Archive) load only when they're needed. Chrome makes those files reachable from
+Smart Upload, Archive and Ask AI) load only when they're needed. Chrome makes those files reachable from
 `app.crowdmark.com`, which means a Crowdmark page *could* tell that Markwise is installed. They
 can't read your Markwise data.
 
