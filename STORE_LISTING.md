@@ -112,13 +112,16 @@ dashboard asks what the extension *handles*. Declare honestly. Suggested:
 Tick all three certifications: not sold to third parties; not used for purposes unrelated to the
 single purpose; not used to determine creditworthiness or for lending.
 
-**Privacy policy URL:** the Web Store needs a **public** URL. This repository is private, so
-publish `PRIVACY.md` somewhere public first (e.g. a public GitHub Pages site or gist) and paste
-that link.
+**Privacy policy URL:**
+https://github.com/rec0nnn/markwise-for-crowdmark/blob/main/PRIVACY.md
+(the repository is public; this link shows the policy on `main`, so merge changes before
+submitting)
+
+**Support / contact email:** itsreconchen@gmail.com
 
 ## Before you submit
 
-- [ ] Add a contact to `PRIVACY.md` and host it publicly
+- [x] Contact in `PRIVACY.md`; policy hosted publicly on GitHub
 - [x] Screenshots and the small promo tile (`store-assets/`)
 - [x] Version 1.1.0 (`package.json`; the manifest takes it from there)
 - [ ] Run `docs/manual-test-checklist.md` on real Crowdmark

@@ -193,5 +193,5 @@ date at the top will change.
 
 ## Contact
 
-<!-- TODO before publishing: add a contact (e.g. a support email or a public issue tracker). -->
-Questions: _contact to be added before publication._
+Questions or requests about this policy: **itsreconchen@gmail.com**, or open an issue at
+<https://github.com/rec0nnn/markwise-for-crowdmark/issues>.
