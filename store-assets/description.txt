@@ -1,0 +1,45 @@
+Markwise keeps your Crowdmark deadlines, grades and feedback in one side panel, so you can see what is due, how you are doing and what to study next.
+
+Markwise is an independent student tool. It is not affiliated with, endorsed by or connected to Crowdmark.
+
+DEADLINES
+• See deadlines from every course you've opened in one list: overdue, today, this week and later
+• Get reminders 24 hours, 3 hours and 1 hour before unsubmitted work is due, or pick your own times
+• Check the toolbar badge for how much is due in the next 7 days
+• Export your deadlines to your calendar (.ics)
+
+GRADES
+• Open a course and Markwise collects your marks, scores per question and grader comments
+• Import weights and drop-lowest rules from your syllabus PDF or a University of Waterloo course outline link, or type them in
+• Try "what if" marks and see what you need on the final
+• Export your grades to a spreadsheet (.csv)
+
+STUDY
+• See every question where you lost marks, with the grader's comments
+• Print a mistake notebook for any course
+• Ask AI about a mistake: Markwise opens Claude or ChatGPT, in your own account, with your question, score and grader comments filled in. It copies your marked pages for you to paste. This works on graded, untimed work only
+
+RECEIPTS
+• Keep a record of each submission: when it was submitted and processed, which files, and their MD5 fingerprints
+• Get a warning if the submission log shows a failed upload
+
+DOWNLOADS
+• Save a graded assessment as one PDF, with your pages, the grader's marks and a cover page showing your score
+• Download all your graded work for a course as a ZIP
+
+UPLOAD HELPERS (BETA)
+• Before you submit, check for questions with no pages, blank pages and sideways PDF pages. You can always submit anyway
+• Convert iPhone HEIC photos to JPG and shrink files that are too big
+• Split one PDF across questions by typing the page numbers for each
+
+PRIVACY
+• Your data is stored on your computer. Markwise has no account, no server and no analytics
+• Your work goes to an AI chatbot only when you click Ask AI
+• Markwise reads only your own work and grades, never other students' work or class averages
+• It does nothing on timed assessments, tests or exams
+• It never answers questions or changes your answers
+
+GETTING STARTED
+1. Click the Markwise icon to open the side panel.
+2. Open your Crowdmark courses once. Your deadlines and grades appear in Markwise.
+3. Visit your courses now and then to keep everything up to date.

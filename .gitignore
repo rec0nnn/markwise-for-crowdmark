@@ -9,3 +9,6 @@ Thumbs.db
 # Raw, un-scrubbed captures. Only scrubbed files belong in fixtures/.
 fixtures/_raw/
 .harness/
+
+# Local copies made by Claude desktop; the store images live in store-assets/.
+Claude outputs/
