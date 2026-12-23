@@ -59,7 +59,10 @@ function render(size) {
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     let bg = 0, fg = 0;
     for (let sy = 0; sy < ss; sy++) for (let sx = 0; sx < ss; sx++) {
-      const u = (x + (sx + 0.5) / ss) / size, v = (y + (sy + 0.5) / ss) / size;
+      // Chrome Web Store: the 128 px icon is 96 px of artwork inside a 16 px transparent margin.
+      const pad = size === 128 ? 16 / 128 : 0, k = 1 / (1 - 2 * pad);
+      const u = ((x + (sx + 0.5) / ss) / size - pad) * k, v = ((y + (sy + 0.5) / ss) / size - pad) * k;
+      if (u < 0 || u > 1 || v < 0 || v > 1) continue;
       if (roundedRectDist(u, v, 0.22) <= 0) {
         bg++;
         const d = Math.min(segDist(u, v, 0.27, 0.53, 0.43, 0.69), segDist(u, v, 0.43, 0.69, 0.74, 0.33));
