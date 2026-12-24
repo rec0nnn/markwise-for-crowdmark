@@ -7,9 +7,11 @@
 //
 // Order of evidence:
 // 1. The student's own choices in this course: once "W3" is put in a category, "W4" follows it.
+//    Topics don't matter: "Checkpoint 2: Derivatives" follows "Checkpoint 1: Limits".
 // 2. Words: the category's name in the title, or the same kind of work (quiz, lab, midterm, ...).
 // 3. Short codes: "W3" fits the one category with a word starting with W ("Weekly", "Written").
-// 4. Coursework that isn't a test or exam goes to the only category that isn't one either.
+// 4. Recognised coursework that isn't a test or exam goes to the only category that isn't one either.
+// A numbered category ("Midterm 2") only takes titles with that number, and isn't learned from.
 // A tie gives no guess: the assessment stays uncounted until the student picks.
 
 import type { GradeCategory } from '../types';
@@ -33,7 +35,7 @@ type Kind =
 const KIND_WORDS: [RegExp, Kind][] = [
   [/\bassign(?:ment)?s?\b|\basgn\w*|\bhomeworks?\b|\bhw\b|\bproblem sets?\b|\bp-?sets?\b|\bexercises?\b|\bworksheets?\b/, 'assignment'],
   [/\bquiz(?:zes)?\b/, 'quiz'],
-  [/\bmid-?terms?\b/, 'midterm'],
+  [/\bmid-?terms?\b|\bprelims?\b/, 'midterm'],
   [/\bfinals?\b/, 'final'],
   [/\bexam(?:ination)?s?\b/, 'exam'],
   [/\btests?\b/, 'test'],
@@ -81,9 +83,21 @@ export function titleCore(title: string): string {
     .toLowerCase();
 }
 
-/** What stays the same across a series: "W3" -> "w", "Quiz 10" -> "quiz", "Midterm" -> "midterm". */
+/**
+ * "checkpoint 2: derivatives" -> "checkpoint 2". The part after the number stays when it has a
+ * number of its own or says what kind of work it is ("week 3: quiz", "cs61a: checkpoint 3").
+ */
+function withoutTopic(core: string): string {
+  const m = /^(.*?[a-z].*?\d[a-z]?)\s*(?:[:(,|–—]|-\s)(.+)$/.exec(core);
+  return m && !/\d/.test(m[2]!) && kindsOf(m[2]!).size === 0 ? m[1]! : core;
+}
+
+/**
+ * What stays the same across a series: "W3" -> "w", "Quiz 10" -> "quiz", "Midterm" -> "midterm",
+ * "Checkpoint 2: Derivatives" -> "checkpoint".
+ */
 export function seriesKey(title: string): string {
-  return titleCore(title)
+  return withoutTopic(titleCore(title))
     .replace(/\d+[a-z]?\b/g, ' ')
     .replace(/[^a-z]+/g, ' ')
     .trim();
@@ -100,6 +114,15 @@ function kindsOf(text: string): Set<Kind> {
 function codeOf(core: string): string | null {
   const m = /^([a-z]{1,3})\s*[-#.]?\s*\d{1,2}[a-z]?$/.exec(core);
   return m ? m[1]! : null;
+}
+
+/** Coursework names that say nothing about the kind of work: "W3", "WW3", "Week 3", "Coursework 1". */
+const PLAIN_COURSEWORK = /^(?:ww?|cw)\s*[-#.]?\s*\d|\bweek(?:ly)?\b|\bcourse ?work\b/;
+
+/** The number of a category that is one of a series ("Midterm 2" -> 2), or null. */
+function categoryNumber(name: string): number | null {
+  const m = /^\D*[a-z]\s*#?\s*(\d{1,2})(?:\s+(?:exam|examination|test))?$/i.exec(name.trim());
+  return m ? Number(m[1]) : null;
 }
 
 const stem = (w: string) => w.replace(/zes$/, '').replace(/(?<![su])s$/, '');
@@ -138,32 +161,39 @@ export interface CategoryExample {
  * `examples` are the student's own choices for other assessments of the same course.
  */
 export function autoCategory(title: string, categories: GradeCategory[], examples: CategoryExample[] = []): string | null {
-  const names = categories.map((c) => c.name).filter((n) => n.trim() !== '');
-  if (names.length === 0) return null;
+  const named = categories.filter((c) => c.name.trim() !== '');
+  if (named.length === 0) return null;
+  const core = titleCore(title);
+  const numbers = new Set((core.match(/\d+/g) ?? []).map(Number));
+  const possible = named.filter((c) => {
+    const n = categoryNumber(c.name);
+    return n === null || numbers.size === 0 || numbers.has(n);
+  });
+  if (possible.length === 0) return null;
 
   // 1. Same series as something the student already sorted.
   const key = seriesKey(title);
   if (key) {
-    const picked = new Set(examples.filter((e) => names.includes(e.category) && seriesKey(e.title) === key).map((e) => e.category));
+    const teaches = new Set(named.filter((c) => categoryNumber(c.name) === null).map((c) => c.name));
+    const picked = new Set(examples.filter((e) => teaches.has(e.category) && seriesKey(e.title) === key).map((e) => e.category));
     if (picked.size === 1) return [...picked][0]!;
   }
 
   // 2-3. Words and codes.
-  const core = titleCore(title);
   const titleKinds = kindsOf(core);
   const code = codeOf(core);
   if (code && CODE_KINDS[code]) titleKinds.add(CODE_KINDS[code]!);
-  const scored = categories
-    .filter((c) => c.name.trim() !== '')
+  const scored = possible
     .map((c) => ({ name: c.name, s: score(core, titleKinds, code, c) }))
     .sort((a, b) => b.s - a.s);
   const best = scored[0]!;
   if (best.s > 0) return scored[1] && scored[1].s === best.s ? null : best.name;
 
-  // 4. Coursework that isn't a test: the only category that isn't a test or exam, unless both say
+  // 4. Recognised coursework that isn't a test: the only category that isn't a test or exam, unless both say
   //    what they are and differ ("Quiz 3" doesn't go to "Assignments"; it does go to "Weekly Assessments").
+  if (titleKinds.size === 0 && !PLAIN_COURSEWORK.test(core)) return null;
   if ([...titleKinds].some((k) => EXAM_LIKE.has(k))) return null;
-  const coursework = categories.filter((c) => c.name.trim() !== '' && ![...kindsOf(c.name)].some((k) => EXAM_LIKE.has(k)));
+  const coursework = possible.filter((c) => ![...kindsOf(c.name)].some((k) => EXAM_LIKE.has(k)));
   if (coursework.length !== 1) return null;
   const only = coursework[0]!;
   return titleKinds.size > 0 && kindsOf(only.name).size > 0 ? null : only.name;

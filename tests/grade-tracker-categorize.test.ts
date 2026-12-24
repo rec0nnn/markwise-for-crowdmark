@@ -69,6 +69,61 @@ describe('autoCategory rules', () => {
   });
 });
 
+describe('titles with a topic after the number', () => {
+  const c = cats('Weekly Assignments', 'Labs', 'Final Exam');
+  const sorted = [{ title: 'Checkpoint 1: Limits', category: 'Labs' }];
+
+  it.each([
+    'Checkpoint 2: Derivatives',
+    'Checkpoint 2 - Derivatives',
+    'Checkpoint 2 (Derivatives)',
+    'Fall 2026 MATH 137 Checkpoint 2: Derivatives',
+    'Checkpoint 2',
+  ])('%s follows Checkpoint 1: Limits', (title) => expect(autoCategory(title, c, sorted)).toBe('Labs'));
+
+  it('keeps the part after the number when it says what kind of work it is', () => {
+    expect(seriesKey('Week 3: Quiz')).not.toBe(seriesKey('Week 3: Assignment'));
+  });
+
+  it('does not mistake a course code for the number', () => {
+    expect(seriesKey('CS61A: Checkpoint 3')).not.toBe(seriesKey('CS61A: Survey 3'));
+  });
+});
+
+describe('numbered categories', () => {
+  const c = cats('Midterm 1', 'Midterm 2', 'Final Exam');
+
+  it.each([
+    ['Midterm 1', 'Midterm 1'],
+    ['Midterm 2', 'Midterm 2'],
+    ['MT2', 'Midterm 2'],
+    ['Fall 2026 MATH 137 Midterm 2', 'Midterm 2'],
+  ])('%s -> %s', (title, want) => expect(autoCategory(title, c)).toBe(want));
+
+  it('are not learned from: sorting Midterm 1 does not pull Midterm 2 in', () => {
+    expect(autoCategory('Midterm 2', c, [{ title: 'Midterm 1', category: 'Midterm 1' }])).toBe('Midterm 2');
+  });
+
+  it('give no guess when no category has that number, or the title has none', () => {
+    expect(autoCategory('Midterm 3', c)).toBeNull();
+    expect(autoCategory('Midterm', c)).toBeNull();
+  });
+});
+
+describe('titles Markwise does not recognise', () => {
+  const c = cats('Homework', 'Midterm Exam', 'Final Exam');
+
+  it('are not put in the only coursework category', () => {
+    expect(autoCategory('Checkpoint 1', c)).toBeNull();
+  });
+  it('a prelim is a midterm', () => {
+    expect(autoCategory('Prelim 1', c)).toBe('Midterm Exam');
+  });
+  it.each(['W3', 'Week 3', 'Coursework 1'])('%s is still coursework', (title) => {
+    expect(autoCategory(title, c)).toBe('Homework');
+  });
+});
+
 describe('summarizeCourse with automatic categories', () => {
   const g = (assessmentId: string, title: string, score: number): GradedAssessment => ({
     assessmentId,
