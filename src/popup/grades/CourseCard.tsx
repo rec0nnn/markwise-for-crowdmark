@@ -291,11 +291,9 @@ export function CourseCard(props: {
                 Sort several
               </button>
             )}
-            {(props.config || props.grades.length === 0) && (
-              <button type="button" class="gt-btn" onClick={() => setMode('delete')}>
-                Delete course
-              </button>
-            )}
+            <button type="button" class="gt-btn" onClick={() => setMode('delete')}>
+              Delete course
+            </button>
           </div>
         </div>
       )}
