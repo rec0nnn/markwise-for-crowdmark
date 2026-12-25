@@ -12,6 +12,7 @@ import { normalizeConfig } from '../../shared/grades/config';
 import { gradesToCsv } from '../../shared/export/csv';
 import { deadlinesForIcs, deadlinesToIcs } from '../../shared/export/ics';
 import { datedName, saveTextFile } from '../../shared/export/download';
+import { OpenCourses } from '../OpenCourses';
 import { CourseCard } from './CourseCard';
 import './grades.css';
 
@@ -93,7 +94,7 @@ export function GradesTab() {
   return (
     <div class="gt">
       {courseIds.length === 0 && (
-        <p class="empty">Grades will show here once you open a course on Crowdmark.</p>
+        <OpenCourses title="No grades yet" />
       )}
 
       {courseIds.map((c) => (

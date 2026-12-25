@@ -1,4 +1,4 @@
-# Manual test checklist: v1.1.0 on real Crowdmark
+# Manual test checklist: v1.2.0 on real Crowdmark
 
 Run this on real Crowdmark before uploading to the Chrome Web Store. Tick each box; write down
 anything that doesn't match (with a screenshot) and capture the page per `fixtures/README.md` if a
@@ -8,7 +8,7 @@ parser looks wrong.
 
 - [ ] `npm run build`, then in `chrome://extensions` (Developer mode) **Load unpacked** → `dist/`.
       Remove any older Markwise first.
-- [ ] The extensions page shows **Markwise for Crowdmark 1.1.0** with no errors. "Inspect views:
+- [ ] The extensions page shows **Markwise for Crowdmark 1.2.0** with no errors. "Inspect views:
       service worker" opens with no red errors in its console.
 - [ ] Details → Permissions lists only: read and change your data on `app.crowdmark.com`,
       display notifications. (Storage and alarms aren't shown to users.) Nothing about
@@ -71,7 +71,8 @@ Crowdmark tab, filtered by `app.crowdmark.com/api`.
 - [ ] Proctored tests have real per-question maximums and comments (Study tab), same as when
       opened.
 - [ ] Reload the course page: the console says nothing new, and no `student/results` or
-      `submission_logs` requests appear (already up to date).
+      `submission_logs` requests appear (already up to date). A course with a timed assessment makes one
+      `is-timed-enabled` request.
 - [ ] Open a course page and leave it within a second or two: the requests stop (the console says
       `stopped: left-page`).
 - [ ] Turn off **Collect my grades and receipts when I open a course**, delete all data, open the

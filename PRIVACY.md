@@ -1,6 +1,6 @@
 # Markwise for Crowdmark: Privacy Policy
 
-_Last updated: 23 December 2026 (version 1.1.0)_
+_Last updated: 25 December 2026 (version 1.2.0)_
 
 Markwise is an independent tool for students. It is **not affiliated with, endorsed by, or
 connected to Crowdmark**.
@@ -96,7 +96,9 @@ same addresses Crowdmark's own pages use, sent with your normal Crowdmark sign-i
 At most 3 requests are in progress at once, each followed by a short pause (0.3 to 0.6 seconds),
 and at most 100 per visit. That is lighter than an ordinary Crowdmark page load. Markwise stops as soon
 as you leave the course page or Crowdmark refuses a request. A course that is already up to date
-causes no requests. It asks only for your own results and logs: never other students', and never
+causes no requests, unless it has a timed assessment you've submitted or had graded. Markwise doesn't
+record which assessments are timed, so it checks the timed setting again each time you open or reload
+that course, and asks nothing more. It asks only for your own results and logs: never other students', and never
 class statistics.
 
 **Course outline link** (since 1.1), only when you paste a link to `outline.uwaterloo.ca` and click

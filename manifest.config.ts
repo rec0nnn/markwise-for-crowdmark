@@ -15,6 +15,8 @@ export default defineManifest<string>({
   description:
     'Deadlines, receipts, pre-submit checks, grades and study tools for Crowdmark. Not affiliated with Crowdmark.',
   version: pkg.version,
+  // pdf.js 6 (syllabus import, Submission Guard, Smart Upload, Ask AI) uses Math.sumPrecise, new in 147.
+  minimum_chrome_version: '147',
   icons,
   // sidePanel: Markwise opens beside the page (clicking the toolbar icon) and stays open across
   // tabs until the student closes it. No install-time warning.

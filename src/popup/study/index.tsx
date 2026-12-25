@@ -19,6 +19,7 @@ import {
 } from '../../shared/study/mistakes';
 import { useStudyData } from '../../shared/study/useStudyData';
 import type { GradedAssessment } from '../../shared/types';
+import { OpenCourses } from '../OpenCourses';
 import './study.css';
 
 export { assessmentOptionText, askAiAbout };
@@ -49,10 +50,7 @@ export function StudyTab() {
   if (!course) {
     return (
       <div class="study-tab">
-        <p class="empty">
-          No graded work yet. Open a graded assessment on Crowdmark and Markwise will keep your marks and the
-          grader's comments here.
-        </p>
+        <OpenCourses title="No graded work yet" />
       </div>
     );
   }
