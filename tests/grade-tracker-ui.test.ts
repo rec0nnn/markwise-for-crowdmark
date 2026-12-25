@@ -82,6 +82,14 @@ describe('Grades tab', () => {
     expect(button('Export grades (.csv)').disabled).toBe(true);
   });
 
+  it('every course card has an arrow showing that it opens', async () => {
+    installChrome({ ...base, courseConfigs: { [MOCK_COURSE]: MOCK_COURSE_CONFIG, 'cs-135': { ...MOCK_COURSE_CONFIG, course: 'cs-135' } } });
+    await mount();
+    const heads = [...root.querySelectorAll('.gt-card-head')];
+    expect(heads).toHaveLength(2);
+    for (const head of heads) expect(head.querySelector('.gt-card-arrow svg[aria-hidden="true"]')).not.toBeNull();
+  });
+
   it('course card with the running average and the missing-category note', async () => {
     installChrome({ ...base, courseConfigs: { [MOCK_COURSE]: MOCK_COURSE_CONFIG } });
     await mount();
