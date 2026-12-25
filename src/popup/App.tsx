@@ -4,6 +4,7 @@ import { getItem, onItemChanged } from '../shared/storage';
 import { GROUP_LABELS, GROUP_ORDER, groupFor, isSubmitted, type Group } from '../shared/deadlines';
 import { DAY_MS, HOUR_MS, MINUTE_MS, formatDue, formatRelative, localTimeZone, parseIso } from '../shared/time';
 import type { AssessmentRecord, ParseHealth, Receipt } from '../shared/types';
+import { CrowdmarkLink, OpenCourses } from './OpenCourses';
 import { Receipts } from './Receipts';
 import { GradesTab } from './grades/index';
 import { StudyTab } from './study/index';
@@ -29,7 +30,6 @@ export const TABS = [
 ] as const;
 export type TabId = (typeof TABS)[number]['id'];
 
-const COURSES_URL = 'https://app.crowdmark.com/student/courses';
 /** Past this, the list may be out of date: Markwise only updates while the student browses Crowdmark. */
 const STALE_MS = DAY_MS;
 
@@ -160,14 +160,6 @@ function Disclosure({ id, label, count, children }: { id: string; label: string;
   );
 }
 
-function CrowdmarkLink({ primary }: { primary?: boolean }) {
-  return (
-    <a class={`mw-btn mw-btn--${primary ? 'primary' : 'secondary'}`} href={COURSES_URL} target="_blank" rel="noreferrer">
-      Open Crowdmark
-    </a>
-  );
-}
-
 function DeadlinesTab({ now, tz }: { now: Date; tz: string }) {
   const assessmentMap = useStored(async () => (await getItem('assessments')) ?? {}, ['assessments']);
   const receiptMap = useStored(async () => (await getItem('receipts')) ?? {}, ['receipts']);
@@ -200,13 +192,7 @@ function DeadlinesTab({ now, tz }: { now: Date; tz: string }) {
   const groups = GROUP_ORDER.filter((g) => view.open[g].length > 0);
 
   if (Object.keys(assessmentMap).length === 0) {
-    return (
-      <EmptyState
-        title="Open Crowdmark to load your deadlines"
-        body="Markwise reads your course pages as you browse them. Nothing leaves this browser."
-        action={<CrowdmarkLink primary />}
-      />
-    );
+    return <OpenCourses title="No deadlines yet" />;
   }
 
   return (

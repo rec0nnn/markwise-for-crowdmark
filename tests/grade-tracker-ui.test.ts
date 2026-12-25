@@ -78,7 +78,7 @@ describe('Grades tab', () => {
   it('empty state when nothing is recorded', async () => {
     installChrome({});
     await mount();
-    expect(text()).toContain('Grades will show here');
+    expect(text()).toContain('No grades yet');
     expect(button('Export grades (.csv)').disabled).toBe(true);
   });
 
