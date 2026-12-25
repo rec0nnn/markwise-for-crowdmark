@@ -4,6 +4,8 @@ A Chrome extension (Manifest V3) for students that keeps track of Crowdmark dead
 submissions, and catches common upload mistakes before you submit. **Not affiliated with
 Crowdmark.**
 
+[Download here](https://chromewebstore.google.com/detail/markwise-for-crowdmark/ojkgbjffhgkdpgddmimhgbihnndkgido?hl=en&authuser=0&pli=1)
+
 ![Markwise deadlines](store-assets/1-deadlines.png)
 
 ## Features
