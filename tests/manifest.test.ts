@@ -38,6 +38,10 @@ describe('manifest', () => {
     expect(LATE_MANIFEST_FIELDS.sandbox.pages).toEqual(['sandbox/heic.html']);
   });
 
+  it('needs a Chrome that has everything pdf.js uses (Math.sumPrecise is the newest, in 147)', () => {
+    expect(Number(m.minimum_chrome_version)).toBeGreaterThanOrEqual(147);
+  });
+
   it('says it is not affiliated with Crowdmark', () => {
     expect(m.description).toMatch(/not affiliated with crowdmark/i);
   });

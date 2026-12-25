@@ -10,7 +10,8 @@
 //    (the course page's own assignment list, with the timed fields), and the per-assessment
 //    metadata request for any assessment that one doesn't settle. Timed, unknown or unreadable:
 //    that assessment is skipped entirely.
-//  - Only what is new or changed: a run on an up-to-date course makes no requests.
+//  - Only what is new or changed: a run on an up-to-date course makes no requests, except the timed
+//    check when it has a timed assessment (which are timed isn't stored).
 //  - Stops when the student leaves the course page, when the setting is off, and on the first
 //    refusal (401/403/429) from Crowdmark.
 

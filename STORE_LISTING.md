@@ -123,7 +123,7 @@ submitting)
 
 - [x] Contact in `PRIVACY.md`; policy hosted publicly on GitHub
 - [x] Screenshots and the small promo tile (`store-assets/`)
-- [x] Version 1.1.0 (`package.json`; the manifest takes it from there)
+- [x] Version 1.2.0 (`package.json`; the manifest takes it from there)
 - [ ] Run `docs/manual-test-checklist.md` on real Crowdmark
 - [x] Submission Guard and Smart Upload described as beta (their upload-page selectors are
       still assumed; verify on the first open assignment)
