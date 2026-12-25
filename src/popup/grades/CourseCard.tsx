@@ -10,6 +10,7 @@ import {
   type EffectiveGrade,
 } from '../../shared/grades/calc';
 import { SortPanel } from './SortPanel';
+import { Icon } from '../../shared/ui/components';
 import { assignCategories, assignCategory, emptyConfig, setCategories, setOverride, totalWeight } from '../../shared/grades/config';
 import { WeightsEditor } from './WeightsEditor';
 import { FinalCalculator } from './FinalCalculator';
@@ -188,6 +189,7 @@ export function CourseCard(props: {
       <button type="button" class="gt-card-head" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span class="gt-card-name">{props.name}</span>
         <span class="gt-card-avg">{formatPercent(summary.currentPercent)}</span>
+        <Icon name="chevron" class="gt-card-arrow" />
       </button>
       {note && <p class="gt-note">{note}</p>}
       {edits > 0 && (

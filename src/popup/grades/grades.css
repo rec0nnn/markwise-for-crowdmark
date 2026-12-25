@@ -58,9 +58,25 @@
 }
 .gt-card-avg {
   flex: none;
+  margin-left: auto;
   font-size: var(--text-lg);
   font-weight: var(--weight-strong);
   font-variant-numeric: tabular-nums;
+}
+/* Says the card opens: down when closed, up when open (the icon itself points right). */
+.gt-card-arrow {
+  flex: none;
+  align-self: center;
+  color: var(--text-2);
+  transform: rotate(90deg);
+}
+.gt-card-head[aria-expanded='true'] .gt-card-arrow {
+  transform: rotate(-90deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gt-card-arrow {
+    transition: transform var(--dur-short) var(--ease-out);
+  }
 }
 .gt-note {
   margin: 0 var(--space-3) var(--space-2);
