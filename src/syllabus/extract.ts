@@ -3,22 +3,39 @@
 export interface TextItemLike {
   str: string;
   transform: number[];
+  width?: number;
+  height?: number;
   hasEOL?: boolean;
 }
 
-/** Joins pdf.js text items into reading-order lines (same baseline = same line). */
+/** A gap wider than this many letter heights is a column, not a space. */
+const COLUMN_GAP = 1.1;
+/** A gap narrower than this many letter heights is inside a word ("1" "6" "%"). */
+const LETTER_GAP = 0.08;
+/** Text starting this far inside the text before it is from another column drawn over it. */
+const OVERLAP = 0.5;
+
+/**
+ * Joins pdf.js text items into reading-order lines (same baseline = same line). Letters placed one by
+ * one are joined into words, and a column gap becomes a tab.
+ */
 export function linesFromItems(items: TextItemLike[]): string[] {
   const placed = items
     .filter((i) => typeof i.str === 'string' && Array.isArray(i.transform))
-    .map((i) => ({ str: i.str, x: i.transform[4] ?? 0, y: i.transform[5] ?? 0 }));
+    .map((i) => ({ str: i.str, x: i.transform[4] ?? 0, y: i.transform[5] ?? 0, width: i.width, height: i.height || Math.abs(i.transform[3] ?? 0) || 10 }))
+    .filter((i) => i.str.trim() !== '');
   placed.sort((a, b) => (Math.abs(b.y - a.y) > 2 ? b.y - a.y : a.x - b.x));
-  const lines: { y: number; parts: string[] }[] = [];
+  const lines: { y: number; text: string; end: number | null }[] = [];
   for (const p of placed) {
     const last = lines[lines.length - 1];
-    if (last && Math.abs(last.y - p.y) <= 2) last.parts.push(p.str);
-    else lines.push({ y: p.y, parts: [p.str] });
+    const end = p.width === undefined ? null : p.x + p.width;
+    if (last && Math.abs(last.y - p.y) <= 2) {
+      const gap = last.end === null ? null : (p.x - last.end) / p.height;
+      last.text += (gap === null ? ' ' : gap > COLUMN_GAP || gap < -OVERLAP ? '\t' : gap < LETTER_GAP ? '' : ' ') + p.str;
+      last.end = end;
+    } else lines.push({ y: p.y, text: p.str, end });
   }
-  return lines.map((l) => l.parts.join(' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
+  return lines.map((l) => l.text.replace(/\s*\t\s*/g, '\t').replace(/ +/g, ' ').trim()).filter(Boolean);
 }
 
 export const MAX_PAGES = 40;
