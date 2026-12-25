@@ -11,7 +11,7 @@ import {
   matchCourse,
   parseOutlineUrl,
 } from '../src/syllabus/outline';
-import { parseSyllabus } from '../src/shared/grades/syllabus';
+import { parseSyllabus, type SyllabusResult } from '../src/shared/grades/syllabus';
 import realOutline from '../fixtures/outline/outline-math-137-reduced.html?raw';
 import { parseOutlineHtml } from '../src/syllabus/outline';
 import { SyllabusPage } from '../src/syllabus/SyllabusPage';
@@ -78,8 +78,9 @@ describe('real outline structure (MATH 137, reduced)', () => {
     expect(r.warnings).toEqual([]);
   });
 
-  it('the text rules alone find nothing there (why the table reader exists)', () => {
-    expect(parseSyllabus(htmlToText(realOutline)).best?.categories ?? []).not.toEqual(expect.arrayContaining([expect.objectContaining({ name: 'Quizzes', weightPercent: 20 })]));
+  it('the text rules alone agree with the table reader', () => {
+    const numbers = (r: SyllabusResult) => r.best?.categories.map((c) => [c.weightPercent, c.dropLowest]);
+    expect(numbers(parseSyllabus(htmlToText(realOutline)))).toEqual(numbers(parseOutlineHtml(realOutline)));
   });
 
   it('a drop rule elsewhere counts for the one row whose words it names (real wording, Winter 2026 MATH 135)', () => {

@@ -28,7 +28,7 @@ async function syllabusPdf(): Promise<ArrayBuffer> {
 describe('syllabus PDF', () => {
   it('reads a grading table into categories', async () => {
     const text = await pdfText(await syllabusPdf());
-    expect(text.split('\n')).toContain('Midterm 25%');
+    expect(text.split('\n')).toContain('Midterm\t25%');
     expect(parseSyllabus(text).best?.categories).toEqual([
       { name: 'Assignments', weightPercent: 20, dropLowest: 2 },
       { name: 'Quizzes', weightPercent: 10, dropLowest: 0 },
