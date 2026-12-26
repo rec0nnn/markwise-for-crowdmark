@@ -294,6 +294,7 @@ export function App() {
     <main class="popup mw-root">
       <header class="bar">
         <h1>Markwise</h1>
+        <span class="bar-version">v{chrome.runtime.getManifest().version}</span>
         <Button variant="quiet" onClick={() => void chrome.runtime.openOptionsPage()}>
           Settings
         </Button>

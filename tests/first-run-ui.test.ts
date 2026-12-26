@@ -14,7 +14,7 @@ async function open(tab: string, store: StorageSchema = {}) {
       local: { get: async (k: string) => (k in store ? { [k]: (store as Record<string, unknown>)[k] } : {}), set: vi.fn() },
       onChanged: { addListener: vi.fn(), removeListener: vi.fn() },
     },
-    runtime: { getURL: (p: string) => p, openOptionsPage: vi.fn() },
+    runtime: { getURL: (p: string) => p, openOptionsPage: vi.fn(), getManifest: () => ({ version: '9.8.7' }) },
   });
   const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
   await act(() => render(h(App, {}), root));
@@ -33,6 +33,15 @@ afterEach(async () => {
   await act(() => render(null, root));
   root.remove();
   vi.unstubAllGlobals();
+});
+
+describe('the top bar', () => {
+  it('shows the installed version beside the name', async () => {
+    await open('Deadlines');
+    const name = root.querySelector('.bar h1')!;
+    expect(name.textContent).toBe('Markwise');
+    expect(name.nextElementSibling?.textContent).toBe('v9.8.7');
+  });
 });
 
 describe('a new install', () => {
