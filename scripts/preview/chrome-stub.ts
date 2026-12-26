@@ -1,4 +1,5 @@
 // A fake `chrome` API for the design preview: in-memory storage seeded with sample data.
+import pkg from '../../package.json';
 import { PREVIEW_STORAGE } from './data';
 
 type Listener = (changes: Record<string, chrome.storage.StorageChange>, area: string) => void;
@@ -30,6 +31,7 @@ const local = {
   storage: { local, onChanged: { addListener: (l: Listener) => listeners.add(l), removeListener: (l: Listener) => listeners.delete(l) } },
   runtime: {
     getURL: (p: string) => `/${p}`,
+    getManifest: () => ({ version: pkg.version }),
     openOptionsPage: () => (location.search = '?view=options'),
     sendMessage: async () => undefined,
     lastError: undefined,
