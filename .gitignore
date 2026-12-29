@@ -6,8 +6,9 @@ release/
 coverage/
 .DS_Store
 Thumbs.db
-# Raw, un-scrubbed captures. Only scrubbed files belong in fixtures/.
-fixtures/_raw/
+# Real Crowdmark captures stay local. Only the hand-written stand-in page is public.
+fixtures/*
+!fixtures/assumed/
 .harness/
 
 # Local copies made by Claude desktop; the store images live in store-assets/.

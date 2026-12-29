@@ -46,7 +46,7 @@ async function main() {
   } else if (view === 'onpage') {
     document.body.style.cssText = 'margin:0;background:#f4f5f7;font-family:Helvetica,Arial,sans-serif';
     app.innerHTML = `<div style="max-width:780px;margin:40px auto;background:#fff;padding:40px;box-shadow:0 1px 3px rgba(0,0,0,.1)">
-      <h1 style="margin:0 0 8px">W3</h1><p style="color:#555">My score <b style="color:#0a7d3b;font-size:28px">98.3%</b> (29.5/30)</p>
+      <h1 style="margin:0 0 8px">W3</h1><p style="color:#555">My score <b style="color:#0a7d3b;font-size:28px">90%</b> (27/30)</p>
       <section class="main-content"><div style="height:900px;margin-top:24px;background:repeating-linear-gradient(#fff 0 28px,#e8eef7 28px 29px);border:1px solid #ddd"></div></section></div>`;
     const { createAskAiPanel } = await import('../../src/content/ask-ai/ui');
     const p = createAskAiPanel({
