@@ -74,9 +74,6 @@ tabs.
 4. `scripts/finalize-manifest.mjs` adds `web_accessible_resources` and `sandbox` entries, then
    `scripts/zip.mjs` packages the release zip for the Chrome Web Store.
 
-Listing text, screenshots and the submission checklist are in [STORE_LISTING.md](STORE_LISTING.md)
-and `store-assets/`.
-
 ## How it reads Crowdmark
 
 Crowdmark is an Ember app that loads JSON:API data from `/api/v2/...` and `/api/v1/...`.
@@ -118,11 +115,9 @@ src/
   study/              printable mistake notebook
   sandbox/            HEIC converter page
   shared/             types, storage and migrations, settings, dates, grade math, CSV/.ics export
-fixtures/             scrubbed real Crowdmark pages and API responses
-  assumed/              hand-written stand-in for the upload page (not real)
-scripts/              icon generator, fixture scrubber, manifest finaliser, zip, Guard harness, UI preview
+fixtures/assumed/     hand-written stand-in for the upload page (not real)
+scripts/              manifest finaliser, zip, UI preview
 tests/                unit tests; tests/mocks/ holds shared mock data
-docs/                 Crowdmark page structure notes and the manual test checklist
 ```
 
 Selectors and parsers are isolated in `src/content/crowdmark/` so that when Crowdmark changes,
@@ -130,37 +125,21 @@ that's the only folder that should need to change.
 
 ## Testing
 
-- **Unit tests** run the parsers against the real, scrubbed responses in `fixtures/`, plus the
-  grade math, merging, storage migrations, the timed gate and the manifest.
-- **Guard harness** (`scripts/harness/`): runs the real Guard in an ordinary Chrome tab against
-  the assumed upload page. See [scripts/harness/README.md](scripts/harness/README.md).
-- **Manual checks** on real Crowdmark: [docs/manual-test-checklist.md](docs/manual-test-checklist.md).
+`npm test` covers the grade math, merging, storage migrations, the timed gate, the manifest's
+permissions, the Guard and the side panel. The parser tests run against saved Crowdmark pages, which
+aren't published because they contain real student work.
 
 To try reminders without real deadlines, add fake entries to the `assessments` key in
 `chrome.storage.local` from the service worker console (`chrome://extensions` → **service
 worker** on the Markwise card).
 
-## When Crowdmark changes
-
-Signs: the panel says "Markwise couldn't read part of Crowdmark", deadlines stop appearing, or a parser test fails
-on a new capture.
-
-1. Capture fresh pages and JSON as described in [fixtures/README.md](fixtures/README.md), into the
-   git-ignored `fixtures/_raw/`.
-2. Scrub them:
-   `node scripts/scrub-fixture.mjs fixtures/_raw/<file> fixtures/<file> --names "First Last,First,Last,userid" --ids "<student number>"`,
-   then search the output for any remaining names or IDs.
-3. Replace the old fixtures, run `npm test`, and fix whichever parser fails.
-4. Update `fixtures/NOTES.md` and `fixtures/api/INDEX.md`.
-
 ## Known limits
 
 - The upload-page selectors used by the Guard and Smart Upload
   (`src/content/crowdmark/upload-page.ts`) haven't been confirmed on a real open assignment yet.
-  If they don't match, both features do nothing. Capturing one as
-  `fixtures/assignment-unsubmitted.html` and replacing `fixtures/assumed/` is the top priority.
+  If they don't match, both features do nothing.
 - A failed-upload entry in a submission log, late penalties, bonus marks and unmarked questions
-  haven't been seen in a real capture; tests cover them with edited fixtures.
+  haven't been seen in a real capture; tests cover them with edited examples.
 - If the result JSON isn't seen, grades come from the page alone, so some per-question maximums
   may be unknown.
 - Archive's course download needs Chrome to keep background tabs loading. Assessments over 40 MB
