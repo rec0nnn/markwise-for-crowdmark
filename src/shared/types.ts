@@ -166,6 +166,20 @@ export interface GradeOverride {
   excluded?: boolean;
 }
 
+/**
+ * An assessment the student typed in, for work Markwise can't record (on paper, on another site,
+ * timed). Kept here and not in `grades`, which holds only what Crowdmark returned.
+ */
+export interface AddedAssessment {
+  /** "added:<uuid>". Never clashes with a Crowdmark slug, which has no colon. */
+  id: AssessmentId;
+  title: string;
+  score: number;
+  outOf: number;
+  /** ISO time the student added it. */
+  addedAt: string;
+}
+
 /** The student's own grading scheme for one course, typed in from the syllabus. */
 export interface CourseConfig {
   /** Course slug. */
@@ -174,4 +188,6 @@ export interface CourseConfig {
   /** Which category each assessment counts towards. Unassigned assessments count towards nothing. */
   assessmentCategory: Record<AssessmentId, string>;
   overrides: Record<AssessmentId, GradeOverride>;
+  /** Assessments the student added. Their category and "leave out" are in the two maps above. */
+  added?: AddedAssessment[];
 }

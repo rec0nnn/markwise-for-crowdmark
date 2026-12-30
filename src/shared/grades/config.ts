@@ -2,7 +2,7 @@
 // Owner: Agent C. Storage key `courseConfigs` is written only by the Grade Tracker.
 
 import { autoCategory } from './categorize';
-import type { AssessmentId, CourseConfig, GradeCategory, GradeOverride } from '../types';
+import type { AddedAssessment, AssessmentId, CourseConfig, GradeCategory, GradeOverride } from '../types';
 
 export function emptyConfig(course: string): CourseConfig {
   return { course, categories: [], assessmentCategory: {}, overrides: {} };
@@ -21,11 +21,22 @@ export function normalizeConfig(course: string, raw: unknown): CourseConfig {
         }))
     : [];
   const obj = <T,>(v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, T>) : {});
+  const added = Array.isArray(r.added)
+    ? r.added.filter(
+        (a): a is AddedAssessment =>
+          !!a &&
+          typeof a.id === 'string' &&
+          typeof a.title === 'string' &&
+          typeof a.addedAt === 'string' &&
+          validateAdded(a).length === 0,
+      )
+    : [];
   return {
     course,
     categories,
     assessmentCategory: { ...obj<string>(r.assessmentCategory) },
     overrides: { ...obj<GradeOverride>(r.overrides) },
+    ...(added.length > 0 ? { added } : {}),
   };
 }
 
@@ -100,6 +111,38 @@ export function setOverride(config: CourseConfig, id: AssessmentId, override: Gr
   if (Object.keys(o).length === 0) delete overrides[id];
   else overrides[id] = o;
   return { ...config, overrides };
+}
+
+/** What the student types for an assessment they add. */
+export type AddedFields = Pick<AddedAssessment, 'title' | 'score' | 'outOf'>;
+
+/** Problems that block saving an added assessment. Marks above "out of" are allowed (bonus). */
+export function validateAdded(a: AddedFields): string[] {
+  const out: string[] = [];
+  if (!a.title.trim()) out.push('Give it a name.');
+  if (!Number.isFinite(a.score) || a.score < 0) out.push('Enter a mark of 0 or more.');
+  if (!Number.isFinite(a.outOf) || a.outOf <= 0) out.push('Enter an "out of" above 0.');
+  return out;
+}
+
+/** Adds an assessment the student typed in. `category` null leaves it to automatic sorting. */
+export function addAssessment(config: CourseConfig, a: AddedAssessment, category: string | null): CourseConfig {
+  const added = [...(config.added ?? []), { ...a, title: a.title.trim() }];
+  return assignCategory({ ...config, added }, a.id, category);
+}
+
+export function updateAdded(config: CourseConfig, id: AssessmentId, fields: AddedFields): CourseConfig {
+  const { title, score, outOf } = fields;
+  return {
+    ...config,
+    added: (config.added ?? []).map((a) => (a.id === id ? { ...a, title: title.trim(), score, outOf } : a)),
+  };
+}
+
+/** Removes an added assessment along with its category and "leave out". */
+export function removeAdded(config: CourseConfig, id: AssessmentId): CourseConfig {
+  const rest = { ...config, added: (config.added ?? []).filter((a) => a.id !== id) };
+  return setOverride(assignCategory(rest, id, null), id, null);
 }
 
 /** Guesses a category for an assessment title. Kept for callers; see `autoCategory`. */

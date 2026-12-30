@@ -6,6 +6,7 @@
 // - Within a category every assessment counts equally (average of percentages).
 // - "Drop lowest N" removes the N lowest percentages in a category, but always keeps at least one.
 // - Overrides replace the recorded score/out-of (remark or what-if) or exclude the assessment.
+// - Assessments the student added (`config.added`) count exactly like recorded ones.
 // - Without a scheme (no categories), the course average is total points / total out-of.
 
 import { autoCategory, type CategoryExample } from './categorize';
@@ -35,6 +36,10 @@ export interface EffectiveGrade {
   suggestedCategory: string | null;
   /** True when the student chose "Not counted" for it. Set by `summarizeCourse`. */
   categoryNotCounted: boolean;
+  /** True when the student typed it in; `url` is then '' and `returnedAt` is when they added it. */
+  added: boolean;
+  /** True for an added one when Crowdmark has returned an assessment with the same name. */
+  alsoOnCrowdmark: boolean;
   returnedAt: string;
   url: string;
 }
@@ -53,7 +58,7 @@ export interface CourseSummary {
   /** True when the course has a grading scheme with at least one category of positive weight. */
   weighted: boolean;
   categories: CategorySummary[];
-  /** Graded assessments not in any category (they count only when the course is not weighted). */
+  /** Assessments not in any category (they count only when the course is not weighted). */
   unassigned: EffectiveGrade[];
   /** The running average, 0..100+, or null when nothing counts yet. */
   currentPercent: number | null;
@@ -101,6 +106,8 @@ export function applyOverride(
     categoryGuessed: false,
     suggestedCategory: null,
     categoryNotCounted: false,
+    added: false,
+    alsoOnCrowdmark: false,
     returnedAt: g.returnedAt,
     url: g.url,
   };
@@ -127,7 +134,12 @@ function mean(values: number[]): number | null {
   return values.length === 0 ? null : values.reduce((s, v) => s + v, 0) / values.length;
 }
 
-/** Summarizes one course. `grades` may contain other courses' grades; they are ignored. */
+const sameTitle = (t: string) => t.trim().toLowerCase();
+
+/**
+ * Summarizes one course: its recorded `grades` plus the assessments the student added in `config`.
+ * `grades` may contain other courses' grades; they are ignored.
+ */
 export function summarizeCourse(
   course: string,
   grades: GradedAssessment[],
@@ -135,8 +147,22 @@ export function summarizeCourse(
 ): CourseSummary {
   const categories = (config?.categories ?? []).filter((c) => c.name.trim() !== '');
   const names = new Set(categories.map((c) => c.name));
-  const mine = grades
-    .filter((g) => g.course === course)
+  const recorded = grades.filter((g) => g.course === course);
+  const recordedTitles = new Set(recorded.map((g) => sameTitle(g.title)));
+  const added = (config?.added ?? []).map(
+    (a): GradedAssessment => ({
+      assessmentId: a.id,
+      course,
+      title: a.title,
+      score: a.score,
+      outOf: a.outOf,
+      returnedAt: a.addedAt,
+      url: '',
+      questions: [],
+    }),
+  );
+  const addedIds = new Set(added.map((a) => a.assessmentId));
+  const mine = [...recorded, ...added]
     .sort((a, b) => b.returnedAt.localeCompare(a.returnedAt) || a.title.localeCompare(b.title));
 
   // The student's choices: a category name, or '' for "not counted". Anything else is guessed.
@@ -155,6 +181,8 @@ export function summarizeCourse(
     e.categoryGuessed = cat === undefined && suggested !== null;
     e.suggestedCategory = suggested;
     e.categoryNotCounted = cat === '';
+    e.added = addedIds.has(g.assessmentId);
+    e.alsoOnCrowdmark = e.added && recordedTitles.has(sameTitle(g.title));
     return e;
   });
 

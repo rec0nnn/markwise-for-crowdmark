@@ -33,11 +33,13 @@ export const GRADES_CSV_HEADER = [
   'Excluded',
   'Returned',
   'URL',
+  'Added by you',
 ] as const;
 
 /**
- * One row per graded assessment, courses in name order, newest assessment first. "Score" and
- * "Out of" include the student's edits; "Recorded …" are Crowdmark's numbers. Course averages are
+ * One row per assessment, recorded or added by the student, courses in name order, newest assessment first. "Score" and
+ * "Out of" include the student's edits; "Recorded …" are Crowdmark's numbers
+ * (blank, like "Returned" and "URL", for one the student added). Course averages are
  * not included (they depend on the scheme, which may be incomplete).
  */
 export function gradesToCsv(
@@ -46,7 +48,8 @@ export function gradesToCsv(
   courses: Record<string, CourseInfo>,
 ): string {
   const list = Object.values(grades);
-  const courseIds = [...new Set(list.map((g) => g.course))];
+  const withAdded = Object.keys(configs).filter((c) => (configs[c]!.added?.length ?? 0) > 0);
+  const courseIds = [...new Set([...list.map((g) => g.course), ...withAdded])];
   const nameOf = (c: string) => courses[c]?.name ?? c;
   courseIds.sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
   const rows: (string | number | boolean | null)[][] = [[...GRADES_CSV_HEADER]];
@@ -60,13 +63,14 @@ export function gradesToCsv(
         e.score,
         e.outOf,
         e.percent === null ? null : Math.round(e.percent * 100) / 100,
-        e.recordedScore,
-        e.recordedOutOf,
+        e.added ? null : e.recordedScore,
+        e.added ? null : e.recordedOutOf,
         e.overridden ? 'yes' : 'no',
         e.dropped ? 'yes' : 'no',
         e.excluded ? 'yes' : 'no',
-        e.returnedAt,
+        e.added ? null : e.returnedAt,
         e.url,
+        e.added ? 'yes' : 'no',
       ]);
     }
   }

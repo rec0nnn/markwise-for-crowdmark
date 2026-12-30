@@ -63,7 +63,8 @@ to your Google account:
   (since 1.1). Not the PDF itself;
 - which page numbers you chose to send for a question in "Ask AI" (since 1.1);
 - what you enter in the Grades tab: each course's categories and weights, which category each
-  assessment counts towards, and marks you edit yourself (for remarks or "what if");
+  assessment counts towards, marks you edit yourself (for remarks or "what if"), and assignments you
+  add yourself (name, mark and when you added it);
 - your settings (reminders, Guard, grades, Smart Upload, Archive, course-page collection and Ask AI
   on/off, and which chatbot Ask AI opens);
 - when Markwise last synced, and whether its last read of Crowdmark worked.
@@ -77,8 +78,8 @@ other download.
 
 Grades are never deleted automatically, even if Crowdmark later hides an assessment. Data stays
 until you delete it: **Settings → Your data → Delete all Markwise data** (everything), **Grades
-tab → a course → Delete course** (that course's setup and recorded grades), or remove the
-extension.
+tab → a course → Delete course** (that course's setup, recorded grades and
+assignments you added), or remove the extension.
 
 ## Requests Markwise makes
 
