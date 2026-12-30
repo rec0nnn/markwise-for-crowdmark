@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { GradesTab } from '../src/popup/grades/index';
+import { saveScheme } from '../src/syllabus/SyllabusPage';
 import type { StorageSchema } from '../src/shared/storage';
+import type { AddedAssessment, CourseConfig } from '../src/shared/types';
 import {
   MOCK_COURSE,
   MOCK_COURSE_CONFIG,
@@ -161,6 +163,31 @@ describe('Grades tab', () => {
     expect(store.courseConfigs).toBeUndefined();
   });
 
+  it('weights saved on the syllabus page replace the editor left open in the panel', async () => {
+    installChrome(base);
+    await mount();
+    await click(button('Add weights')); // blank, then "Read them from the syllabus" opens a tab
+    await act(async () => {
+      await saveScheme(MOCK_COURSE, MOCK_COURSE_CONFIG.categories);
+    });
+    await flush();
+    expect(root.querySelector('.gt-weights')).toBeNull();
+    expect(root.querySelector('.gt-cats')!.textContent).toContain('Assignments 30%');
+    expect(button('Edit weights')).toBeTruthy();
+  });
+
+  it('typing in the weights editor survives other changes to storage', async () => {
+    installChrome(base);
+    await mount();
+    await click(button('Add weights'));
+    await type(root.querySelector('.gt-weights input')!, 'Labs');
+    await act(async () => {
+      await chrome.storage.local.set({ grades: { [MOCK_W1.assessmentId]: MOCK_W1 } });
+    });
+    await flush();
+    expect(root.querySelector<HTMLInputElement>('.gt-weights input')!.value).toBe('Labs');
+  });
+
   it('sorts several assessments at once: a series chip, a category, Move', async () => {
     installChrome({ ...base, courseConfigs: { [MOCK_COURSE]: MOCK_COURSE_CONFIG } });
     await mount();
@@ -292,5 +319,116 @@ describe('Grades tab', () => {
     await mount();
     expect(button(/Deadlines to calendar/).textContent).toContain('.ics, 1');
     expect(button(/Deadlines to calendar/).disabled).toBe(false);
+  });
+});
+
+describe('adding an assessment', () => {
+  const cfg = (course = MOCK_COURSE) => (store.courseConfigs as Record<string, CourseConfig>)[course]!;
+  const field = (label: string) => root.querySelector<HTMLInputElement>(`.gt-added-form [aria-label="${label}"]`)!;
+  async function choose(value: string) {
+    const s = root.querySelector<HTMLSelectElement>('.gt-added-form select')!;
+    await act(() => {
+      s.value = value;
+      s.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+  const withAdded = (a: Partial<AddedAssessment> = {}): StorageSchema => ({
+    ...base,
+    courseConfigs: {
+      [MOCK_COURSE]: {
+        ...MOCK_COURSE_CONFIG,
+        assessmentCategory: { ...MOCK_COURSE_CONFIG.assessmentCategory, 'added:1': 'Final' },
+        added: [{ id: 'added:1', title: 'Paper final', score: 45, outOf: 50, addedAt: '2026-12-01T00:00:00.000Z', ...a }],
+      },
+    },
+  });
+  const row = (title: string) => [...root.querySelectorAll('.gt-item')].find((li) => li.textContent?.includes(title))!;
+
+  it('saves the name, the mark and the category the student chose, and counts it', async () => {
+    installChrome({ ...base, courseConfigs: { [MOCK_COURSE]: MOCK_COURSE_CONFIG } });
+    await mount();
+    await click(button('Add assignment'));
+    await type(field('Name'), 'Paper final');
+    await type(field('Score'), '90');
+    expect(field('Out of').value).toBe('100');
+    await choose('Final');
+    await click(button('Add'));
+    expect(cfg().added).toMatchObject([{ title: 'Paper final', score: 90, outOf: 100 }]);
+    expect(cfg().assessmentCategory[cfg().added![0]!.id]).toBe('Final');
+    expect(root.querySelector('.gt-added-form')).toBeNull();
+    expect(row('Paper final').textContent).toContain('Added by you');
+    expect(row('Paper final').querySelector('a')).toBeNull();
+    expect(root.querySelector('.gt-card-avg')!.textContent).toBe('87.6%');
+    expect(store.grades).toEqual(MOCK_GRADES);
+  });
+
+  it("won't save until a category is chosen, and says so", async () => {
+    installChrome({ ...base, courseConfigs: { [MOCK_COURSE]: MOCK_COURSE_CONFIG } });
+    await mount();
+    await click(button('Add assignment'));
+    await click(button('Add'));
+    expect(root.querySelector('.gt-added-form [role="alert"]')!.textContent).toBe(
+      'Give it a name.Enter a mark of 0 or more.Choose a category.',
+    );
+    await type(field('Name'), 'Quiz');
+    await type(field('Score'), '8');
+    await click(button('Add'));
+    expect(root.querySelector('.gt-added-form [role="alert"]')!.textContent).toBe('Choose a category.');
+    expect(cfg().added).toBeUndefined();
+  });
+
+  it('has no category to choose in a course without weights, even with no grades yet', async () => {
+    installChrome({ courses: base.courses!, courseConfigs: { 'cs-135': { course: 'cs-135', categories: [], assessmentCategory: {}, overrides: {} } } });
+    await mount();
+    expect(button('Export grades (.csv)').disabled).toBe(true);
+    await click(button('Add assignment'));
+    expect(root.querySelector('.gt-added-form select')).toBeNull();
+    await type(field('Name'), 'Lab');
+    await type(field('Score'), '41');
+    await type(field('Out of'), '50');
+    await click(button('Add'));
+    expect(root.querySelector('.gt-card-avg')!.textContent).toBe('82.0%');
+    expect(button('Export grades (.csv)').disabled).toBe(false);
+  });
+
+  it('edits the name and mark, and leaves it out', async () => {
+    installChrome(withAdded());
+    await mount();
+    await click(root.querySelector('button[aria-label="Edit mark for Paper final"]')!);
+    expect(text()).not.toContain("Use Crowdmark's mark");
+    await type(field('Name'), 'Final exam');
+    await type(field('Score'), '40');
+    await act(() => root.querySelector<HTMLInputElement>('.gt-added-form input[type="checkbox"]')!.click());
+    await click(button('Save'));
+    expect(cfg().added).toMatchObject([{ id: 'added:1', title: 'Final exam', score: 40, outOf: 50 }]);
+    expect(cfg().overrides['added:1']).toEqual({ excluded: true });
+    expect(row('Final exam').textContent).toContain('Left out');
+  });
+
+  it('removes it', async () => {
+    installChrome(withAdded());
+    await mount();
+    await click(root.querySelector('button[aria-label="Edit mark for Paper final"]')!);
+    await click(button('Remove'));
+    expect(cfg().added).toEqual([]);
+    expect(cfg().assessmentCategory['added:1']).toBeUndefined();
+    expect(text()).not.toContain('Paper final');
+  });
+
+  it('offers to remove it once Crowdmark returns one with the same name', async () => {
+    installChrome(withAdded({ title: 'Midterm' }));
+    await mount();
+    expect(text()).toContain('Crowdmark has a mark with this name too');
+    await click(button('Remove mine'));
+    expect(cfg().added).toEqual([]);
+    expect(text()).not.toContain('Crowdmark has a mark with this name too');
+    expect(row('Midterm').querySelector('a')).not.toBeNull();
+  });
+
+  it('says that deleting the course deletes what was added', async () => {
+    installChrome(withAdded());
+    await mount();
+    await click(button('Delete course'));
+    expect(root.querySelector('.gt-confirm')!.textContent).toContain('the 1 assignment you added');
   });
 });

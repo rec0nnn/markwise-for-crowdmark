@@ -65,7 +65,7 @@ describe('csv', () => {
     const byTitle = Object.fromEntries(rows.slice(1).map((r) => [r[1], r]));
     expect(byTitle['W2']).toEqual([
       MOCK_COURSE_NAME, 'W2', 'Assignments', '29', '30', '96.67', '18', '30', 'yes', 'no', 'no',
-      MOCK_W2.returnedAt, MOCK_W2.url,
+      MOCK_W2.returnedAt, MOCK_W2.url, 'no',
     ]);
     expect(byTitle['W1']![9]).toBe('yes'); // dropped after the what-if
     expect(byTitle['Midterm']![2]).toBe('Midterm');

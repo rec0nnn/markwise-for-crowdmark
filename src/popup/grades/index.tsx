@@ -84,6 +84,7 @@ export function GradesTab() {
   if (!data) return null;
 
   const gradeList = Object.values(data.grades);
+  const hasAdded = Object.values(data.courseConfigs).some((c) => (c.added?.length ?? 0) > 0);
   const addable = Object.values(data.courses)
     .filter((c) => !courseIds.includes(c.slug))
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -138,8 +139,8 @@ export function GradesTab() {
         <button
           type="button"
           class="gt-btn"
-          disabled={gradeList.length === 0}
-          title="Every recorded grade, with your edits, as a spreadsheet"
+          disabled={gradeList.length === 0 && !hasAdded}
+          title="Every recorded or added grade, with your edits, as a spreadsheet"
           onClick={() =>
             saveTextFile(
               datedName('markwise-grades', 'csv'),

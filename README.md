@@ -15,7 +15,7 @@ Crowdmark.**
 | **Deadlines** | Every assessment you've seen, grouped Overdue / Today / This week / Later. Toolbar badge and notifications before unsubmitted work is due. |
 | **Receipts** | A local record of each submission (times, files, MD5s). Warns if the submission log shows a failed upload. |
 | **Submission Guard** (beta) | Before you submit: flags empty questions, blank pages and sideways or upside-down PDF pages. Before you upload: converts HEIC photos and shrinks oversized files. You can always submit anyway. |
-| **Grades** | Your scores and grader comments, recorded when you open a course or graded assessment. Course averages from syllabus weights (read from the PDF, a Waterloo outline link, or entered by hand), drop-lowest rules, "what if" marks and what you need on the final. Export to CSV or `.ics`. |
+| **Grades** | Your scores and grader comments, recorded when you open a course or graded assessment. Course averages from syllabus weights (read from the PDF, a Waterloo outline link, or entered by hand), drop-lowest rules, "what if" marks, assignments you add yourself (for work that isn't on Crowdmark) and what you need on the final. Export to CSV or `.ics`. |
 | **Study** | The questions you lost marks on, with the grader's comments, and a printable mistake notebook. |
 | **Ask AI** | Opens Claude or ChatGPT with a graded question, your score and the comments filled in, and your pages on the clipboard. Optionally attaches and sends them for you. Markwise calls no AI itself. |
 | **Smart Upload** (beta) | Split one PDF across questions by page range, with thumbnails and rotation. Every part goes through the Guard. |

@@ -102,8 +102,12 @@ export const PREVIEW_STORAGE: StorageSchema = {
         { name: 'Midterm', weightPercent: 30, dropLowest: 0 },
         { name: 'Final', weightPercent: 50, dropLowest: 0 },
       ],
-      assessmentCategory: {},
+      assessmentCategory: { 'added:quiz': 'Assignments', 'added:mid': 'Midterm' },
       overrides: {},
+      added: [
+        { id: 'added:quiz', title: 'Paper quiz', score: 8, outOf: 10, addedAt: iso(-24 * 20) },
+        { id: 'added:mid', title: 'Midterm', score: 21, outOf: 30, addedAt: iso(-24 * 42) },
+      ],
     },
   },
   parseHealth: { ok: true, at: iso(-0.3) },

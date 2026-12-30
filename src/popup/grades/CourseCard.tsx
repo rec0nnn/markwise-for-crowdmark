@@ -1,6 +1,6 @@
 // One course: running average, assessments with categories and edits, scheme editor, calculator.
 
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { CourseConfig, GradedAssessment } from '../../shared/types';
 import {
   formatPercent,
@@ -11,12 +11,24 @@ import {
 } from '../../shared/grades/calc';
 import { SortPanel } from './SortPanel';
 import { Icon } from '../../shared/ui/components';
-import { assignCategories, assignCategory, emptyConfig, setCategories, setOverride, totalWeight } from '../../shared/grades/config';
+import {
+  addAssessment,
+  assignCategories,
+  assignCategory,
+  emptyConfig,
+  removeAdded,
+  setCategories,
+  setOverride,
+  totalWeight,
+  updateAdded,
+  type AddedFields,
+} from '../../shared/grades/config';
+import { AddedForm } from './AddedForm';
 import { WeightsEditor } from './WeightsEditor';
 import { FinalCalculator } from './FinalCalculator';
 import { openSyllabusPage } from '../../shared/pages';
 
-type Mode = 'view' | 'weights' | 'delete' | 'sort';
+type Mode = 'view' | 'add' | 'weights' | 'delete' | 'sort';
 
 export function courseNote(s: CourseSummary): string | null {
   if (s.all.length === 0) return 'No graded work recorded yet.';
@@ -103,6 +115,9 @@ function AssessmentRow(props: {
   categories: string[];
   onAssign: (category: string | null) => void;
   onOverride: (score: number | null, outOf: number | null, excluded: boolean) => void;
+  /** For one the student added: change it, or remove it. */
+  onUpdate: (fields: AddedFields, excluded: boolean) => void;
+  onRemove: () => void;
 }) {
   const { e } = props;
   const [editing, setEditing] = useState(false);
@@ -110,9 +125,15 @@ function AssessmentRow(props: {
   return (
     <li class={`gt-item${muted ? ' gt-muted' : ''}${e.overridden ? ' gt-edited' : ''}`}>
       <div class="gt-item-line">
-        <a class="gt-item-title" href={e.url} target="_blank" rel="noreferrer" title={e.title}>
-          {e.title}
-        </a>
+        {e.added ? (
+          <span class="gt-item-title" title={e.title}>
+            {e.title}
+          </span>
+        ) : (
+          <a class="gt-item-title" href={e.url} target="_blank" rel="noreferrer" title={e.title}>
+            {e.title}
+          </a>
+        )}
         {props.categories.length > 0 && (
           <select
             class={`gt-cat${e.categoryGuessed ? ' gt-cat-auto' : ''}`}
@@ -155,14 +176,32 @@ function AssessmentRow(props: {
           <span class="gt-pct">{formatPercent(e.percent)}</span>
         </button>
       </div>
-      {(e.overridden || e.dropped || e.excluded) && (
+      {(e.added || e.overridden || e.dropped || e.excluded) && (
         <div class="gt-chips">
+          {e.added && <span class="gt-chip">Added by you</span>}
           {e.overridden && <span class="gt-chip gt-chip-edited">Edited by you</span>}
           {e.dropped && <span class="gt-chip">Dropped (lowest)</span>}
           {e.excluded && <span class="gt-chip">Left out</span>}
         </div>
       )}
-      {editing && <OverrideEditor e={e} onSave={props.onOverride} onClose={() => setEditing(false)} />}
+      {e.alsoOnCrowdmark && !e.excluded && (
+        <p class="gt-hint">
+          Crowdmark has a mark with this name too, so it may be counted twice.{' '}
+          <button type="button" class="link" onClick={props.onRemove}>
+            Remove mine
+          </button>
+        </p>
+      )}
+      {editing && !e.added && <OverrideEditor e={e} onSave={props.onOverride} onClose={() => setEditing(false)} />}
+      {editing && e.added && (
+        <AddedForm
+          initial={e}
+          categories={[]}
+          onSave={(fields, _category, excluded) => props.onUpdate(fields, excluded)}
+          onRemove={props.onRemove}
+          onClose={() => setEditing(false)}
+        />
+      )}
     </li>
   );
 }
@@ -181,7 +220,14 @@ export function CourseCard(props: {
   const summary = summarizeCourse(props.course, props.grades, props.config);
   const config = props.config ?? emptyConfig(props.course);
   const note = courseNote(summary);
+
+  // The weights editor copies the categories when it opens. If they are then saved elsewhere (the
+  // syllabus page), close it: it would show the old weights, and its Save would overwrite the new.
+  const savedCategories = JSON.stringify(config.categories);
+  useEffect(() => setMode((m) => (m === 'weights' ? 'view' : m)), [savedCategories]);
+
   const categoryNames = summary.categories.map((c) => c.name);
+  const addedCount = summary.all.filter((e) => e.added).length;
   const edits = summary.all.filter((e) => e.overridden || e.excluded).length;
 
   return (
@@ -196,6 +242,22 @@ export function CourseCard(props: {
         <p class="gt-note gt-note-edited">
           Includes {edits} mark{edits === 1 ? '' : 's'} you edited.
         </p>
+      )}
+
+      {open && mode === 'add' && (
+        <AddedForm
+          categories={categoryNames}
+          onSave={(fields, category) =>
+            props.onSave(
+              addAssessment(
+                config,
+                { ...fields, id: `added:${crypto.randomUUID()}`, addedAt: new Date().toISOString() },
+                category,
+              ),
+            )
+          }
+          onClose={() => setMode('view')}
+        />
       )}
 
       {open && mode === 'weights' && (
@@ -223,6 +285,7 @@ export function CourseCard(props: {
         <div class="gt-confirm" role="alertdialog" aria-label="Delete course">
           <p>
             Delete {props.name} from Markwise: your weights, categories and edited marks
+            {addedCount > 0 && `, the ${addedCount} assignment${addedCount === 1 ? '' : 's'} you added`}
             {props.grades.length > 0 &&
               `, and ${props.grades.length} recorded grade${props.grades.length === 1 ? '' : 's'} with their grader comments`}
             ? {props.grades.length > 0 && 'Opening a graded assessment on Crowdmark again records it again.'}
@@ -277,6 +340,10 @@ export function CourseCard(props: {
                       }),
                     )
                   }
+                  onUpdate={(fields, excluded) =>
+                    props.onSave(setOverride(updateAdded(config, e.assessmentId, fields), e.assessmentId, { excluded }))
+                  }
+                  onRemove={() => props.onSave(removeAdded(config, e.assessmentId))}
                 />
               ))}
             </ul>
@@ -285,6 +352,9 @@ export function CourseCard(props: {
           {summary.weighted && summary.all.length > 0 && <FinalCalculator summary={summary} />}
 
           <div class="gt-actions">
+            <button type="button" class="gt-btn" onClick={() => setMode('add')}>
+              Add assignment
+            </button>
             <button type="button" class="gt-btn" onClick={() => setMode('weights')}>
               {summary.categories.length > 0 ? 'Edit weights' : 'Add weights'}
             </button>
